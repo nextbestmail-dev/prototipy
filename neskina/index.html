@@ -213,6 +213,18 @@ h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.04; }
 .agree { display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; color: var(--ink-2); }
 .agree input { width: 18px; height: 18px; margin: 2px 0 0; padding: 0; flex: none; accent-color: var(--accent); }
 @media (max-width: 560px) { .facts { grid-template-columns: 1fr; } }
+.ph.has-img { padding: 10px; background: none; }
+.ph.has-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+.head .tariffs { margin-top: 0; flex-wrap: nowrap; }
+.nf-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 18px; margin: 0 -4px; scrollbar-width: thin; }
+.nf { flex: 0 0 clamp(170px, 19vw, 240px); scroll-snap-align: start; padding: 0; border: 0; border-radius: 24px; overflow: hidden; cursor: zoom-in; background: #e6eaf0; box-shadow: 0 20px 40px -26px rgba(31, 59, 99, .5); transition: transform .6s var(--ease); }
+.nf:nth-child(even) { margin-top: 28px; }
+.nf:hover { transform: translateY(-4px); }
+.nf img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.nf-box { padding: 0; border: 0; background: transparent; max-width: min(92vw, 520px); max-height: 92vh; overflow: visible; }
+.nf-box::backdrop { background: rgba(12, 20, 32, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.nf-box img { display: block; max-height: 92vh; width: auto; max-width: 100%; border-radius: 22px; }
+.nf-close { position: absolute; top: -14px; right: -14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
 /* ---------- вопросы ---------- */
 .faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
 .faq-list { border-radius: var(--r-lg); padding: 6px clamp(18px, 3vw, 32px); }
@@ -543,7 +555,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <!-- обо мне -->
   <section id="about">
     <div class="wrap about">
-      <div class="ph">Здесь будет нейрофото Ольги</div>
+      <div class="ph has-img glass"><img src="img/about.webp" alt="Ольга Нескина, нейрофото" loading="lazy" width="800" height="1000"></div>
       <div>
         <h2>Обо мне</h2>
         <div class="about-text">
@@ -563,17 +575,29 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 
   <!-- нейрофото -->
   <section id="neuro">
-    <div class="wrap neuro" style="grid-template-columns:1fr">
-      <div>
-        <h2>Нейрофотосессии</h2>
-        <p class="lead" style="margin-top:18px">Образы по&nbsp;мотивам журнальных фэшн-съёмок. Промпты пишу сама: беру глянцевые фотосессии, которые мне нравятся, и&nbsp;переношу их настроение на&nbsp;ваше фото.</p>
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2>Нейрофотосессии</h2>
+          <p class="lead" style="margin-top:18px">Образы по&nbsp;мотивам журнальных фэшн-съёмок. Промпты пишу сама: беру глянцевые фотосессии, которые мне нравятся, и&nbsp;переношу их настроение на&nbsp;ваше фото. Все примеры ниже&nbsp;— мои портреты.</p>
+        </div>
         <div class="tariffs">
           <div class="tariff glass"><b>150&nbsp;₽</b><span>одно фото</span></div>
           <div class="tariff glass"><b>1&nbsp;000&nbsp;₽</b><span>серия из&nbsp;15&nbsp;фото</span></div>
         </div>
       </div>
-      <!-- галерея нейрофото: вернуть, когда будут фото -->
+      <div class="nf-row">
+          <button class="nf" type="button" data-full="img/neuro-1.webp" aria-label="Открыть фото: Чёрно-белый портрет в осеннем парке"><img src="img/neuro-1-s.webp" alt="Чёрно-белый портрет в осеннем парке" loading="lazy" width="480" height="853"></button>
+          <button class="nf" type="button" data-full="img/neuro-2.webp" aria-label="Открыть фото: Портрет в пшеничном поле"><img src="img/neuro-2-s.webp" alt="Портрет в пшеничном поле" loading="lazy" width="480" height="853"></button>
+          <button class="nf" type="button" data-full="img/neuro-3.webp" aria-label="Открыть фото: Образ русалки на скалах у моря"><img src="img/neuro-3-s.webp" alt="Образ русалки на скалах у моря" loading="lazy" width="480" height="853"></button>
+          <button class="nf" type="button" data-full="img/neuro-4.webp" aria-label="Открыть фото: Селфи в лифте в чёрном жакете"><img src="img/neuro-4-s.webp" alt="Селфи в лифте в чёрном жакете" loading="lazy" width="480" height="853"></button>
+          <button class="nf" type="button" data-full="img/neuro-5.webp" aria-label="Открыть фото: Образ с расписной шалью в поле на закате"><img src="img/neuro-5-s.webp" alt="Образ с расписной шалью в поле на закате" loading="lazy" width="480" height="853"></button>
+          <button class="nf" type="button" data-full="img/neuro-6.webp" aria-label="Открыть фото: Осенний портрет в жакете"><img src="img/neuro-6-s.webp" alt="Осенний портрет в жакете" loading="lazy" width="480" height="853"></button>
+          <button class="nf" type="button" data-full="img/neuro-7.webp" aria-label="Открыть фото: Светлый портрет в белом у окна"><img src="img/neuro-7-s.webp" alt="Светлый портрет в белом у окна" loading="lazy" width="480" height="853"></button>
+      </div>
+      <div class="mid-cta"><a class="btn btn-main" href="#contact">Хочу нейрофотосессию</a><p>Нужны 10–15 ваших обычных фото, где хорошо видно лицо.</p></div>
     </div>
+    <dialog class="nf-box" aria-label="Фото крупно"><img alt=""><button type="button" class="nf-close" aria-label="Закрыть">×</button></dialog>
   </section>
 
   <!-- вопросы -->
@@ -666,6 +690,17 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus(); }
       });
     });
+  })();
+
+  // нейрофото: открыть крупно
+  (() => {
+    const box = document.querySelector('.nf-box'); if (!box) return;
+    const img = box.querySelector('img');
+    document.querySelectorAll('.nf').forEach(b => b.addEventListener('click', () => {
+      img.src = b.dataset.full; img.alt = b.querySelector('img').alt; box.showModal();
+    }));
+    box.querySelector('.nf-close').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
   })();
   // форма пока не подключена
   document.getElementById('lead').addEventListener('submit', e => {
