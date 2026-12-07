@@ -283,8 +283,13 @@
       all.hidden = true;
       note.textContent = 'Примеров этого бренда на сайте пока нет, но его материалы есть в салоне. Пришлите проект или фото: подберём подходящие варианты.';
     }
-    if (shop) {
-      sh.href = '#"msg"]');
+    all.addEventListener('click', function () {
+      items.forEach(function (it) { it.hidden = false; });
+      bf.hidden = true;
+      history.replaceState(null, '', location.pathname + '#items');
+    });
+    bf.querySelector('.bf-ask').addEventListener('click', function () {
+      var m = d.querySelector('#podbor textarea[name="msg"]');
       if (m && !m.value) m.value = 'Интересует бренд ' + brand + '. ';
     });
     bf.hidden = false;
