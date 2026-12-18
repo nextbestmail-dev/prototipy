@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Товар — Lissa Bon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="wrap">
+  <div class="crumbs" id="crumbs"></div>
+  <div class="product" id="product"></div>
+
+  <section class="block" id="reviews-block">
+    <div class="sec-head"><div><h2>Как&nbsp;сидит у&nbsp;покупательниц</h2><p>Отзывы с&nbsp;Wildberries: размер, цвет и&nbsp;рост, если&nbsp;покупательница его&nbsp;написала.</p></div></div>
+    <div class="revs" id="reviews"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><div><h2>Сочетается с</h2></div></div>
+    <div class="goods" id="related"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/data.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script>
+const p = byId(qs.get('id')) || PRODUCTS[0];
+let picked = null;
+
+function tableHTML(t) {
+  const rows = [['Обхват груди', t.chest], ['Обхват талии', t.waist], ['Обхват бёдер', t.hips], ['Длина изделия', t.len]]
+    .filter(r => r[1]);
+  return `<div class="table-scroll"><table class="sz">
+    <tr><th>Размер</th>${t.sizes.map(s => `<th>${s}</th>`).join('')}</tr>
+    ${rows.map(r => `<tr><td>${r[0]}, см</td>${r[1].map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+  </table></div>
+  <p style="margin-top:10px;font-size:13px">Замеры из&nbsp;таблицы бренда на&nbsp;Wildberries. <a class="link" href="${p.sizeImg}" target="_blank">Таблица на&nbsp;фото</a></p>`;
+}
+
+function paintProduct() {
+  document.title = p.name + ' — Lissa Bon';
+  document.body.dataset.page = p.cat;
+  document.getElementById('crumbs').innerHTML =
+    `<a href="index.html">Главная</a> · <a href="catalog.html?cat=${p.cat}">${catName(p.cat)}</a> · ${p.name}`;
+  const facts = Object.entries(p.facts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  document.getElementById('product').innerHTML = `
+    <div class="gallery">
+      <div class="thumbs">${p.photos.map((src, i) => `<img src="${src}" alt="" class="${i === 0 ? 'on' : ''}" onclick="pickPhoto(this)">`).join('')}</div>
+      <img class="main-pic" id="main-pic" src="${p.photos[0]}" alt="${p.name}, цвет ${p.color}">
+    </div>
+    <div class="p-info">
+      <h1>${p.name}</h1>
+      <div class="p-rating">★ ${p.rating.toFixed(1).replace('.', ',')} · ${p.votes.toLocaleString('ru-RU')} оценок на&nbsp;Wildberries</div>
+      <div class="p-price">${RUB(p.price)}</div>
+      <div class="p-price-note">Цена как на&nbsp;Wildberries 18.12.2026. Цены сайта задаёте вы.</div>
+
+      <div class="opt"><b>Цвет</b><div><span class="dot" style="background:${p.hex}"></span>${p.color}</div></div>
+      <div class="opt">
+        <b>Размер <span class="link" style="font-weight:400" onclick="openTable()">Таблица размеров</span></b>
+        <div class="sizes-pick">${p.table.sizes.map(s => `<button class="size-pick" data-s="${s}" onclick="pickSize('${s}')">${s}</button>`).join('')}</div>
+      </div>
+      ${helperHTML(p, false)}
+      <div class="p-buy">
+        <button class="btn" onclick="buy()">В&nbsp;корзину</button>
+        <a class="btn wb" href="${p.wb}" target="_blank" rel="noopener">Купить на&nbsp;Wildberries</a>
+      </div>
+      <div class="p-buy-note">Выбрали размер здесь, а&nbsp;забрать удобнее в&nbsp;пункте Wildberries? Кнопка ведёт на&nbsp;эту вещь в&nbsp;магазине бренда.</div>
+
+      <div class="acc">
+        <button onclick="acc(this)">Описание <span>−</span></button>
+        <div class="open"><p>${p.desc}</p></div>
+        <button onclick="acc(this)">Состав и&nbsp;уход <span>+</span></button>
+        <div><dl class="facts">${facts}</dl></div>
+        <button onclick="acc(this)" id="table-btn">Таблица размеров <span>+</span></button>
+        <div>${tableHTML(p.table)}</div>
+        <button onclick="acc(this)">Доставка, оплата, возврат <span>+</span></button>
+        <div><div class="need"><b>Нужно от&nbsp;вас</b>Как отправляете заказы с&nbsp;сайта (СДЭК, Почта, курьер), как принимаете оплату и&nbsp;оформляете возврат. Сейчас этого нет в&nbsp;открытых данных.</div></div>
+      </div>
+    </div>`;
+
+  const rv = p.reviews;
+  document.getElementById('reviews-block').style.display = rv.length ? '' : 'none';
+  document.getElementById('reviews').innerHTML = rv.map(r => `<div class="rev">
+      <div class="stars">${'★'.repeat(r.stars)}</div>
+      <p>${r.text.replace(/</g, '&lt;')}</p>
+      <div class="who">${r.size ? 'Размер ' + r.size : ''}${r.color ? ' · ' + r.color.toLowerCase() : ''} · ${new Date(r.date).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</div>
+    </div>`).join('');
+
+  const pairs = { dresses: ['jackets', 'shirts'], shirts: ['pants', 'jackets'], pants: ['shirts', 'jackets'], jackets: ['dresses', 'pants'] }[p.cat];
+  const rel = PRODUCTS.filter(x => pairs.includes(x.cat)).slice(0, 4);
+  document.getElementById('related').innerHTML = rel.map(cardHTML).join('');
+}
+
+function pickPhoto(el) {
+  document.querySelectorAll('.thumbs img').forEach(i => i.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('main-pic').src = el.src;
+}
+function pickSize(s) {
+  picked = s;
+  document.querySelectorAll('.size-pick').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+}
+function onRecommend(r) {
+  document.querySelectorAll('.size-pick').forEach(b => b.classList.toggle('rec', b.dataset.s === r.size));
+  if (r.size) pickSize(r.size);
+}
+function acc(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('open');
+  btn.querySelector('span').textContent = box.classList.contains('open') ? '−' : '+';
+}
+function openTable() {
+  const btn = document.getElementById('table-btn');
+  if (!btn.nextElementSibling.classList.contains('open')) acc(btn);
+  btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function buy() {
+  if (!picked) { toast('Выберите размер'); return; }
+  cartAdd(p.id, picked);
+}
+document.addEventListener('DOMContentLoaded', paintProduct);
+</script>
+</body>
+</html>

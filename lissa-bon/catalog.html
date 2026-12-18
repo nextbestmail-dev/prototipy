@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Каталог — Lissa Bon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="wrap">
+  <div class="crumbs"><a href="index.html">Главная</a> · <span id="crumb">Каталог</span></div>
+  <h1 id="title">Каталог</h1>
+  <div class="filters" id="filters"></div>
+  <div class="goods" id="grid"></div>
+  <div class="need" style="margin-top:36px"><b>В&nbsp;прототипе 9 моделей из&nbsp;55</b>Остальные модели и&nbsp;все&nbsp;цвета перенесём на&nbsp;рабочий сайт из&nbsp;вашего каталога.</div>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/data.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script>
+let cat = qs.get('cat') || 'all';
+let size = '';
+const ALL_SIZES = ['44', '46', '48', '50', '52', '54', '56', '58', '60'];
+const hasSize = (p, s) => p.table.sizes.some(x => x.split('-').includes(s));
+
+function paint() {
+  document.body.dataset.page = cat;
+  document.querySelectorAll('nav.main a').forEach(a => a.classList.toggle('active', a.href.endsWith('cat=' + cat)));
+  const name = cat === 'all' ? 'Каталог' : catName(cat);
+  document.getElementById('title').textContent = name;
+  document.getElementById('crumb').textContent = name;
+  document.title = name + ' — Lissa Bon';
+  document.getElementById('filters').innerHTML =
+    [{ id: 'all', name: 'Всё' }].concat(CATEGORIES).map(c =>
+      `<button class="chip ${c.id === cat ? 'on' : ''}" onclick="cat='${c.id}';history.replaceState(null,'','?cat=${c.id}');paint()">${c.name}</button>`).join('') +
+    `<select onchange="size=this.value;paint()" aria-label="Мой размер">
+       <option value="">Любой размер</option>${ALL_SIZES.map(s => `<option ${s === size ? 'selected' : ''}>${s}</option>`).join('')}
+     </select>`;
+  const list = PRODUCTS.filter(p => (cat === 'all' || p.cat === cat) && (!size || hasSize(p, size)));
+  document.getElementById('grid').innerHTML = list.length ? list.map(cardHTML).join('')
+    : '<div class="empty">В этом размере в прототипе моделей нет. На рабочем сайте здесь будет весь каталог.</div>';
+}
+document.addEventListener('DOMContentLoaded', paint);
+</script>
+</body>
+</html>

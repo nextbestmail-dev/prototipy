@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Корзина — Lissa Bon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+
+<main class="wrap">
+  <div class="crumbs"><a href="index.html">Главная</a> · Корзина</div>
+  <h1>Корзина</h1>
+  <div id="cart"></div>
+</main>
+<div id="site-footer"></div>
+<script src="js/data.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script>
+function paintCart() {
+  const c = cartRead();
+  const box = document.getElementById('cart');
+  if (!c.length) { box.innerHTML = '<p class="muted" style="margin:20px 0 28px">В корзине пока пусто.</p><a class="btn" href="catalog.html">В каталог</a>'; return; }
+  box.innerHTML = `<div class="cart-grid"><div>${c.map((i, n) => { const p = byId(i.id); return `<div class="line">
+      <a href="product.html?id=${p.id}"><img src="${p.photos[0]}" alt=""></a>
+      <div><b>${p.name}</b><div class="muted" style="font-size:14px">${p.color} · размер ${i.size}</div>
+        <div class="qty"><button onclick="q(${n},-1)" aria-label="Меньше">−</button><span>${i.qty}</span><button onclick="q(${n},1)" aria-label="Больше">+</button></div></div>
+      <div style="text-align:right"><b>${RUB(p.price * i.qty)}</b><br><button class="link muted" style="font-size:13px;margin-top:8px" onclick="q(${n},-999)">Убрать</button></div>
+    </div>`; }).join('')}</div>
+    <aside class="summary">
+      <div class="row"><span>Товары, ${cartCount()} шт.</span><span>${RUB(cartSum())}</span></div>
+      <div class="row muted"><span>Доставка</span><span>при оформлении</span></div>
+      <div class="row total"><span>Итого</span><span>${RUB(cartSum())}</span></div>
+      <a class="btn wide" href="checkout.html" style="margin-top:18px">Оформить заказ</a>
+    </aside></div>`;
+}
+function q(n, d) { const c = cartRead(); c[n].qty += d; if (c[n].qty < 1) c.splice(n, 1); cartWrite(c); paintCart(); }
+document.addEventListener('DOMContentLoaded', paintCart);
+</script>
+</body>
+</html>

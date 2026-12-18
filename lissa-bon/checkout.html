@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Оформление заказа — Lissa Bon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+
+<main class="wrap">
+  <div class="crumbs"><a href="index.html">Главная</a> · <a href="cart.html">Корзина</a> · Оформление</div>
+  <h1>Оформление заказа</h1>
+  <div class="cart-grid">
+    <form class="form" id="order" onsubmit="event.preventDefault();cartWrite([]);location.href='success.html'">
+      <label>Имя и&nbsp;фамилия<input required autocomplete="name"></label>
+      <label>Телефон<input required type="tel" autocomplete="tel" placeholder="+7"></label>
+      <label>Почта, пришлём чек и&nbsp;номер отправления<input type="email" autocomplete="email"></label>
+      <label>Город и&nbsp;адрес или&nbsp;пункт выдачи<input required autocomplete="street-address"></label>
+      <div><div class="eyebrow" style="margin:10px 0 10px">Доставка (для&nbsp;примера)</div>
+        <div class="form">
+          <label class="radio"><input type="radio" name="d" checked> <span><b>Пункт выдачи СДЭК</b><br><span class="muted">2–5 дней</span></span></label>
+          <label class="radio"><input type="radio" name="d"> <span><b>Почта России</b><br><span class="muted">5–10 дней</span></span></label>
+        </div></div>
+      <div><div class="eyebrow" style="margin:10px 0 10px">Оплата (для&nbsp;примера)</div>
+        <label class="radio"><input type="radio" checked> <span><b>Картой или&nbsp;по&nbsp;СБП на&nbsp;сайте</b></span></label></div>
+      <div class="need"><b>Нужно от&nbsp;вас</b>Какие службы доставки и&nbsp;способы оплаты подключаем. Варианты выше&nbsp;— заглушка для&nbsp;примера.</div>
+      <button class="btn" type="submit" style="justify-self:start">Подтвердить заказ</button>
+      <p class="muted" style="font-size:12.5px;margin:0">Это&nbsp;демо: заказ никуда не&nbsp;отправляется.</p>
+    </form>
+    <aside class="summary" id="sum"></aside>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="js/data.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const c = cartRead();
+  document.getElementById('sum').innerHTML = c.length
+    ? c.map(i => { const p = byId(i.id); return `<div class="row"><span>${p.name}, ${i.size} × ${i.qty}</span><span>${RUB(p.price * i.qty)}</span></div>`; }).join('') +
+      `<div class="row total"><span>Итого</span><span>${RUB(cartSum())}</span></div>`
+    : '<p class="muted" style="margin:0">Корзина пуста. <a class="link" href="catalog.html">В каталог</a></p>';
+});
+</script>
+</body>
+</html>
