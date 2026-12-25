@@ -4,7 +4,9 @@
    slot — где вещь стоит в комнате, в процентах: l — слева, t — сверху (для вещей на стене), b — снизу (для вещей на полу),
    w — ширина, z — что поверх чего. У варианта может быть свой slot: он поправляет общий (например, другую ширину).
    Пока картинки нет, рисуется простая заглушка цветами варианта.
-   Когда картинка готова, у варианта появляется img: 'img/room/....webp'. */
+   Когда картинка готова, у варианта появляется img: 'img/room/....webp'.
+   У лежанки ещё front — только передний бортик (рисуется поверх котёнка, чтобы он сидел внутри),
+   и kitten — куда опустить котёнка в этой лежанке. */
 window.ROOM = {
   bg: 'img/room/room.webp',       // пустой уголок: стена до 70% высоты, ниже пол
   kitten: 'img/room/kitten.webp?v=26', // котёнок без фона
@@ -17,9 +19,9 @@ window.ROOM = {
       { name: 'Клетчатый', c: ['#BDA684', '#EADFCB'], img: 'img/room/rug-check.webp' }
     ] },
     { id: 'bed', title: 'Лежанка', need: 4, slot: { l: 24, b: 9, w: 52, z: 4 }, variants: [
-      { name: 'Мягкая с подушкой', c: ['#B98D5A', '#EADCC6'], img: 'img/room/bed-boucle.webp' },
-      { name: 'Пушистый пончик', c: ['#D9CDBF', '#F4EDE3'], img: 'img/room/bed-donut.webp' },
-      { name: 'Бархатная', c: ['#9C8B7D', '#E9DFD3'], img: 'img/room/bed-velvet.webp' }
+      { name: 'Мягкая с подушкой', c: ['#B98D5A', '#EADCC6'], img: 'img/room/bed-boucle.webp', front: 'img/room/bed-boucle-front.webp', kitten: { b: 16.2 } },
+      { name: 'Пушистый пончик', c: ['#D9CDBF', '#F4EDE3'], img: 'img/room/bed-donut.webp', front: 'img/room/bed-donut-front.webp', kitten: { b: 18.3 } },
+      { name: 'Бархатная', c: ['#9C8B7D', '#E9DFD3'], img: 'img/room/bed-velvet.webp', front: 'img/room/bed-velvet-front.webp', kitten: { b: 13.4 } }
     ] },
     { id: 'lamp', title: 'Лампа', need: 8, slot: { l: 80, b: 21, w: 16, z: 2 }, variants: [
       { name: 'Торшер с абажуром', c: ['#8D7A68', '#F3E3C2'], img: 'img/room/lamp-classic.webp' },

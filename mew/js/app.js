@@ -497,6 +497,15 @@
     var bg = ROOM.bg ? ' style="background-image:url(' + ROOM.bg + ')"' : '';
     var desc = items.length ? 'В уголке: ' + items.map(function (it) { return it.title.toLowerCase(); }).join(', ') : 'Уголок пока пустой';
     var k = ROOM.kittenSlot || { l: 34, t: 50, w: 32, z: 6 };
+    /* котёнок сидит в лежанке: опускаем его и закрываем низ передним бортиком */
+    var bed = items.filter(function (it) { return it.id === 'bed'; })[0];
+    var bedV = bed && variantOf(bed);
+    var front = '';
+    if (bedV && bedV.front) {
+      k = Object.assign({}, k, bedV.kitten || {});
+      var bs = Object.assign({}, bed.slot, bedV.slot || {}, { z: k.z });
+      front = bedV.front;
+    }
     var pos = function (sl, extra) {
       sl = Object.assign({}, sl, extra || {});
       var y = sl.b != null ? 'bottom:' + sl.b + '%' : 'top:' + sl.t + '%';
@@ -507,6 +516,7 @@
         return '<div class="rpiece" data-id="' + it.id + '" style="' + pos(it.slot, variantOf(it).slot) + '">' + pieceHTML(it, variantOf(it)) + '</div>';
       }).join('') +
       '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + '" style="' + pos(k) + '"><img src="' + (ROOM.kitten || IMG.main) + '" alt=""></div>' +
+      (front ? '<div class="rpiece rbed-front" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
       '</div>';
   }
 
