@@ -1,0 +1,1475 @@
+/* MEW (My English Way) — содержание уровней.
+   Каждый «секрет» — одно правило. В секрете три шага: заметь, попробуй, помоги малышу.
+   Секреты в двух ветках: track 'read' — чтение, track 'gram' — предложения.
+   Порядок в списке задаёт, какой секрет кнопка «Играть» предложит следующим (ветки чередуются).
+   Роли слов: who — кто, verb — действие, bridge — мостик am/is/are,
+   obj — кого/что, what — какой, where — где, when — когда. */
+
+window.CONTENT = {
+  kittenName: 'Рыжик', // имя малыша по умолчанию; дочка даёт своё при первой встрече.
+  /* В текстах: {K} — имя малыша, {он|она} — слово для котика или для кошечки. */
+
+  roles: {
+    who: 'кто',
+    verb: 'действие',
+    bridge: 'мостик',
+    obj: 'кого / что',
+    what: 'какой',
+    where: 'где',
+    when: 'когда'
+  },
+
+  steps: {
+    clues: { title: 'Заметь', img: 'notice' },
+    workshop: { title: 'Попробуй', img: 'try' },
+    student: { title: 'Помоги малышу', short: 'Малыш', img: 'student' }
+  },
+
+  rules: [
+    /* ---------- Чтение. Волшебная e ---------- */
+    {
+      id: 'e',
+      track: 'read',
+      title: 'Волшебная e',
+      sub: 'cap → cape',
+      card: {
+        title: 'Волшебная e',
+        text: 'Если слово кончается на e, сама e молчит. Зато гласная перед ней звучит так, как она называется в алфавите.',
+        list: [
+          ['a', 'эй', 'cape'],
+          ['i', 'ай', 'kite'],
+          ['o', 'оу', 'hope'],
+          ['u', 'ю', 'cube']
+        ],
+        examples: ['cap → cape', 'kit → kite', 'hop → hope', 'cub → cube']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'В английском есть буква, которая сама молчит, но меняет всё слово. Присмотрись — и найдёшь её.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Нажми на каждое.',
+              pairs: [['cap', 'cape'], ['kit', 'kite'], ['hop', 'hope'], ['cub', 'cube']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Что изменилось, когда в конце появилась e?',
+              words: ['cap', 'cape'],
+              options: [
+                { text: 'Гласная в середине зазвучала по-другому', ok: true, why: 'Точно. cap — «кэп», cape — «кейп». Буква та же, а звук другой.' },
+                { text: 'В конце появился звук «е»', why: 'Послушай ещё раз: в конце cape никакого «е» нет.' },
+                { text: 'Ничего не изменилось', why: 'Изменилось! Нажми на cap и cape и сравни.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'А саму e в конце слышно?',
+              words: ['kite', 'hope'],
+              options: [
+                { text: 'Нет, она молчит', ok: true, why: 'Да. Поэтому она и волшебная: сама молчит, а работает.' },
+                { text: 'Да, она читается как «е»', why: 'Послушай kite: «кайт». Где там «е»?' }
+              ]
+            },
+            {
+              type: 'letters',
+              prompt: 'Так эти буквы называются в алфавите. Нажми на каждую.',
+              letters: [
+                { l: 'A', say: 'A.', ru: 'эй' },
+                { l: 'I', say: 'I.', ru: 'ай' },
+                { l: 'O', say: 'O.', ru: 'оу' },
+                { l: 'U', say: 'U.', ru: 'ю' }
+              ],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит гласная в этих словах?',
+              words: ['cape', 'kite', 'hope', 'cube'],
+              options: [
+                { text: 'Так же, как буква называется в алфавите', ok: true, why: 'Так и есть. С волшебной e гласная звучит «по имени»: a — эй, i — ай, o — оу, u — ю.' },
+                { text: 'Коротко, как в cap и kit', why: 'Сравни kit и kite: в kite звук длиннее, «ай», как буква I.' }
+              ]
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'pine', options: ['pin', 'pine'], answer: 'pine', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'not', options: ['not', 'note'], answer: 'not', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'cute', options: ['cut', 'cute'], answer: 'cute', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'plane', options: ['plan', 'plane'], answer: 'plane', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — волшебная e. Добавь её или убери, чтобы слово зазвучало как надо.',
+          tasks: [
+            { type: 'toggle', start: 'tap', target: 'tape', review: true },
+            { type: 'toggle', start: 'kit', target: 'kite', review: true },
+            { type: 'toggle', start: 'hate', target: 'hat', review: true },
+            { type: 'toggle', start: 'hop', target: 'hope', review: true },
+            { type: 'toggle', start: 'cube', target: 'cub', review: true },
+            { type: 'toggle', start: 'fin', target: 'fine', review: true },
+            { type: 'toggle', start: 'made', target: 'mad', review: true },
+            { type: 'toggle', start: 'bit', target: 'bite', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} путается с волшебной e. Послушай, как {он|она} читает, и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'kite', says: 'kit', ok: false, why: 'В конце e, значит i звучит «ай»: kite.' },
+            { type: 'judge', word: 'hop', says: 'hop', ok: true, why: '{K} {прав|права}: e в конце нет, o звучит коротко.', review: true },
+            { type: 'judge', word: 'cute', says: 'cut', ok: false, why: 'u с волшебной e звучит «ю»: cute.', review: true },
+            { type: 'judge', word: 'cap', says: 'cape', ok: false, why: 'Тут {K} {перестарался|перестаралась}: e в конце нет, значит a звучит коротко — cap.', review: true },
+            { type: 'judge', word: 'plane', says: 'plane', ok: true, why: 'Всё верно: e молчит, a звучит «эй».' },
+            { type: 'judge', word: 'note', says: 'not', ok: false, why: 'o с волшебной e звучит «оу»: note.', review: true },
+            { type: 'judge', word: 'fin', says: 'fine', ok: false, why: 'В слове fin нет e на конце, i звучит коротко.', review: true },
+            { type: 'judge', word: 'tube', says: 'tube', ok: true, why: 'Правильно: u с волшебной e звучит «ю».' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Предложения. Место решает ---------- */
+    {
+      id: 'order',
+      track: 'gram',
+      title: 'Место решает',
+      sub: 'Dog bites man',
+      card: {
+        title: 'Место решает',
+        text: 'В русском роль слова показывают окончания: «кошкУ кусает собакА». Поэтому слова можно переставлять. В английском окончаний нет, и роль показывает место. Порядок всегда такой:',
+        formula: [['кто', 'who'], ['действие', 'verb'], ['кого / что', 'obj'], ['где', 'where'], ['когда', 'when']],
+        examples: ['The cat eats fish at home in the evening.']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Почему по-русски слова можно переставлять как угодно, а по-английски нельзя? Разберёмся.',
+          tasks: [
+            {
+              type: 'shuffle',
+              prompt: 'Нажми «Переставить слова» и следи за картинкой.',
+              lang: 'ru',
+              variants: [
+                { text: 'Собака кусает кошку', scene: ['🐶', 'кусает', '🐱'] },
+                { text: 'Кошку кусает собака', scene: ['🐶', 'кусает', '🐱'], note: 'Слова переставили, а кусает всё равно собака. Её выдают окончания: собакА, кошкУ.' },
+                { text: 'Кусает кошку собака', scene: ['🐶', 'кусает', '🐱'], note: 'И так тоже понятно. В русском слова можно расставить как угодно.' }
+              ]
+            },
+            {
+              type: 'shuffle',
+              prompt: 'Теперь по-английски. Переставь слова и посмотри, что будет.',
+              lang: 'en',
+              variants: [
+                { text: 'The dog bites the cat.', scene: ['🐶', 'кусает', '🐱'] },
+                { text: 'The cat bites the dog.', scene: ['🐱', 'кусает', '🐶'], note: 'Ого! Слова те же, но теперь кошка кусает собаку.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Почему в английском смысл поменялся?',
+              options: [
+                { text: 'Окончаний нет, и кто кусает, показывает место', ok: true, why: 'Вот и весь секрет: кто стоит первым, тот и действует.' },
+                { text: 'Слова dog и cat поменялись буквами', why: 'Буквы те же. Поменялось только место.' },
+                { text: 'Английский — просто странный язык', why: 'Он не странный, у него просто другие правила. Подумай, что изменилось в предложении.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Кто кого видит?',
+              sentence: 'The cat sees the girl.',
+              options: [
+                { scene: ['🐱', 'видит', '👧'], ok: true, why: 'Кошка стоит первой — значит, она и видит.' },
+                { scene: ['👧', 'видит', '🐱'], why: 'Кто стоит первым? Тот и видит.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А теперь?',
+              sentence: 'The girl sees the cat.',
+              options: [
+                { scene: ['🐱', 'видит', '👧'], why: 'Посмотри, кто стоит первым.' },
+                { scene: ['👧', 'видит', '🐱'], ok: true, why: 'Девочка первая — она и видит.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Кто кого любит?',
+              sentence: 'The kitten loves the dog.',
+              options: [
+                { scene: ['🐶', 'любит', '🐱'], why: 'Первым стоит kitten — котёнок.' },
+                { scene: ['🐱', 'любит', '🐶'], ok: true, why: 'Котёнок первый — он и любит.' }
+              ],
+              review: true
+            },
+            { type: 'rule' },
+            {
+              type: 'build',
+              prompt: 'Собери по-английски',
+              ru: 'Кошка ест рыбу',
+              blocks: [['fish', 'obj'], ['The cat', 'who'], ['eats', 'verb']],
+              answer: ['The cat', 'eats', 'fish'],
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери по-английски',
+              ru: 'Рыбу ест кошка',
+              blocks: [['eats', 'verb'], ['fish', 'obj'], ['The cat', 'who']],
+              answer: ['The cat', 'eats', 'fish'],
+              why: 'Видишь? По-русски слова стояли иначе, а по-английски порядок тот же: кто, действие, что.'
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твои инструменты: «поменять местами» и новые детали — где и когда.',
+          tasks: [
+            {
+              type: 'swap',
+              prompt: 'Нажми на инструмент и посмотри, что станет со смыслом.',
+              before: [['The dog', 'who'], ['chases', 'verb'], ['the cat', 'obj']],
+              after: [['The cat', 'who'], ['chases', 'verb'], ['the dog', 'obj']],
+              question: 'Кто теперь гонится?',
+              options: [
+                { scene: ['🐱', 'гонится за', '🐶'], ok: true, why: 'Кошка встала первой, теперь она гонится за собакой.' },
+                { scene: ['🐶', 'гонится за', '🐱'], why: 'Посмотри, кто теперь стоит первым.' }
+              ]
+            },
+            {
+              type: 'build',
+              prompt: 'Собери по-английски',
+              ru: 'Кот спит дома',
+              blocks: [['at home', 'where'], ['sleeps', 'verb'], ['The cat', 'who']],
+              answer: ['The cat', 'sleeps', 'at home'],
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Добавилась деталь «когда». Собери',
+              ru: 'Вечером кот спит дома',
+              blocks: [['in the evening', 'when'], ['The cat', 'who'], ['at home', 'where'], ['sleeps', 'verb']],
+              answer: ['The cat', 'sleeps', 'at home', 'in the evening'],
+              why: 'Где — сразу после действия, когда — в самом конце.'
+            },
+            {
+              type: 'build',
+              prompt: 'Собери по-английски',
+              ru: 'Девочка читает книгу в школе',
+              blocks: [['a book', 'obj'], ['at school', 'where'], ['The girl', 'who'], ['reads', 'verb']],
+              answer: ['The girl', 'reads', 'a book', 'at school'],
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери по-английски',
+              ru: 'Утром котёнок пьёт молоко',
+              blocks: [['in the morning', 'when'], ['milk', 'obj'], ['drinks', 'verb'], ['The kitten', 'who']],
+              answer: ['The kitten', 'drinks', 'milk', 'in the morning'],
+              review: true
+            },
+            {
+              type: 'swap',
+              prompt: 'Ещё раз поменяй местами.',
+              before: [['The girl', 'who'], ['feeds', 'verb'], ['the cat', 'obj']],
+              after: [['The cat', 'who'], ['feeds', 'verb'], ['the girl', 'obj']],
+              question: 'Что теперь происходит?',
+              options: [
+                { scene: ['🐱', 'кормит', '👧'], ok: true, why: 'Звучит смешно, но по-английски получилось именно так. Место решает!' },
+                { scene: ['👧', 'кормит', '🐱'], why: 'Кто стоит первым после замены?' }
+              ]
+            },
+            {
+              type: 'build',
+              prompt: 'Последнее. Собери',
+              ru: 'Собака ждёт девочку дома',
+              blocks: [['at home', 'where'], ['waits for', 'verb'], ['the girl', 'obj'], ['The dog', 'who']],
+              answer: ['The dog', 'waits for', 'the girl', 'at home'],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} пишет по-английски, но расставляет слова по-русски. Получается смешно. Помоги {ему|ей}.',
+          tasks: [
+            {
+              type: 'build',
+              kitten: { wrote: 'Fish eats the cat.', means: 'Получилось «Рыба ест кота».' },
+              prompt: 'Собери правильно',
+              ru: 'Кот ест рыбу',
+              blocks: [['eats', 'verb'], ['The cat', 'who'], ['fish', 'obj']],
+              answer: ['The cat', 'eats', 'fish'],
+              review: true
+            },
+            {
+              type: 'build',
+              kitten: { wrote: 'The girl loves the dog.', means: 'Получилось «Девочка любит собаку».' },
+              prompt: 'Собери правильно',
+              ru: 'Собака любит девочку',
+              blocks: [['the girl', 'obj'], ['loves', 'verb'], ['The dog', 'who']],
+              answer: ['The dog', 'loves', 'the girl']
+            },
+            {
+              type: 'judge',
+              ru: 'Девочка видит кота',
+              wrote: 'The girl sees the cat.',
+              ok: true,
+              why: '{K} {прав|права}: девочка стоит первой, она и видит.',
+              review: true
+            },
+            {
+              type: 'build',
+              kitten: { wrote: 'The cat at home sleeps in the evening.', means: 'Действие должно стоять сразу после «кто».' },
+              prompt: 'Собери правильно',
+              ru: 'Кот спит дома вечером',
+              blocks: [['at home', 'where'], ['in the evening', 'when'], ['sleeps', 'verb'], ['The cat', 'who']],
+              answer: ['The cat', 'sleeps', 'at home', 'in the evening'],
+              review: true
+            },
+            {
+              type: 'build',
+              kitten: { wrote: 'Mom coffee drinks in the morning.', means: '{K} {поставил|поставила} слова по-русски.' },
+              prompt: 'Собери правильно',
+              ru: 'Утром мама пьёт кофе',
+              blocks: [['coffee', 'obj'], ['in the morning', 'when'], ['Mom', 'who'], ['drinks', 'verb']],
+              answer: ['Mom', 'drinks', 'coffee', 'in the morning']
+            },
+            {
+              type: 'judge',
+              ru: 'Котёнок ест сыр',
+              wrote: 'Cheese eats the kitten.',
+              ok: false,
+              why: 'Получилось, что сыр ест котёнка. Правильно: The kitten eats cheese.',
+              review: true
+            },
+            {
+              type: 'judge',
+              ru: 'Кошка ловит мышь',
+              wrote: 'The cat catches the mouse.',
+              ok: true,
+              why: 'Всё на месте: кто, действие, кого.'
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Команды согласных ---------- */
+    {
+      id: 'cons',
+      track: 'read',
+      title: 'Команды согласных',
+      sub: 'sh, ch, th, ph, ck, ng',
+      unlock: { rule: 'e', step: 'clues' },
+      card: {
+        title: 'Команды согласных',
+        text: 'Иногда две или три согласные работают в команде и дают один новый звук. Читай такую команду как одну букву.',
+        rows: [
+          ['sh', 'звучит «ш»', 'ship'],
+          ['ch', 'звучит «ч»', 'chip'],
+          ['tch', 'тоже «ч», t молчит', 'catch'],
+          ['th', 'кончик языка между зубами: глухо или звонко', 'think, this'],
+          ['ph', 'звучит «ф»', 'phone'],
+          ['wh', 'звучит как w, «у»', 'what'],
+          ['ck', 'один звук «к»', 'duck'],
+          ['ng', '«н» в нос, g не слышно', 'king']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Две буквы, а звук один, и совсем не тот, что у каждой по отдельности. Найдём, какие буквы так объединяются.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Нажми на каждое.',
+              pairs: [['sip', 'ship', 'sh'], ['cat', 'chat', 'ch'], ['tin', 'thin', 'th'], ['sort', 'short', 'sh']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Что сделала буква h в слове ship?',
+              words: ['sip', 'ship'],
+              options: [
+                { text: 'Вместе с s дала новый звук «ш»', ok: true, why: 'Точно. s и h работают в команде: sh — это «ш».' },
+                { text: 'Её слышно как «х»', why: 'Послушай ship: никакого «х», только «ш».' },
+                { text: 'Ничего, она просто молчит', why: 'Не совсем: s тоже изменилась. Вместо «с» теперь «ш».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит команда ch?',
+              words: ['chip', 'chat', 'lunch'],
+              row: true,
+              options: [
+                { text: 'ч', ok: true, why: 'Да: chip, chat, lunch. ch — это «ч».' },
+                { text: 'кх', why: 'Послушай chip: не «кхип», а «чип».' },
+                { text: 'ш', why: '«ш» — это sh. Послушай chip ещё раз.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'th — особый звук. Где язык, когда его говоришь?',
+              words: ['think', 'three', 'this', 'that'],
+              options: [
+                { text: 'Кончик языка между зубами', ok: true, why: 'Да. В think и three звук глухой, похож на «с». В this и that звонкий, похож на «з». Но язык всегда между зубами. Попробуй сказать вслух!' },
+                { text: 'Как в русском «т»', why: 'Послушай three: не «три». Язык выглядывает между зубами.' },
+                { text: 'Как в русском «ф»', why: 'Похоже, но нет: губы не работают, работает язык между зубами.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Какой звук дают p и h вместе?',
+              words: ['phone', 'photo', 'dolphin'],
+              row: true,
+              options: [
+                { text: 'ф', ok: true, why: 'Да: phone, photo, dolphin. ph — это «ф».' },
+                { text: 'п', why: 'Послушай phone: не «поун», а «фоун».' },
+                { text: 'пх', why: 'Две буквы, но звук один: «ф».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'В этих словах c и k стоят рядом. Сколько звуков «к» слышно?',
+              words: ['duck', 'back', 'sock'],
+              row: true,
+              options: [
+                { text: 'Один', ok: true, why: 'Да: ck — две буквы на один звук «к».' },
+                { text: 'Два', why: 'Послушай duck: «дак», а не «дакк».' }
+              ]
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'ship', options: ['sip', 'ship'], answer: 'ship', why: 'ship: sh звучит «ш».', hint: 'Послушай ещё раз: там «с» или «ш»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'chop', options: ['cop', 'chop'], answer: 'chop', why: 'chop: ch звучит «ч».', hint: 'Послушай ещё раз: в начале «к» или «ч»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'tin', options: ['tin', 'thin'], answer: 'tin', why: 'tin: обычное «т», язык за зубами не прячется.', hint: 'Послушай ещё раз: язык между зубами или нет?', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — буква h. Поставь её в команду или убери, чтобы слово зазвучало как надо.',
+          tasks: [
+            { type: 'toggle', parts: ['s', 'ip'], key: 'h', target: 'ship', why: 'sh — «ш»: ship.', hint: 'Есть ли в нужном слове «ш»?', review: true },
+            { type: 'toggle', parts: ['c', 'at'], key: 'h', target: 'chat', why: 'ch — «ч»: chat.', hint: 'В нужном слове в начале «ч».', review: true },
+            { type: 'toggle', parts: ['t', 'ree'], key: 'h', on: true, target: 'tree', why: 'Без h — обычное «т»: tree, дерево.', hint: 'В нужном слове язык не выглядывает между зубами.', review: true },
+            { type: 'toggle', parts: ['s', 'ort'], key: 'h', target: 'short', why: 'sh — «ш»: short, короткий.', hint: 'Послушай: в начале «с» или «ш»?', review: true },
+            { type: 'toggle', parts: ['c', 'op'], key: 'h', on: true, target: 'cop', why: 'Без h c звучит «к»: cop.', hint: 'В нужном слове в начале «к».' },
+            { type: 'toggle', parts: ['s', 'ake'], key: 'h', target: 'shake', why: 'sh — «ш», а волшебная e делает a «эй»: shake.', hint: 'Послушай начало нужного слова.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'duck', options: ['duk', 'duck'], answer: 'duck', why: 'После короткой гласной звук «к» в конце пишут ck: duck, back, sock.', hint: 'Вспомни секрет: «к» после короткой гласной пишут двумя буквами.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'phone', options: ['fone', 'phone'], answer: 'phone', why: 'В phone звук «ф» пишут ph. Так же в photo и dolphin.', hint: 'Вспомни команду, которая звучит «ф».', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} читает каждую букву по отдельности и не замечает команды. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'ship', says: 'sip', ok: false, why: 'sh — это «ш»: ship.', hint: 'Послушай: {K} {сказал|сказала} «ш» или «с»?', review: true },
+            { type: 'judge', word: 'duck', says: 'duck', ok: true, why: 'Верно: ck — один звук «к».' },
+            { type: 'judge', word: 'chip', says: 'kip', ok: false, why: 'ch звучит «ч»: chip.', hint: 'Послушай начало: «к» или «ч»?', review: true },
+            { type: 'judge', word: 'think', says: 'tink', ok: false, why: 'th — язык между зубами: think.', hint: 'Послушай: язык был между зубами?', review: true },
+            { type: 'judge', word: 'king', says: 'king', ok: true, why: 'Правильно: ng в конце — «н» в нос, g не слышно.' },
+            { type: 'judge', word: 'phone', says: 'pone', ok: false, why: 'ph звучит «ф»: phone.', hint: 'Послушай начало: «п» или «ф»?', review: true },
+            { type: 'judge', word: 'catch', says: 'cat', ok: false, why: 'tch на конце — «ч»: catch.', hint: 'Послушай конец слова: был там «ч»?', review: true },
+            { type: 'judge', word: 'what', says: 'what', ok: true, why: 'Верно: wh звучит как w.' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Предложения. Мостик am / is / are ---------- */
+    {
+      id: 'be',
+      track: 'gram',
+      title: 'Мостик am / is / are',
+      sub: 'I am at home',
+      unlock: { rule: 'order', step: 'clues' },
+      card: {
+        title: 'Мостик am / is / are',
+        text: 'По-русски можно сказать «Я дома» или «Кот голодный», и глагол не нужен. В английском между «кто» и остальным обязательно стоит мостик.',
+        formula: [['кто', 'who'], ['мостик', 'bridge'], ['какой / где', 'what']],
+        bridges: [
+          ['I', 'am'],
+          ['he, she, it — один кто-то', 'is'],
+          ['you, we, they — много', 'are']
+        ],
+        examples: ['I am at home.', 'The cat is hungry.', 'We are at school.']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'В английских фразах есть слово, которого нет в русских. Найдём его.',
+          tasks: [
+            {
+              type: 'compare',
+              prompt: 'Сравни. Нажимай на английские фразы, чтобы послушать.',
+              rows: [
+                { ru: 'Я дома', en: [['I', 'who'], ['am', 'bridge'], ['at home', 'where']] },
+                { ru: 'Кот голодный', en: [['The cat', 'who'], ['is', 'bridge'], ['hungry', 'what']] },
+                { ru: 'Мы в школе', en: [['We', 'who'], ['are', 'bridge'], ['at school', 'where']] }
+              ],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Каких слов нет в русских фразах?',
+              options: [
+                { text: 'am, is, are', ok: true, why: 'Да! В английском без них нельзя: это мостик между «кто» и остальным.' },
+                { text: 'cat, home', why: 'Они есть и в русском: кот, дом.' },
+                { text: 'Никаких, всё одинаково', why: 'Посчитай слова: в I am at home их больше, чем в «Я дома».' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Посмотри, кто с каким мостиком дружит.',
+              groups: [
+                ['I am happy.'],
+                ['He is happy.', 'She is happy.', 'It is happy.'],
+                ['You are happy.', 'We are happy.', 'They are happy.']
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Какой мостик нужен?',
+              sentence: 'I ___ happy.',
+              row: true,
+              options: [
+                { text: 'am', ok: true, why: 'С I всегда am.' },
+                { text: 'is', why: 'Посмотри ещё раз на группы: с I дружит только одно слово.' },
+                { text: 'are', why: 'Посмотри ещё раз на группы: с I дружит только одно слово.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'He, she, it — это один кто-то. Какой у них мостик?',
+              row: true,
+              options: [
+                { text: 'is', ok: true, why: 'Верно: he is, she is, it is.' },
+                { text: 'are', why: 'are — для you, we, they.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'А у you, we, they?',
+              row: true,
+              options: [
+                { text: 'is', why: 'is — для одного: he, she, it.' },
+                { text: 'are', ok: true, why: 'Да: you are, we are, they are.' }
+              ]
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Какой мостик нужен?',
+              sentence: 'The cat ___ hungry.',
+              row: true,
+              options: [
+                { text: 'am', why: 'am — только для I.' },
+                { text: 'is', ok: true, why: 'Кот один — значит is.' },
+                { text: 'are', why: 'Кот один. are — для многих.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут?',
+              sentence: 'The cats ___ hungry.',
+              row: true,
+              options: [
+                { text: 'am', why: 'am — только для I.' },
+                { text: 'is', why: 'cats — это много котов. Посмотри на s на конце.' },
+                { text: 'are', ok: true, why: 'cats — много котов, значит are.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — смена героя. Меняешь «кто», и мостик ломается. Почини его.',
+          tasks: [
+            { type: 'subj', before: [['I', 'who'], ['am', 'bridge'], ['at home', 'where']], who: 'She', answer: 'is', review: true },
+            { type: 'subj', before: [['She', 'who'], ['is', 'bridge'], ['tired', 'what']], who: 'They', answer: 'are', review: true },
+            { type: 'subj', before: [['We', 'who'], ['are', 'bridge'], ['hungry', 'what']], who: 'The cat', answer: 'is', review: true },
+            { type: 'subj', before: [['The kitten', 'who'], ['is', 'bridge'], ['happy', 'what']], who: 'I', answer: 'am', review: true },
+            { type: 'subj', before: [['You', 'who'], ['are', 'bridge'], ['at school', 'where']], who: 'He', answer: 'is', review: true },
+            { type: 'subj', before: [['It', 'who'], ['is', 'bridge'], ['cold', 'what']], who: 'The cats', answer: 'are', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Мы дома',
+              blocks: [['is', 'bridge'], ['at home', 'where'], ['We', 'who'], ['are', 'bridge']],
+              answer: ['We', 'are', 'at home'],
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Кот голодный',
+              blocks: [['hungry', 'what'], ['are', 'bridge'], ['The cat', 'who'], ['is', 'bridge']],
+              answer: ['The cat', 'is', 'hungry'],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} то забывает мостик, то берёт не тот. Найди {его|её} ошибки.',
+          tasks: [
+            { type: 'taperr', ru: 'Я дома', tokens: ['I', 'is', 'at', 'home.'], bad: 1, fix: 'am', options: ['am', 'is', 'are'], why: 'С I всегда am: I am at home.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'She happy.', ru: 'Она счастлива' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'She is happy.', ok: true, why: '{K} {забыл|забыла} мостик. По-русски его нет, вот {он|она} и {забыл|забыла}.' },
+                { text: 'She are happy.', why: 'she — одна, значит is.' },
+                { text: 'She happy is.', why: 'Мостик стоит сразу после «кто».' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Они устали', tokens: ['They', 'is', 'tired.'], bad: 1, fix: 'are', options: ['am', 'is', 'are'], why: 'they — много, значит are.', review: true },
+            { type: 'judge', ru: 'Кот голодный', wrote: 'The cat is hungry.', ok: true, why: 'Всё верно: кот один, мостик is.' },
+            { type: 'taperr', ru: 'Мы в школе', tokens: ['We', 'am', 'at', 'school.'], bad: 1, fix: 'are', options: ['am', 'is', 'are'], why: 'we — это много, значит are.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'My mom at work.', ru: 'Мама на работе' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'My mom are at work.', why: 'Мама одна, значит is.' },
+                { text: 'My mom is at work.', ok: true, why: 'Мостик на месте, и он правильный: мама одна — is.' },
+                { text: 'My mom am at work.', why: 'am — только для I.' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Котята счастливы', tokens: ['The', 'kittens', 'is', 'happy.'], bad: 2, fix: 'are', options: ['am', 'is', 'are'], why: 'kittens — много котят, значит are.', review: true }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Немые буквы ---------- */
+    {
+      id: 'silent',
+      track: 'read',
+      title: 'Немые буквы',
+      sub: 'know, write, lamb, night',
+      unlock: { rule: 'cons', step: 'clues' },
+      card: {
+        title: 'Немые буквы',
+        text: 'Некоторые буквы пишутся, но не читаются. Обычно они прячутся в одних и тех же сочетаниях, их легко запомнить.',
+        rows: [
+          ['kn', 'k молчит', 'know, knife'],
+          ['wr', 'w молчит', 'write, wrong'],
+          ['mb', 'b на конце молчит', 'lamb, climb'],
+          ['igh', 'gh молчит, i звучит «ай»', 'night, light'],
+          ['h', 'иногда молчит в начале', 'hour'],
+          ['alk', 'l молчит', 'walk, talk'],
+          ['sten', 't молчит', 'listen']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Есть английские слова, которые звучат одинаково, а пишутся по-разному. Разберёмся, в чём подвох.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Заметишь что-то странное?',
+              pairs: [['no', 'know', 'k'], ['night', 'knight', 'k'], ['right', 'write', 'w'], ['our', 'hour', 'h']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучат no и know?',
+              words: ['no', 'know'],
+              options: [
+                { text: 'Одинаково', ok: true, why: 'Да! k в know пишется, но молчит. Это немая буква.' },
+                { text: 'По-разному', why: 'Послушай ещё раз: и там и там «ноу».' }
+              ]
+            },
+            { type: 'tapletter', word: 'knife', silent: [0], why: 'В kn буква k молчит: knife — «найф».', hint: 'Эту букву слышно. Послушай начало слова: «кнайф» или «найф»?', review: true },
+            { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'write', silent: [0, 4], why: 'w в wr молчит, а e на конце — наша волшебная: она молчит и делает i «ай».', review: true },
+            { type: 'tapletter', word: 'lamb', silent: [3], why: 'b после m на конце молчит: lamb — «лэм».', hint: 'Послушай конец слова. Что там не слышно?', review: true },
+            { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'night', silent: [2, 3], why: 'gh молчит, а i звучит «ай»: night — «найт».', hint: 'Подсказка: немые буквы стоят рядом, в середине слова.', review: true },
+            { type: 'tapletter', word: 'walk', silent: [2], why: 'В walk и talk буква l молчит.', hint: 'Послушай: «уок». Какой буквы не слышно?' },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'knee', options: ['nee', 'knee'], answer: 'knee', why: 'knee: в начале немая k.', hint: 'Вспомни: перед n в начале часто прячется немая k.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'climb', options: ['clime', 'climb'], answer: 'climb', why: 'climb: b на конце после m молчит.', hint: 'Вспомни сочетание mb на конце.', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — лупа. Немые буквы прячутся в словах: найди их всех.',
+          tasks: [
+            { type: 'tapletter', word: 'wrong', silent: [0], why: 'w перед r молчит: wrong.', review: true },
+            { type: 'tapletter', word: 'thumb', silent: [4], why: 'b после m на конце молчит: thumb.', review: true },
+            { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'light', silent: [2, 3], why: 'igh — это «ай», gh молчит: light.', review: true },
+            { type: 'tapletter', word: 'hour', silent: [0], why: 'В hour h молчит, слово звучит как our.', hint: 'Послушай: в начале есть «х»?', review: true },
+            { type: 'tapletter', word: 'listen', silent: [3], why: 'В listen t молчит: «лисн».', review: true },
+            { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'knock', silent: [0], why: 'k в начале молчит, а ck на конце — один звук «к». Так что здесь немая только первая k.', hint: 'Подсказка: ck на конце — это команда, она звучит «к».' },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'light', options: ['lite', 'light'], answer: 'light', why: 'Звук «ай» перед t часто пишут igh: light, night, right.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'knock', options: ['nock', 'knock'], answer: 'knock', why: 'knock: немая k в начале и команда ck на конце.', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} читает все буквы подряд, даже немые. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'knife', says: 'kuh nife', ok: false, why: 'k перед n молчит: knife.', hint: 'Послушай: {K} {сказал|сказала} «к» в начале?', review: true },
+            { type: 'judge', word: 'lamb', says: 'lamb', ok: true, why: 'Верно: b на конце молчит.' },
+            { type: 'judge', word: 'write', says: 'vrite', ok: false, why: 'w перед r молчит: write.', hint: 'Послушай начало слова.', review: true },
+            { type: 'judge', word: 'night', says: 'nig hut', ok: false, why: 'gh молчит, i звучит «ай»: night.', hint: 'Послушай середину слова.', review: true },
+            { type: 'judge', word: 'walk', says: 'walk', ok: true, why: 'Правильно: l молчит.' },
+            { type: 'judge', word: 'hour', says: 'how er', ok: false, why: 'В hour h молчит: слово звучит как our.', hint: 'Послушай: в начале был «х»?', review: true },
+            { type: 'judge', word: 'listen', says: 'lis ten', ok: false, why: 't в listen молчит: «лисн».', hint: 'Послушай середину слова.', review: true },
+            { type: 'judge', word: 'knee', says: 'knee', ok: true, why: 'Верно: k молчит, получается «ни».' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Две гласные рядом ---------- */
+    {
+      id: 'vowels',
+      track: 'read',
+      title: 'Две гласные рядом',
+      sub: 'see, sea, rain, day, boat',
+      unlock: { rule: 'silent', step: 'clues' },
+      card: {
+        title: 'Две гласные рядом',
+        text: 'Когда две гласные стоят рядом, первая обычно звучит «по имени», как в алфавите, а вторая молчит. Почти как волшебная e, только помощница стоит вплотную. Исключения тоже бывают (bread, head), их соберём в секрете «Нарушители».',
+        rows: [
+          ['ee', 'долгое «и»', 'see, tree'],
+          ['ea', 'обычно тоже «и»', 'sea, read'],
+          ['ai', '«эй», в середине слова', 'rain, train'],
+          ['ay', '«эй», на конце слова', 'day, play'],
+          ['oa', '«оу»', 'boat, coat']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Одна гласная звучит коротко. А если рядом встанет вторая? Послушаем, что изменится.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Нажми на каждое.',
+              pairs: [['met', 'meet', 'ee'], ['ran', 'rain', 'ai'], ['cot', 'coat', 'oa'], ['bet', 'beat', 'ea']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит e в слове meet?',
+              words: ['met', 'meet'],
+              options: [
+                { text: 'Долго, «по имени»: «и»', ok: true, why: 'Точно. Две e вместе звучат долгим «и»: meet.' },
+                { text: 'Коротко, как в met', why: 'Послушай ещё раз: met — коротко, meet — долго.' },
+                { text: 'Две e — два звука', why: 'Нет, звук один, просто долгий: «миит».' }
+              ]
+            },
+            { type: 'tapletter', prompt: 'Нажми на гласную, которую не слышно', word: 'rain', silent: [2], why: 'a звучит «по имени», «эй», а i молчит: rain.', hint: 'Первая гласная говорит, вторая молчит.', review: true },
+            { type: 'tapletter', prompt: 'Нажми на гласную, которую не слышно', word: 'boat', silent: [2], why: 'o звучит «оу», а a молчит: boat.', hint: 'Первая гласная говорит, вторая молчит.', review: true },
+            {
+              type: 'choice',
+              prompt: 'Как звучат see и sea?',
+              words: ['see', 'sea'],
+              options: [
+                { text: 'Одинаково', ok: true, why: 'Да! ee и ea звучат одинаково, «и». see — видеть, sea — море.' },
+                { text: 'По-разному', why: 'Послушай ещё раз: и там и там «сии».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит ay?',
+              words: ['day', 'play', 'say'],
+              row: true,
+              options: [
+                { text: 'эй', ok: true, why: 'Да: day, play, say. ay — это «эй».' },
+                { text: 'ай', why: 'Послушай day: не «дай», а «дэй».' },
+                { text: 'а', why: 'Тут два звука, «эй». Послушай ещё раз.' }
+              ],
+              review: true
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'rain', options: ['ran', 'rain'], answer: 'rain', why: 'rain: ai звучит «эй».', hint: 'Послушай ещё раз: гласная короткая или «эй»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'coat', options: ['cot', 'coat'], answer: 'coat', why: 'coat: oa звучит «оу».', hint: 'Послушай ещё раз: там «оу»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'bet', options: ['bet', 'beat'], answer: 'bet', why: 'bet: одна e, короткий звук.', hint: 'Послушай ещё раз: звук короткий или долгий?', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — вторая гласная. Поставь её рядом с первой или убери, чтобы слово зазвучало как надо.',
+          tasks: [
+            { type: 'toggle', parts: ['ra', 'n'], key: 'i', target: 'rain', why: 'ai — «эй»: rain, дождь.', hint: 'В нужном слове a звучит «эй».', review: true },
+            { type: 'toggle', parts: ['me', 't'], key: 'e', target: 'meet', why: 'ee — долгое «и»: meet, встречать.', hint: 'В нужном слове долгое «и».', review: true },
+            { type: 'toggle', parts: ['co', 't'], key: 'a', target: 'coat', why: 'oa — «оу»: coat, пальто.', hint: 'В нужном слове o звучит «оу».', review: true },
+            { type: 'toggle', parts: ['go', 't'], key: 'a', on: true, target: 'got', why: 'Без a o звучит коротко: got.', hint: 'В нужном слове o звучит коротко.', review: true },
+            { type: 'toggle', parts: ['be', 't'], key: 'a', target: 'beat', why: 'ea — «и»: beat, бить.', hint: 'В нужном слове долгое «и».', review: true },
+            { type: 'toggle', parts: ['fe', 'd'], key: 'e', on: true, target: 'fed', why: 'Одна e — короткий звук: fed.', hint: 'В нужном слове звук короткий.' },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'day', options: ['dai', 'day'], answer: 'day', why: 'На конце слова «эй» пишут ay: day, play, say. В середине — ai: rain.', hint: 'Вспомни: ai живёт в середине слова, а на конце кто?', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'tree', options: ['tre', 'tree'], answer: 'tree', why: 'Долгое «и» на конце часто пишут ee: tree, see, bee.', hint: 'Одна e на конце обычно молчит. А тут звук долгий.', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} читает каждую гласную отдельно или забывает про вторую. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'rain', says: 'ra in', ok: false, why: 'ai — один звук «эй»: rain.', hint: 'Послушай: {K} {сказал|сказала} «эй» или две гласные?', review: true },
+            { type: 'judge', word: 'see', says: 'see', ok: true, why: 'Верно: ee — долгое «и».' },
+            { type: 'judge', word: 'boat', says: 'bo at', ok: false, why: 'oa — «оу», a молчит: boat.', hint: 'Послушай середину слова.', review: true },
+            { type: 'judge', word: 'meet', says: 'met', ok: false, why: 'ee — долгое «и»: meet.', hint: 'Послушай: звук был долгий?', review: true },
+            { type: 'judge', word: 'play', says: 'play', ok: true, why: 'Правильно: ay — «эй».' },
+            { type: 'judge', word: 'coat', says: 'cot', ok: false, why: 'oa — «оу»: coat.', hint: 'Послушай: там было «оу»?', review: true },
+            { type: 'judge', word: 'beat', says: 'bet', ok: false, why: 'ea — долгое «и»: beat.', hint: 'Послушай: звук был долгий?', review: true },
+            { type: 'judge', word: 'train', says: 'train', ok: true, why: 'Верно: ai — «эй».' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Буква r меняет гласную ---------- */
+    {
+      id: 'r',
+      track: 'read',
+      title: 'Буква r меняет гласную',
+      sub: 'car, fork, her, bird, turn',
+      unlock: { rule: 'vowels', step: 'clues' },
+      card: {
+        title: 'Буква r меняет гласную',
+        text: 'Когда после гласной стоит r, они звучат вместе, одним новым звуком. Гласная уже не короткая и не «по имени», а совсем другая.',
+        rows: [
+          ['ar', 'долгое «а-а»', 'car, star'],
+          ['or', 'долгое «о-о»', 'fork, short'],
+          ['er', 'похоже на «ё» без «й»', 'her, sister'],
+          ['ir', 'тот же звук, что er', 'bird, girl'],
+          ['ur', 'и снова тот же звук', 'turn, nurse']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Буква r умеет менять соседку. Послушаем, что она делает с гласной перед собой.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Нажми на каждое.',
+              pairs: [['cat', 'cart', 'ar'], ['hut', 'hurt', 'ur'], ['bid', 'bird', 'ir'], ['shot', 'short', 'or']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Что r сделала с буквой a в слове cart?',
+              words: ['cat', 'cart'],
+              options: [
+                { text: 'a зазвучала по-новому, долгим «а-а»', ok: true, why: 'Точно. ar звучит долгим «а-а»: cart.' },
+                { text: 'Ничего, a звучит как в cat', why: 'Послушай ещё раз: cat — «кэт», cart — «каат».' },
+                { text: 'a зазвучала «по имени», «эй»', why: '«эй» было бы в cake. А в cart — долгое «а-а».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучат er, ir и ur?',
+              words: ['her', 'bird', 'turn'],
+              options: [
+                { text: 'Одинаково', ok: true, why: 'Да! Три написания, а звук один, похож на «ё» без «й».' },
+                { text: 'По-разному', why: 'Послушай ещё раз: во всех трёх словах один и тот же звук.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит or?',
+              words: ['fork', 'horse', 'short'],
+              row: true,
+              options: [
+                { text: 'о-о', ok: true, why: 'Да: fork, horse, short. or — долгое «о-о».' },
+                { text: 'оу', why: '«оу» — это o «по имени», как в go. А тут долгое «о-о».' },
+                { text: 'а', why: 'Послушай fork ещё раз: там «о».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит ar?',
+              words: ['car', 'star', 'park'],
+              row: true,
+              options: [
+                { text: 'а-а', ok: true, why: 'Да: car, star, park. ar — долгое «а-а».' },
+                { text: 'эй', why: '«эй» — это a «по имени». Послушай car ещё раз.' },
+                { text: 'э', why: '«э» — это короткая a, как в cat. А тут «а-а».' }
+              ],
+              review: true
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'cart', options: ['cat', 'cart'], answer: 'cart', why: 'cart: ar — долгое «а-а».', hint: 'Послушай ещё раз: «э» или «а-а»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'bird', options: ['bid', 'bird'], answer: 'bird', why: 'bird: ir звучит как «ё» без «й».', hint: 'Послушай ещё раз: короткое «и» или новый звук?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'hut', options: ['hut', 'hurt'], answer: 'hut', why: 'hut: без r, короткий звук.', hint: 'Послушай ещё раз: звук короткий или долгий?', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — буква r. Поставь её после гласной или убери, чтобы слово зазвучало как надо.',
+          tasks: [
+            { type: 'toggle', parts: ['ca', 't'], key: 'r', target: 'cart', why: 'ar — «а-а»: cart, тележка.', hint: 'В нужном слове долгое «а-а».', review: true },
+            { type: 'toggle', parts: ['bi', 'd'], key: 'r', target: 'bird', why: 'ir — как «ё» без «й»: bird, птица.', hint: 'В нужном слове новый звук, не «и».', review: true },
+            { type: 'toggle', parts: ['hu', 't'], key: 'r', target: 'hurt', why: 'ur — тот же звук, что ir: hurt, больно.', hint: 'Послушай нужное слово: звук долгий?', review: true },
+            { type: 'toggle', parts: ['fi', 'st'], key: 'r', on: true, target: 'fist', why: 'Без r i звучит коротко: fist, кулак.', hint: 'В нужном слове короткое «и».', review: true },
+            { type: 'toggle', parts: ['sho', 't'], key: 'r', target: 'short', why: 'or — «о-о»: short, короткий.', hint: 'В нужном слове долгое «о-о».', review: true },
+            { type: 'toggle', parts: ['bu', 'n'], key: 'r', target: 'burn', why: 'ur — как «ё» без «й»: burn, гореть.', hint: 'Послушай нужное слово ещё раз.' },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'park', options: ['pack', 'park'], answer: 'park', why: 'park: ar — долгое «а-а».', hint: 'Послушай: «э» или «а-а»?', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'girl', options: ['gerl', 'girl'], answer: 'girl', why: 'er, ir и ur звучат одинаково, поэтому написание приходится запоминать: girl, bird, first.', hint: 'Вспомни слово bird: там та же буква.', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} не замечает r и читает гласную как обычно. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'car', says: 'car', ok: true, why: 'Верно: ar — долгое «а-а».' },
+            { type: 'judge', word: 'bird', says: 'bid', ok: false, why: 'ir — новый звук: bird.', hint: 'Послушай: {K} {сказал|сказала} короткое «и»?', review: true },
+            { type: 'judge', word: 'short', says: 'shot', ok: false, why: 'or — долгое «о-о»: short.', hint: 'Послушай: звук был долгий?', review: true },
+            { type: 'judge', word: 'her', says: 'her', ok: true, why: 'Правильно: er — как «ё» без «й».' },
+            { type: 'judge', word: 'turn', says: 'tun', ok: false, why: 'ur — долгий новый звук: turn.', hint: 'Послушай середину слова.', review: true },
+            { type: 'judge', word: 'farm', says: 'fam', ok: false, why: 'ar — «а-а»: farm.', hint: 'Послушай: там было «а-а»?', review: true },
+            { type: 'judge', word: 'star', says: 'star', ok: true, why: 'Верно: ar — «а-а».' },
+            { type: 'judge', word: 'first', says: 'fist', ok: false, why: 'ir — новый звук: first.', hint: 'Послушай: {K} {сказал|сказала} короткое «и»?', review: true }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Буквы-хамелеоны ---------- */
+    {
+      id: 'chameleons',
+      track: 'read',
+      title: 'Буквы-хамелеоны',
+      sub: 'city / cat, gem / go, my / happy',
+      unlock: { rule: 'r', step: 'clues' },
+      card: {
+        title: 'Буквы-хамелеоны',
+        text: 'Буквы c, g и y меняют звук, смотря кто стоит рядом. Для c и g смотри на следующую букву: e, i и y делают их мягкими. Для y смотри, где она стоит.',
+        rows: [
+          ['c', 'перед e, i, y звучит «с»', 'city, cent'],
+          ['c', 'в остальных случаях «к»', 'cat, cup'],
+          ['g', 'перед e, i, y часто «дж» (но get, give, girl — исключения)', 'gem, giant'],
+          ['g', 'в остальных случаях «г»', 'go, gum'],
+          ['y', 'в начале слова «й»', 'yes, you'],
+          ['y', 'на конце короткого слова «ай»', 'my, fly'],
+          ['y', 'на конце длинного слова «и»', 'happy, funny']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Буква одна и та же, а звук меняется, как цвет у хамелеона. Найдём, кто её перекрашивает.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Первая буква одна и та же, а звук?',
+              pairs: [['cat', 'cent', 'ce'], ['cot', 'city', 'ci'], ['gum', 'gem', 'ge'], ['got', 'giant', 'gi']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Когда c звучит «с»?',
+              words: ['cent', 'city', 'cycle'],
+              options: [
+                { text: 'Когда после неё стоит e, i или y', ok: true, why: 'Точно. e, i и y «перекрашивают» c в «с»: cent, city, cycle.' },
+                { text: 'Всегда в начале слова', why: 'cat тоже начинается с c, а звучит «к». Смотри на букву после c.' },
+                { text: 'Когда слово длинное', why: 'cent короткое, а c звучит «с». Смотри на букву после c.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит c в этих словах?',
+              words: ['cup', 'cat', 'cot'],
+              row: true,
+              options: [
+                { text: 'к', ok: true, why: 'Да. После c стоят u, a, o, а не e, i, y. Значит «к».' },
+                { text: 'с', why: 'После c здесь нет e, i или y. Послушай cup ещё раз.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит g в этих словах?',
+              words: ['gem', 'giant', 'gym'],
+              row: true,
+              options: [
+                { text: 'дж', ok: true, why: 'Да: перед e, i, y буква g часто звучит «дж». Часто, но не всегда: get, give и girl — исключения.' },
+                { text: 'г', why: 'Послушай gem: не «гем», а «джем».' },
+                { text: 'ж', why: 'Почти! Но в начале ещё слышно «д»: «джем».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Сколько разных звуков у буквы y в этих словах?',
+              words: ['yes', 'my', 'happy'],
+              row: true,
+              options: [
+                { text: 'Три', ok: true, why: 'Да: yes — «й», my — «ай», happy — «и». Всё зависит от того, где стоит y.' },
+                { text: 'Один', why: 'Послушай каждое слово: y везде звучит по-своему.' },
+                { text: 'Два', why: 'Послушай ещё раз: yes, my и happy — три разных звука.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит y на конце этих слов?',
+              words: ['happy', 'funny', 'baby'],
+              row: true,
+              options: [
+                { text: 'и', ok: true, why: 'Да: в длинных словах y на конце — «и». А в коротких, как my и fly, — «ай».' },
+                { text: 'ай', why: '«ай» бывает в коротких словах: my, fly. А тут слова длиннее.' },
+                { text: 'й', why: '«й» — это y в начале слова, как в yes.' }
+              ],
+              review: true
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'city', options: ['kitty', 'city'], answer: 'city', why: 'city: c перед i звучит «с».', hint: 'Послушай начало: «к» или «с»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'my', options: ['me', 'my'], answer: 'my', why: 'my: y на конце короткого слова — «ай».', hint: 'Послушай ещё раз: «и» или «ай»?', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — буква e. Поставь её после c или g, и буква перекрасится. А заодно сработает и волшебная e.',
+          tasks: [
+            { type: 'toggle', parts: ['rag', ''], key: 'e', target: 'rage', why: 'После g встала e: g звучит «дж», а a — «эй». rage, ярость.', hint: 'В нужном слове на конце «дж».', review: true },
+            { type: 'toggle', parts: ['mic', ''], key: 'e', target: 'mice', why: 'Перед e буква c звучит «с»: mice, мыши.', hint: 'В нужном слове на конце «с».', review: true },
+            { type: 'toggle', parts: ['hug', ''], key: 'e', on: true, target: 'hug', why: 'Без e буква g звучит «г»: hug, обнимать.', hint: 'В нужном слове на конце «г».', review: true },
+            { type: 'toggle', parts: ['stag', ''], key: 'e', target: 'stage', why: 'g перед e — «дж»: stage, сцена.', hint: 'Послушай конец нужного слова.', review: true },
+            { type: 'toggle', parts: ['rac', ''], key: 'e', target: 'race', why: 'c перед e — «с»: race, гонка.', hint: 'В нужном слове на конце «с».' },
+            { type: 'toggle', parts: ['cag', ''], key: 'e', target: 'cage', why: 'В cage сразу два хамелеона: c перед a — «к», g перед e — «дж». cage, клетка.', hint: 'Послушай конец нужного слова.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'city', options: ['sity', 'city'], answer: 'city', why: 'Звук «с» перед i часто пишут c: city, circle.', hint: 'Вспомни хамелеона, который перед i звучит «с».', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'happy', options: ['happi', 'happy'], answer: 'happy', why: '«и» на конце длинного слова обычно пишут y: happy, funny, baby.', hint: 'Вспомни, какая буква на конце длинного слова звучит «и».', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} не замечает хамелеонов: у {него|неё} c всегда «к», g всегда «г», а y всегда одна. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'city', says: 'kitty', ok: false, why: 'c перед i звучит «с»: city.', hint: 'Послушай начало: «с» или «к»?', review: true },
+            { type: 'judge', word: 'cat', says: 'cat', ok: true, why: 'Верно: после c стоит a, значит «к».' },
+            { type: 'judge', word: 'giant', says: 'guy ant', ok: false, why: 'g перед i звучит «дж»: giant.', hint: 'Послушай начало: «г» или «дж»?', review: true },
+            { type: 'judge', word: 'my', says: 'my', ok: true, why: 'Правильно: y на конце короткого слова — «ай».' },
+            { type: 'judge', word: 'happy', says: 'hap pie', ok: false, why: 'y на конце длинного слова — «и»: happy.', hint: 'Послушай конец слова: «ай» или «и»?', review: true },
+            { type: 'judge', word: 'ice', says: 'ike', ok: false, why: 'c перед e звучит «с»: ice.', hint: 'Послушай конец слова: «с» или «к»?', review: true },
+            { type: 'judge', word: 'go', says: 'go', ok: true, why: 'Верно: после g стоит o, значит «г».' },
+            { type: 'judge', word: 'cent', says: 'kent', ok: false, why: 'c перед e звучит «с»: cent.', hint: 'Послушай начало: «с» или «к»?', review: true }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Сочетания с двумя голосами ---------- */
+    {
+      id: 'twovoices',
+      track: 'read',
+      title: 'Сочетания с двумя голосами',
+      sub: 'book / moon, cow / snow',
+      unlock: { rule: 'chameleons', step: 'clues' },
+      card: {
+        title: 'Сочетания с двумя голосами',
+        text: 'У некоторых сочетаний два голоса. Точного правила нет, такие слова запоминаем на слух. Подсказка: перед k у oo обычно короткий голос (book, look, cook).',
+        rows: [
+          ['oo', 'долгое «уу»', 'moon, food'],
+          ['oo', 'короткое «у»', 'book, look'],
+          ['ow', '«ау»', 'cow, down'],
+          ['ow', '«оу»', 'snow, slow'],
+          ['ou', 'почти всегда «ау»', 'house, out'],
+          ['oi, oy', '«ой»', 'coin, boy'],
+          ['au, aw', 'долгое «о-о»', 'saw, sauce']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Буквы одинаковые, а звучат по-разному. Будто у сочетания два голоса. Послушаем.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Буквы одинаковые, а звук?',
+              pairs: [['book', 'moon', 'oo'], ['cow', 'snow', 'ow'], ['look', 'food', 'oo'], ['now', 'know', 'ow']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит oo в book и в moon?',
+              words: ['book', 'moon'],
+              options: [
+                { text: 'По-разному: коротко и долго', ok: true, why: 'Да. У oo два голоса: короткое «у» в book и долгое «уу» в moon.' },
+                { text: 'Одинаково', why: 'Послушай ещё раз: в book звук короткий, в moon долгий.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит ow в cow и в snow?',
+              words: ['cow', 'snow'],
+              options: [
+                { text: 'В cow «ау», в snow «оу»', ok: true, why: 'Точно. У ow тоже два голоса: «ау» и «оу».' },
+                { text: 'В обоих «ау»', why: 'Послушай snow: не «снау», а «сноу».' },
+                { text: 'В обоих «оу»', why: 'Послушай cow: не «коу», а «кау».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А как звучит ou?',
+              words: ['house', 'out', 'mouse'],
+              row: true,
+              options: [
+                { text: 'ау', ok: true, why: 'Да: house, out, mouse. ou почти всегда «ау».' },
+                { text: 'оу', why: '«оу» — это oa или ow, как в snow. Послушай house ещё раз.' },
+                { text: 'у', why: 'Послушай out: не «ут», а «аут».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучат oi и oy?',
+              words: ['coin', 'boy', 'toy'],
+              row: true,
+              options: [
+                { text: 'ой', ok: true, why: 'Да: oi в середине слова, oy на конце, а звук один — «ой».' },
+                { text: 'ои', why: 'Две буквы, но звучат слитно: «ой».' },
+                { text: 'оу', why: 'Послушай boy: не «боу», а «бой».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучат au и aw?',
+              words: ['saw', 'draw', 'sauce'],
+              row: true,
+              options: [
+                { text: 'о-о', ok: true, why: 'Да: saw, draw, sauce. au и aw — долгое «о-о».' },
+                { text: 'ау', why: 'Похоже по буквам, но звук другой. Послушай saw ещё раз.' },
+                { text: 'оу', why: '«оу» — это snow или boat. Послушай saw ещё раз.' }
+              ],
+              review: true
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'book', options: ['book', 'boot'], answer: 'book', why: 'book: короткое «у». А boot, ботинок, — с долгим «уу».', hint: 'Послушай ещё раз: звук короткий или долгий?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'out', options: ['oat', 'out'], answer: 'out', why: 'out: ou звучит «ау».', hint: 'Послушай ещё раз: «ау» или «оу»?', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'boy', options: ['bay', 'boy'], answer: 'boy', why: 'boy: oy звучит «ой».', hint: 'Послушай ещё раз: «эй» или «ой»?', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — вторая буква сочетания. Поставь её или убери, чтобы слово зазвучало как надо.',
+          tasks: [
+            { type: 'toggle', parts: ['go', 'd'], key: 'o', target: 'good', why: 'Тут у oo короткий голос: good, хороший.', hint: 'В нужном слове «у», а не «о».', review: true },
+            { type: 'toggle', parts: ['fo', 'd'], key: 'o', target: 'food', why: 'Тут у oo долгий голос: food, еда.', hint: 'В нужном слове долгое «уу».', review: true },
+            { type: 'toggle', parts: ['ho', 'se'], key: 'u', target: 'house', why: 'ou — «ау»: house, дом. А без u получится hose, шланг.', hint: 'В нужном слове «ау».', review: true },
+            { type: 'toggle', parts: ['sho', 't'], key: 'u', target: 'shout', why: 'ou — «ау»: shout, кричать.', hint: 'В нужном слове «ау».', review: true },
+            { type: 'toggle', parts: ['co', 'n'], key: 'i', target: 'coin', why: 'oi — «ой»: coin, монета.', hint: 'В нужном слове «ой».', review: true },
+            { type: 'toggle', parts: ['bo', ''], key: 'y', target: 'boy', why: 'oy — «ой»: boy, мальчик.', hint: 'В нужном слове «ой».' },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'saw', options: ['so', 'saw'], answer: 'saw', why: 'saw: aw — долгое «о-о». А so — «оу».', hint: 'Послушай ещё раз: «оу» или долгое «о-о»?', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'moon', options: ['mun', 'moon'], answer: 'moon', why: 'Долгое «уу» часто пишут oo: moon, food, pool.', hint: 'Вспомни сочетание с долгим «уу».', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} знает у каждого сочетания только один голос. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'look', says: 'luke', ok: false, why: 'Перед k у oo короткий голос: look.', hint: 'Послушай: звук был короткий?', review: true },
+            { type: 'judge', word: 'moon', says: 'moon', ok: true, why: 'Верно: в moon у oo долгий голос.' },
+            { type: 'judge', word: 'now', says: 'know', ok: false, why: 'В now ow звучит «ау»: now, сейчас.', hint: 'Послушай: {K} {сказал|сказала} «ау» или «оу»?', review: true },
+            { type: 'judge', word: 'house', says: 'hose', ok: false, why: 'ou — «ау»: house.', hint: 'Послушай середину слова.', review: true },
+            { type: 'judge', word: 'boy', says: 'boy', ok: true, why: 'Правильно: oy — «ой».' },
+            { type: 'judge', word: 'cook', says: 'kook', ok: false, why: 'Перед k у oo короткий голос: cook.', hint: 'Послушай: звук был короткий?', review: true },
+            { type: 'judge', word: 'food', says: 'food', ok: true, why: 'Верно: в food у oo долгий голос.' },
+            { type: 'judge', word: 'coin', says: 'cone', ok: false, why: 'oi — «ой»: coin.', hint: 'Послушай: {K} {сказал|сказала} «ой»?', review: true }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Хвосты слов ---------- */
+    {
+      id: 'tails',
+      track: 'read',
+      title: 'Хвосты слов',
+      sub: '-ed, -s, -ing, -tion, -le',
+      unlock: { rule: 'twovoices', step: 'clues' },
+      card: {
+        title: 'Хвосты слов',
+        text: 'Хвосты прицепляются к концу слова и читаются по-своему, не по буквам. Узнаешь хвост — прочитаешь и длинное слово.',
+        rows: [
+          ['-ed', 'после t и d звучит «ид»', 'wanted, needed'],
+          ['-ed', 'после p, k, s, sh, ch, f звучит «т»', 'jumped, looked'],
+          ['-ed', 'в остальных словах «д»', 'played, opened'],
+          ['-s', '«с» или «з»', 'cats, dogs'],
+          ['-es', 'после s, sh, ch, x звучит «из»', 'boxes, wishes'],
+          ['-ing', '«инг», g почти не слышно', 'playing, reading'],
+          ['-tion', '«шн»', 'station, action'],
+          ['-ture', '«чэ»', 'picture, nature'],
+          ['-le', '«л», e молчит', 'table, little']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'К словам прицепляются хвосты: -ed, -es, -tion. Читать их по буквам нельзя. Послушаем, как они звучат на самом деле.',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары слов. Как звучит хвост?',
+              pairs: [['jump', 'jumped', 'ed'], ['play', 'played', 'ed'], ['want', 'wanted', 'ed'], ['box', 'boxes', 'es']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит -ed в этих словах?',
+              words: ['jumped', 'looked', 'washed'],
+              row: true,
+              options: [
+                { text: 'т', ok: true, why: 'Да: после p, k, sh хвост -ed звучит «т». Никакого «ед»!' },
+                { text: 'ед', why: 'Послушай jumped: не «джампед», а «джампт».' },
+                { text: 'д', why: 'Почти! Но после p, k, sh звук глухой, «т».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут как звучит -ed?',
+              words: ['wanted', 'needed', 'painted'],
+              row: true,
+              options: [
+                { text: 'ид', ok: true, why: 'Да: после t и d хвост звучит «ид». Иначе его просто не было бы слышно.' },
+                { text: 'т', why: 'Послушай wanted: «уонтид», хвост слышно целиком.' },
+                { text: 'д', why: 'Послушай needed ещё раз: там «ид».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А в этих словах?',
+              words: ['played', 'opened', 'cleaned'],
+              row: true,
+              options: [
+                { text: 'д', ok: true, why: 'Да: в остальных словах -ed — просто «д». У хвоста -ed три голоса: «т», «ид» и «д».' },
+                { text: 'ид', why: '«ид» бывает только после t и d. Послушай played.' },
+                { text: 'т', why: 'Послушай played: «плэйд», звук звонкий.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит -tion?',
+              words: ['station', 'action', 'nation'],
+              row: true,
+              options: [
+                { text: 'шн', ok: true, why: 'Да: station — «стэйшн». По-русски «станция», а по-английски никакого «ция».' },
+                { text: 'тион', why: 'Послушай station: хвост короткий, «шн».' },
+                { text: 'ция', why: 'Так в русском. А в английском «шн».' }
+              ]
+            },
+            { type: 'tapletter', word: 'table', silent: [4], why: 'В хвосте -le буква e молчит: table — «тэйбл».', hint: 'Послушай конец слова: какую букву не слышно?', review: true },
+            {
+              type: 'choice',
+              prompt: 'Как звучит -ture?',
+              words: ['picture', 'nature'],
+              row: true,
+              options: [
+                { text: 'чэ', ok: true, why: 'Да: picture — «пикчэ», nature — «нэйчэ».' },
+                { text: 'тур', why: 'Послушай picture: не «пиктур», а «пикчэ».' },
+                { text: 'тюр', why: 'Послушай nature ещё раз: на конце «чэ».' }
+              ],
+              review: true
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Проверим секрет. Какое слово ты слышишь?', say: 'jumped', options: ['jump', 'jumped'], answer: 'jumped', why: 'jumped: на конце короткое «т», это хвост -ed.', hint: 'Послушай самый конец слова.', review: true },
+            { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'boxes', options: ['box', 'boxes'], answer: 'boxes', why: 'boxes: хвост -es звучит «из».', hint: 'Послушай: на конце есть «из»?', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — хвост. Прицепи его к слову или отцепи, чтобы слово зазвучало как надо.',
+          tasks: [
+            { type: 'toggle', parts: ['jump', ''], key: 'ed', target: 'jumped', why: 'jumped, прыгнул: после p хвост -ed звучит «т».', hint: 'В нужном слове на конце короткое «т».', review: true },
+            { type: 'toggle', parts: ['want', ''], key: 'ed', target: 'wanted', why: 'wanted, хотел: после t хвост -ed звучит «ид».', hint: 'В нужном слове на конце «ид».', review: true },
+            { type: 'toggle', parts: ['play', ''], key: 'ed', on: true, target: 'play', why: 'Без хвоста: play, играть.', hint: 'В нужном слове хвоста нет.', review: true },
+            { type: 'toggle', parts: ['box', ''], key: 'es', target: 'boxes', why: 'boxes, коробки: после x хвост -es звучит «из».', hint: 'В нужном слове на конце «из».', review: true },
+            { type: 'toggle', parts: ['read', ''], key: 'ing', target: 'reading', why: 'reading: хвост -ing, «инг».', hint: 'В нужном слове на конце «инг».' },
+            { type: 'toggle', parts: ['clean', ''], key: 'ed', target: 'cleaned', why: 'cleaned, убрал: тут -ed звучит просто «д».', hint: 'Послушай конец нужного слова.', review: true },
+            { type: 'tapletter', word: 'little', silent: [5], why: 'В хвосте -le буква e молчит: little — «литл».', hint: 'Послушай конец слова.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'station', options: ['stashun', 'station'], answer: 'station', why: 'Звук «шн» на конце пишут -tion: station, action, nation.', hint: 'Вспомни хвост, который звучит «шн».', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} читает хвосты по буквам. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'jumped', says: 'jump ed', ok: false, why: 'После p хвост -ed звучит «т»: jumped.', hint: 'Послушай хвост: «т» или «ед»?', review: true },
+            { type: 'judge', word: 'wanted', says: 'wanted', ok: true, why: 'Верно: после t хвост звучит «ид».' },
+            { type: 'judge', word: 'played', says: 'play ed', ok: false, why: 'Тут -ed — просто «д»: played.', hint: 'Послушай хвост: «д» или «ед»?', review: true },
+            { type: 'judge', word: 'station', says: 'stay tee on', ok: false, why: '-tion звучит «шн»: station.', hint: 'Послушай конец слова.', review: true },
+            { type: 'judge', word: 'boxes', says: 'boxes', ok: true, why: 'Правильно: -es после x звучит «из».' },
+            { type: 'judge', word: 'table', says: 'tab lee', ok: false, why: 'В -le буква e молчит: table.', hint: 'Послушай конец слова.', review: true },
+            { type: 'judge', word: 'picture', says: 'pick tour', ok: false, why: '-ture звучит «чэ»: picture.', hint: 'Послушай конец слова.', review: true },
+            { type: 'judge', word: 'reading', says: 'reading', ok: true, why: 'Верно: -ing — «инг».' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Чтение. Нарушители ---------- */
+    {
+      id: 'rebels',
+      track: 'read',
+      title: 'Нарушители',
+      sub: 'the, said, was, one, come',
+      unlock: { rule: 'tails', step: 'clues' },
+      card: {
+        title: 'Нарушители',
+        text: 'Эти слова не слушаются правил. Их не вычисляют, а узнают в лицо. Хорошая новость: их немного, а встречаются они на каждом шагу, так что запомнятся быстро.',
+        rows: [
+          ['said', '«сэд», а не «сэйд»', 'said'],
+          ['was', '«уоз»', 'was'],
+          ['one', '«уан»', 'one'],
+          ['come', 'o звучит «а», и в some тоже', 'come, some'],
+          ['have', 'e на конце не волшебная, и в give тоже', 'have, give'],
+          ['does', '«даз»', 'does'],
+          ['bread', 'ea звучит «э», и в head тоже', 'bread, head'],
+          ['the', 'язык между зубами: «зэ»', 'the']
+        ]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Ты уже знаешь почти все секреты. Но есть слова, которые их нарушают. Поймаем их!',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Послушай пары. Буквы похожи, а звучат?',
+              pairs: [['paid', 'said', 'ai'], ['home', 'come', 'o'], ['bead', 'bread', 'ea'], ['five', 'give', 'i']],
+              need: 4
+            },
+            {
+              type: 'choice',
+              prompt: 'Что не так со словом said?',
+              words: ['paid', 'said'],
+              options: [
+                { text: 'ai звучит «э», а не «эй»', ok: true, why: 'Да. По правилам было бы «сэйд», а на деле «сэд». said — нарушитель.' },
+                { text: 'Ничего, читается по правилам', why: 'Послушай: paid — «пэйд», а said — «сэд».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Работает ли волшебная e в give и have?',
+              words: ['give', 'have', 'live'],
+              options: [
+                { text: 'Нет: e молчит, но гласную не меняет', ok: true, why: 'Да. Английские слова почти не кончаются на v, поэтому e ставят просто для порядка. Гласная остаётся короткой.' },
+                { text: 'Да: i звучит «ай»', why: 'Послушай give: «гив», а не «гайв».' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит o в этих словах?',
+              words: ['come', 'some', 'love'],
+              row: true,
+              options: [
+                { text: 'а', ok: true, why: 'Да: «кам», «сам», «лав». Буква o здесь звучит как короткое «а».' },
+                { text: 'оу', why: 'Так было бы по правилам, как в home. Но эти слова — нарушители.' },
+                { text: 'о', why: 'Послушай come: «кам».' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучит ea в этих словах?',
+              words: ['bread', 'head'],
+              row: true,
+              options: [
+                { text: 'э', ok: true, why: 'Да: «брэд», «хэд». Обычно ea — «и», но эти слова нарушают правило.' },
+                { text: 'и', why: 'Так было бы по правилам, как в sea. Послушай bread.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как звучат one и was?',
+              words: ['one', 'was'],
+              options: [
+                { text: 'one — «уан», was — «уоз»', ok: true, why: 'Точно. Оба читаются совсем не по буквам.' },
+                { text: 'one — «оун», was — «уэс»', why: 'Так было бы по правилам. Но эти двое — нарушители.' }
+              ]
+            },
+            { type: 'rule' },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'said', options: ['sed', 'said'], answer: 'said', why: 'Звучит «сэд», а пишется said. Нарушитель!', hint: 'Вспомни нарушителя с ai.', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'does', options: ['duz', 'does'], answer: 'does', why: 'Звучит «даз», а пишется does.', hint: 'Это слово начинается с do.', review: true }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — память. Нарушителей не вычисляют, их узнают в лицо. Найди их среди честных слов.',
+          tasks: [
+            {
+              type: 'choice',
+              prompt: 'Какое слово читается не по правилам? Прочитай про себя.',
+              row: true,
+              options: [
+                { text: 'cake', why: 'cake читается честно: волшебная e делает a «эй».' },
+                { text: 'have', ok: true, why: 'Да. В cake и game волшебная e работает, а have — нарушитель: «хэв».' },
+                { text: 'game', why: 'game читается честно: «гэйм».' }
+              ],
+              review: true
+            },
+            { type: 'tapletter', word: 'have', silent: [3], why: 'e в have молчит и ничего не меняет: «хэв».', review: true },
+            {
+              type: 'choice',
+              prompt: 'Какое слово читается не по правилам? Прочитай про себя.',
+              row: true,
+              options: [
+                { text: 'home', why: 'home честное: o звучит «оу».' },
+                { text: 'come', ok: true, why: 'Да: come звучит «кам». Нарушитель!' },
+                { text: 'bone', why: 'bone честное: «боун».' }
+              ],
+              review: true
+            },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'was', options: ['woz', 'was'], answer: 'was', why: 'Звучит «уоз», а пишется was.', review: true },
+            {
+              type: 'choice',
+              prompt: 'Какое слово читается не по правилам? Прочитай про себя.',
+              row: true,
+              options: [
+                { text: 'paid', why: 'paid честное: ai — «эй».' },
+                { text: 'said', ok: true, why: 'Да: said звучит «сэд».' },
+                { text: 'rain', why: 'rain честное: ai — «эй».' }
+              ],
+              review: true
+            },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'head', options: ['hed', 'head'], answer: 'head', why: 'Звучит «хэд», а пишется head, как bread.', review: true },
+            { type: 'tapletter', word: 'some', silent: [3], why: 'e в some молчит, но o не делает «оу»: «сам».', review: true },
+            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'one', options: ['wun', 'one'], answer: 'one', why: 'Звучит «уан», а пишется one. Главный нарушитель!', review: true }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} так хорошо {выучил|выучила} секреты, что и нарушителей читает по правилам. Послушай и скажи, {прав|права} ли {он|она}.',
+          tasks: [
+            { type: 'judge', word: 'said', says: 'sade', ok: false, why: 'said — нарушитель, звучит «сэд».', hint: 'Послушай: {K} {сказал|сказала} «сэд»?', review: true },
+            { type: 'judge', word: 'have', says: 'have', ok: true, why: 'Верно: «хэв».' },
+            { type: 'judge', word: 'give', says: 'jive', ok: false, why: 'give — нарушитель: g звучит «г», i короткая.', hint: 'Послушай начало и середину слова.', review: true },
+            { type: 'judge', word: 'come', says: 'comb', ok: false, why: 'come звучит «кам».', hint: 'Послушай середину слова.', review: true },
+            { type: 'judge', word: 'one', says: 'own', ok: false, why: 'one звучит «уан».', hint: 'Послушай: {K} {сказал|сказала} «уан»?', review: true },
+            { type: 'judge', word: 'the', says: 'the', ok: true, why: 'Правильно: язык между зубами.' },
+            { type: 'judge', word: 'bread', says: 'breed', ok: false, why: 'В bread ea звучит «э»: «брэд».', hint: 'Послушай: «и» или «э»?', review: true },
+            { type: 'judge', word: 'was', says: 'was', ok: true, why: 'Верно: «уоз».' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Скоро ---------- */
+    { id: 'do', track: 'gram', title: 'Помощник do', sub: 'Do you like cats?', soon: true },
+    { id: 'now', track: 'gram', title: 'Прямо сейчас', sub: 'I am playing', soon: true },
+    { id: 'past', track: 'gram', title: 'Вчера', sub: 'I played', soon: true },
+    { id: 'future', track: 'gram', title: 'Завтра', sub: 'I will play', soon: true },
+    { id: 'articles', track: 'gram', title: 'a и the', sub: 'a cat, the cat', soon: true }
+  ]
+};

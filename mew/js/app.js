@@ -1,0 +1,1510 @@
+/* MEW (My English Way, «Мяу — магия языковых удач») — сама игра: экраны, задания, звук, сохранение прогресса в телефоне. */
+(function () {
+  'use strict';
+
+  var C = window.CONTENT;
+  var KEY = 'mew:v1';
+  var IMG = {
+    main: 'img/cat-main.webp?v=26',
+    happy: 'img/cat-happy.webp?v=26',
+    notice: 'img/cat-notice.webp',      // шаг «Заметь»
+    try: 'img/cat-try.webp?v=26',            // шаг «Попробуй»
+    detective: 'img/cat-detective.webp',
+    mechanic: 'img/cat-mechanic.webp',
+    thinking: 'img/cat-thinking.webp?v=26',
+    surprised: 'img/cat-surprised.webp?v=26',
+    proud: 'img/cat-proud.webp?v=26',
+    student: 'img/kitten-student.webp?v=26'  // малыш, рыжий полосатый
+  };
+  var app = document.getElementById('app');
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  /* ---------- прогресс в памяти телефона ---------- */
+
+  function fresh() {
+    return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
+      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? Object.assign(fresh(), JSON.parse(raw)) : fresh();
+    } catch (e) { return fresh(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* память переполнена или запрещена */ }
+  }
+  var S = load();
+  /* дни с котёнком для тех, кто играл до появления счётчика: берём даты пройденных уровней */
+  if (!S.days.length) {
+    Object.keys(S.steps).forEach(function (k) {
+      var at = S.steps[k] && S.steps[k].at;
+      if (at) { var d = dayKey(new Date(at)); if (S.days.indexOf(d) < 0) S.days.push(d); }
+    });
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* не страшно */ }
+
+  function catName() { return S.catName || 'Зефир'; }
+  /* малыш — младший котёнок, которому дочка объясняет секреты; имя даёт сама при первой встрече */
+  function kidName() { return S.kidName || C.kittenName; }
+  function kidGirl() { return !!(S.kidName && S.kidGirl); }
+  function gk(m, f) { return kidGirl() ? f : m; }
+  function fillKid(t) {
+    return t.replace(/\{K\}/g, kidName()).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, function (_, m, f) { return kidGirl() ? f : m; });
+  }
+  /* в текстах уровней {K} и {он|она} заменяются на имя и род малыша; исходники хранятся рядом, чтобы имя можно было поменять */
+  function applyKid(o) {
+    o = o || C;
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (typeof v === 'string') {
+        if (!o.__src) Object.defineProperty(o, '__src', { value: {}, enumerable: false });
+        if (o.__src[k] === undefined && v.indexOf('{') > -1) o.__src[k] = v;
+        if (o.__src[k] !== undefined) o[k] = fillKid(o.__src[k]);
+      } else if (v && typeof v === 'object') applyKid(v);
+    });
+  }
+  applyKid();
+
+  /* ---------- значки ---------- */
+
+  var ICONS = {
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8"/><path d="m16 7 2.5 2.5"/><path d="m14 9 2 2"/>',
+    folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    swap: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
+    repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+    seal: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+    house: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z"/>'
+  };
+  var STAR = '<path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/>';
+
+  function icon(n) { return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+  function star(got) { return '<svg class="icon fill' + (got ? ' got' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + STAR + '</svg>'; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function isLatin(s) { return /^[A-Za-z]/.test(s); }
+
+  /* ---------- голос ---------- */
+
+  var Voice = {
+    voice: null,
+    pick: function () {
+      if (!('speechSynthesis' in window)) return;
+      var vs = window.speechSynthesis.getVoices();
+      if (!vs.length) return;
+      var en = vs.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
+      var pref = [/samantha/i, /google us english/i, /karen/i, /daniel/i, /aria/i, /jenny/i, /zira/i, /en[-_]us/i, /en[-_]gb/i];
+      var best = null;
+      for (var i = 0; i < pref.length && !best; i++) {
+        best = en.filter(function (v) { return pref[i].test(v.name) || pref[i].test(v.lang); })[0] || null;
+      }
+      this.voice = best || en[0] || null;
+    },
+    speak: function (text, el) {
+      if (!('speechSynthesis' in window)) { toast('Этот браузер не умеет произносить слова'); return; }
+      try {
+        var synth = window.speechSynthesis;
+        synth.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = (this.voice && this.voice.lang) || 'en-US';
+        if (this.voice) u.voice = this.voice;
+        u.rate = 0.82;
+        if (el) {
+          el.classList.add('speaking');
+          var off = function () { el.classList.remove('speaking'); };
+          u.onend = off;
+          u.onerror = off;
+          setTimeout(off, 3500);
+        }
+        synth.speak(u);
+        if (synth.paused) synth.resume();
+      } catch (e) { /* голос недоступен */ }
+    }
+  };
+  if ('speechSynthesis' in window) {
+    Voice.pick();
+    window.speechSynthesis.onvoiceschanged = function () { Voice.pick(); };
+  }
+
+  /* ---------- звуки и вибрация ---------- */
+
+  var Sfx = {
+    ctx: null,
+    get: function () {
+      if (S.mute) return null;
+      if (!this.ctx) {
+        var A = window.AudioContext || window.webkitAudioContext;
+        if (!A) return null;
+        this.ctx = new A();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    note: function (freq, t0, dur, type, vol) {
+      var c = this.get();
+      if (!c) return;
+      var o = c.createOscillator();
+      var g = c.createGain();
+      var t = c.currentTime + t0;
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + dur + 0.03);
+    },
+    tap: function () { this.note(620, 0, 0.06, 'sine', 0.04); },
+    ok: function () { this.note(784, 0, 0.16, 'triangle', 0.1); this.note(1175, 0.09, 0.28, 'triangle', 0.1); },
+    bad: function () { this.note(330, 0, 0.16, 'sine', 0.08); this.note(262, 0.1, 0.24, 'sine', 0.07); },
+    win: function () {
+      var self = this;
+      [523, 659, 784, 1047].forEach(function (f, i) { self.note(f, i * 0.11, 0.32, 'triangle', 0.09); });
+    }
+  };
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* нет вибрации */ } }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('.toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* перевод из словарика: одно слово или список через запятую (все слова должны быть в словарике) */
+  function trOf(text) {
+    var D = window.DICT || {};
+    var parts = String(text || '').toLowerCase().split(/[,.]\s*/).filter(Boolean);
+    if (!parts.length) return '';
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i].trim();
+      if (!/^[a-z]+$/.test(w) || !D[w]) return '';
+      out.push(D[w]);
+    }
+    return out.join(', ');
+  }
+
+  /* любое английское слово с data-say произносится по нажатию,
+     а под словом появляется перевод (кроме кнопки «Как читает …» у малыша) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-say]');
+    if (!b) return;
+    Voice.speak(b.getAttribute('data-say'), b);
+    b.classList.add('heard');
+    if (b.classList.contains('say') && !b.hasAttribute('data-notr') && !b.querySelector('.tr')) {
+      var tr = trOf(b.getAttribute('data-say'));
+      var label = b.querySelector('.say-text');
+      if (tr && label) label.insertAdjacentHTML('beforeend', '<small class="tr" lang="ru">' + esc(tr) + '</small>');
+    }
+    b.dispatchEvent(new CustomEvent('heard', { bubbles: true }));
+  });
+
+  /* ---------- кусочки разметки ---------- */
+
+  var ACTORS = { '🐶': 'собака', '🐱': 'кошка', '👧': 'девочка' };
+
+  function sayBtn(text, html, cls) {
+    var say = text.replace(/\s*→\s*/g, '. ');
+    return '<button class="say' + (cls ? ' ' + cls : '') + '" data-say="' + esc(say) + '" lang="en">' +
+      icon('speaker') + '<span class="say-text"><span>' + (html || esc(text)) + '</span></span></button>';
+  }
+  function markE(w) { return esc(w.slice(0, -1)) + '<span class="e">e</span>'; }
+  function markPart(w, part) {
+    var i = w.indexOf(part);
+    if (i < 0) return esc(w);
+    return esc(w.slice(0, i)) + '<span class="e">' + esc(part) + '</span>' + esc(w.slice(i + part.length));
+  }
+
+  function sceneHTML(sc, cls) {
+    var label = (ACTORS[sc[0]] || '') + ' ' + sc[1] + ' ' + (ACTORS[sc[2]] || '');
+    return '<div class="scene' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + esc(label) + '">' +
+      '<span class="actor">' + sc[0] + '</span>' +
+      '<span class="act">' + esc(sc[1]) + '<svg class="icon" viewBox="0 0 40 22" aria-hidden="true"><path d="M3 11h32M29 5l6 6-6 6"/></svg></span>' +
+      '<span class="actor">' + sc[2] + '</span></div>';
+  }
+
+  function blkHTML(w, role, extra) {
+    var label = C.roles[role];
+    return '<span class="blk ' + role + (extra ? ' ' + extra : '') + '" lang="en">' + esc(w) +
+      (label ? '<small>' + label + '</small>' : '') + '</span>';
+  }
+  function sentenceText(blocks) { return blocks.map(function (b) { return b[0]; }).join(' ') + '.'; }
+  function sentenceRow(blocks, anim) {
+    return '<div class="en-line"><div class="sentence">' +
+      blocks.map(function (b) { return blkHTML(b[0], b[1], anim ? 'in' : ''); }).join('') +
+      '</div><button class="say-mini" data-say="' + esc(sentenceText(blocks)) + '" aria-label="Послушать">' + icon('speaker') + '</button></div>';
+  }
+  function enLine(text) {
+    if (text.indexOf('___') > -1) {
+      return '<div class="en-line" lang="en"><span class="en-text">' + esc(text).replace('___', '<span class="gap">?</span>') + '</span></div>';
+    }
+    return '<div class="en-line" lang="en"><span class="en-text">' + esc(text) + '</span>' +
+      '<button class="say-mini" data-say="' + esc(text) + '" aria-label="Послушать">' + icon('speaker') + '</button></div>';
+  }
+  function kittenHTML(inner, means, verb) {
+    return '<div class="kitten"><img src="' + IMG.student + '" alt=""><div class="kbubble">' +
+      '<div class="who">' + esc(kidName()) + ' ' + (verb || gk('написал', 'написала')) + ':</div>' + inner +
+      (means ? '<div class="means">' + esc(means) + '</div>' : '') + '</div></div>';
+  }
+  function optsHTML(options, row) {
+    return '<div class="opts' + (row ? ' row' : '') + '">' + options.map(function (o, i) {
+      var content = o.scene ? sceneHTML(o.scene) : esc(o.text);
+      var lang = o.text && isLatin(o.text) ? ' lang="en"' : '';
+      return '<button class="opt" data-i="' + i + '"' + lang + '>' + content + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- правила игры: что открыто, что пройдено ---------- */
+
+  var REAL = C.rules.filter(function (r) { return !r.soon; });
+  function ruleById(id) { return C.rules.filter(function (r) { return r.id === id; })[0]; }
+  /* две ветки дел: чтение и предложения; номер дела считается внутри своей ветки */
+  var TRACKS = [['read', 'Чтение', 'Как читать английские буквы'], ['gram', 'Предложения', 'Как строить фразу']];
+  function trackName(id) { return TRACKS.filter(function (x) { return x[0] === id; })[0][1]; }
+  function caseNo(r) { return C.rules.filter(function (x) { return x.track === r.track; }).indexOf(r) + 1; }
+  function caseLabel(r) { return trackName(r.track) + ', секрет ' + caseNo(r); }
+  function stepKey(r, s) { return r.id + ':' + s.id; }
+  function stepDone(rid, sid) { var x = S.steps[rid + ':' + sid]; return !!(x && x.done); }
+  function ruleOpen(r) { return !r.soon && (!r.unlock || stepDone(r.unlock.rule, r.unlock.step)); }
+  function stepOpen(r, i) { return ruleOpen(r) && (i === 0 || stepDone(r.id, r.steps[i - 1].id)); }
+  function stepTitle(s) { return C.steps[s.id].title; }
+  function stepShort(s) { return C.steps[s.id].short || C.steps[s.id].title; }
+  function ruleStars(r) {
+    return r.steps.reduce(function (n, s) { return n + ((S.steps[stepKey(r, s)] || {}).stars || 0); }, 0);
+  }
+  function nextStep() {
+    for (var a = 0; a < REAL.length; a++) {
+      var r = REAL[a];
+      if (!ruleOpen(r)) continue;
+      for (var i = 0; i < r.steps.length; i++) {
+        if (!stepDone(r.id, r.steps[i].id) && stepOpen(r, i)) return { r: r, i: i };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- мягкая серия: дни с котёнком (счёт только растёт, пропуск ничего не отнимает) ---------- */
+
+  var WEEK_GOAL = 3;
+  var DAY_SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+  function dayKey(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function markToday() {
+    var k = dayKey();
+    if (S.days.indexOf(k) > -1) return false;
+    S.days.push(k);
+    return true;
+  }
+  function weekDays() {
+    var now = new Date();
+    var dow = (now.getDay() + 6) % 7;
+    var out = [];
+    for (var i = 0; i < 7; i++) {
+      var k = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow + i));
+      out.push({ on: S.days.indexOf(k) > -1, today: i === dow, label: DAY_SHORT[i] });
+    }
+    return out;
+  }
+  function daysWord(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'день';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'дня';
+    return 'дней';
+  }
+  function wordsWord(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'слово';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'слова';
+    return 'слов';
+  }
+  function starsWord(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'звезда';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'звезды';
+    return 'звёзд';
+  }
+
+  /* ---------- сила в настоящей жизни: сколько разных английских слов уже прочитано ---------- */
+
+  var NOT_WORDS = { why: 1, hint: 1, prompt: 1, says: 1, ru: 1, type: 1, review: 1, need: 1, row: 1, ok: 1, key: 1, silent: 1, on: 1, parts: 1 };
+  var stepWordsCache = {};
+  function stepWords(r, s) {
+    var k = stepKey(r, s);
+    if (stepWordsCache[k]) return stepWordsCache[k];
+    var D = window.DICT || {};
+    var seen = {};
+    (function collect(v) {
+      if (typeof v === 'string') {
+        (v.match(/[A-Za-z]+/g) || []).forEach(function (w) { w = w.toLowerCase(); if (D[w]) seen[w] = 1; });
+      } else if (Array.isArray(v)) {
+        v.forEach(collect);
+      } else if (v && typeof v === 'object') {
+        Object.keys(v).forEach(function (key) { if (!NOT_WORDS[key]) collect(v[key]); });
+      }
+    })(s.tasks);
+    return (stepWordsCache[k] = Object.keys(seen));
+  }
+  function wordsRead() {
+    var all = {};
+    REAL.forEach(function (r) {
+      r.steps.forEach(function (s) { if (stepDone(r.id, s.id)) stepWords(r, s).forEach(function (w) { all[w] = 1; }); });
+    });
+    return Object.keys(all).length;
+  }
+
+  /* ---------- уголок котёнка: вещи за звёзды и подарки за задания из жизни ---------- */
+
+  var ROOM = window.ROOM || { items: [], bonus: [], life: [] };
+  function totalStars() { return REAL.reduce(function (n, r) { return n + ruleStars(r); }, 0); }
+  function ruleComplete(r) { return r.steps.every(function (s) { return stepDone(r.id, s.id); }); }
+  function lifeGiven() { return Math.min(REAL.filter(ruleComplete).length, ROOM.life.length); }
+  function lifePending() { return S.lifeDone < lifeGiven(); }
+  function unlockedItems() {
+    var st = totalStars();
+    return ROOM.items.filter(function (it) { return st >= it.need; })
+      .concat(ROOM.bonus.slice(0, Math.min(S.lifeDone, ROOM.bonus.length)));
+  }
+  function nextItem() {
+    var st = totalStars();
+    return ROOM.items.filter(function (it) { return st < it.need; })[0] || null;
+  }
+  function variantOf(it) { return it.variants[S.room[it.id] || 0] || it.variants[0]; }
+  function seenIds() { return Array.isArray(S.roomSeen) ? S.roomSeen : []; }
+  function roomHasNew() { var seen = seenIds(); return unlockedItems().some(function (it) { return seen.indexOf(it.id) < 0; }); }
+
+  /* временные рисунки вещей, пока нет настоящих картинок: [viewBox, рисунок(цвет1, цвет2)] */
+  var ART = {
+    rug: ['0 0 100 34', function (a, b) { return '<ellipse cx="50" cy="17" rx="49" ry="16" fill="' + a + '"/><ellipse cx="50" cy="17" rx="38" ry="12" fill="none" stroke="' + b + '" stroke-width="3"/><ellipse cx="50" cy="17" rx="25" ry="7.5" fill="none" stroke="' + b + '" stroke-width="2"/>'; }],
+    bed: ['0 0 100 56', function (a, b) { return '<rect x="4" y="18" width="92" height="36" rx="18" fill="' + a + '"/><ellipse cx="50" cy="23" rx="41" ry="10" fill="' + b + '"/>'; }],
+    lamp: ['0 0 40 130', function (a, b) { return '<path d="M8 34h24l-5-26H13z" fill="' + b + '" stroke="' + a + '" stroke-width="1.5"/><rect x="18.5" y="34" width="3" height="88" fill="' + a + '"/><ellipse cx="20" cy="124" rx="12" ry="4" fill="' + a + '"/>'; }],
+    plant: ['0 0 60 96', function (a, b) { return '<ellipse cx="30" cy="30" rx="10" ry="27" fill="' + b + '"/><ellipse cx="16" cy="40" rx="8" ry="20" transform="rotate(-32 16 40)" fill="' + b + '"/><ellipse cx="44" cy="40" rx="8" ry="20" transform="rotate(32 44 40)" fill="' + b + '"/><path d="M12 58h36l-4 36H16z" fill="' + a + '"/>'; }],
+    blanket: ['0 0 100 34', function (a, b) { return '<rect x="2" y="4" width="96" height="28" rx="12" fill="' + a + '"/><path d="M12 12h76M12 18h76M12 24h76" stroke="' + b + '" stroke-width="2"/>'; }],
+    picture: ['0 0 80 64', function (a, b) { return '<rect x="2" y="2" width="76" height="60" rx="3" fill="' + a + '"/><rect x="9" y="9" width="62" height="46" fill="' + b + '"/><path d="M9 55l21-25 14 14 10-10 17 21z" fill="' + a + '" opacity=".45"/>'; }],
+    shelf: ['0 0 100 64', function (a, b) { return '<path d="M10 8h6v22h-6zM18 12h7v18h-7zM27 6h5v24h-5zM60 10h8v20h-8zM70 14h6v16h-6z" fill="' + b + '"/><rect x="0" y="30" width="100" height="5" rx="1" fill="' + a + '"/><path d="M20 40h7v18h-7zM29 44h6v14h-6zM70 38h9v20h-9z" fill="' + b + '"/><rect x="0" y="58" width="100" height="5" rx="1" fill="' + a + '"/>'; }],
+    garland: ['0 0 200 34', function (a, b) { return '<path d="M2 6Q50 30 100 10T198 6" fill="none" stroke="' + a + '" stroke-width="1.5"/>' + [[20, 14], [45, 20], [70, 18], [95, 11], [120, 13], [145, 19], [170, 15], [190, 8]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + (p[1] + 5) + '" r="4.5" fill="' + b + '"/>'; }).join(''); }],
+    pillow: ['0 0 60 40', function (a, b) { return '<rect x="3" y="4" width="54" height="32" rx="12" fill="' + a + '"/><rect x="11" y="11" width="38" height="18" rx="8" fill="' + b + '" opacity=".7"/>'; }],
+    yarn: ['0 0 40 40', function (a, b) { return '<circle cx="20" cy="20" r="18" fill="' + a + '"/><path d="M6 14q14 6 28 0M4 22q16 6 32 0M9 30q11 5 22 0" fill="none" stroke="' + b + '" stroke-width="2"/>'; }],
+    mug: ['0 0 40 40', function (a, b) { return '<rect x="6" y="8" width="24" height="28" rx="4" fill="' + a + '"/><path d="M30 14h3a6 6 0 0 1 0 12h-3" fill="none" stroke="' + a + '" stroke-width="4"/><ellipse cx="18" cy="10" rx="10" ry="3" fill="' + b + '"/>'; }],
+    books: ['0 0 60 40', function (a, b) { return '<rect x="4" y="27" width="52" height="10" rx="2" fill="' + a + '"/><rect x="8" y="17" width="46" height="10" rx="2" fill="' + b + '"/><rect x="6" y="7" width="40" height="10" rx="2" fill="' + a + '" opacity=".75"/>'; }],
+    toymouse: ['0 0 60 34', function (a, b) { return '<ellipse cx="28" cy="20" rx="20" ry="12" fill="' + a + '"/><circle cx="13" cy="11" r="6" fill="' + b + '"/><path d="M48 22q10 0 10 8" fill="none" stroke="' + a + '" stroke-width="2"/>'; }],
+    nightlight: ['0 0 30 44', function (a, b) { return '<rect x="6" y="10" width="18" height="30" rx="6" fill="' + a + '" opacity=".55"/><circle cx="15" cy="25" r="7" fill="' + b + '"/><rect x="8" y="4" width="14" height="6" rx="2" fill="' + a + '"/>'; }]
+  };
+  function pieceHTML(it, v) {
+    if (v.img) return '<img src="' + v.img + '" alt="">';
+    var A = ART[it.id];
+    return A ? '<svg viewBox="' + A[0] + '" aria-hidden="true">' + A[1](v.c[0], v.c[1]) + '</svg>' : '';
+  }
+  function roomSceneHTML() {
+    var items = unlockedItems();
+    var bg = ROOM.bg ? ' style="background-image:url(' + ROOM.bg + ')"' : '';
+    var desc = items.length ? 'В уголке: ' + items.map(function (it) { return it.title.toLowerCase(); }).join(', ') : 'Уголок пока пустой';
+    var k = ROOM.kittenSlot || { l: 34, t: 50, w: 32, z: 6 };
+    var pos = function (sl, extra) {
+      sl = Object.assign({}, sl, extra || {});
+      var y = sl.b != null ? 'bottom:' + sl.b + '%' : 'top:' + sl.t + '%';
+      return 'left:' + sl.l + '%;' + y + ';width:' + sl.w + '%;z-index:' + sl.z;
+    };
+    return '<div class="room' + (ROOM.bg ? ' has-bg' : '') + '"' + bg + ' role="img" aria-label="' + esc(desc) + '">' +
+      items.map(function (it) {
+        return '<div class="rpiece" data-id="' + it.id + '" style="' + pos(it.slot, variantOf(it).slot) + '">' + pieceHTML(it, variantOf(it)) + '</div>';
+      }).join('') +
+      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + '" style="' + pos(k) + '"><img src="' + (ROOM.kitten || IMG.main) + '" alt=""></div>' +
+      '</div>';
+  }
+
+  /* ---------- показ экранов ---------- */
+
+  var inLevel = false;
+  function show(html, cls, animate) {
+    closeSheet();
+    app.innerHTML = '<div class="screen ' + (cls || '') + (animate === false ? '' : ' enter') + '">' + html + '</div>';
+    window.scrollTo(0, 0);
+    return app.firstElementChild;
+  }
+
+  function tabbar(active) {
+    return '<nav class="tabbar" aria-label="Разделы">' +
+      '<button class="tab" data-tab="home"' + (active === 'home' ? ' aria-current="page"' : '') + '>' + icon('key') + 'Секреты</button>' +
+      '<button class="tab" data-tab="room"' + (active === 'room' ? ' aria-current="page"' : '') + '>' + icon('house') + 'Уголок' +
+      (roomHasNew() && active !== 'room' ? '<span class="tab-dot" aria-label="Есть новая вещь"></span>' : '') + '</button>' +
+      '<button class="tab" data-tab="book"' + (active === 'book' ? ' aria-current="page"' : '') + '>' + icon('book') + 'Тетрадь секретов</button></nav>';
+  }
+  function bindTabs(root) {
+    $$('[data-tab]', root).forEach(function (b) {
+      b.onclick = function () {
+        Sfx.tap();
+        var t = b.dataset.tab;
+        if (t === 'home') renderHome(); else if (t === 'room') renderRoom(); else renderBook();
+      };
+    });
+  }
+
+  /* ---------- первый запуск ---------- */
+
+  function renderWelcome() {
+    var el = show(
+      '<div class="welcome-photo"><img src="' + IMG.main + '" alt="Котёнок сидит на пледе"></div>' +
+      '<div class="welcome-body">' +
+      '<h1 class="brand">MEW</h1>' +
+      '<p class="brand-sub"><span lang="en">My English Way</span><span>Мяу — магия языковых удач</span></p>' +
+      '<p class="lead">Котёнок нашёл в доме секреты английского — несколько простых правил. Поищем их вместе?</p>' +
+      '<div class="facts"><span class="fact">по 3 минуты</span><span class="fact">без двоек</span><span class="fact">без таймеров</span></div>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn btn-primary" id="go">Начать</button></div>', 'welcome');
+    $('#go', el).onclick = function () { Sfx.tap(); renderName(true); };
+  }
+
+  var BOYS = ['Зефир', 'Пломбир', 'Граф', 'Бублик', 'Сырник'];
+  var GIRLS = ['Ириска', 'Пуговка', 'Маркиза', 'Сливка', 'Корица'];
+  var NAMES = BOYS.concat(GIRLS);
+  function renderName(first) {
+    var chosen = S.catName || '';
+    var own = NAMES.indexOf(chosen) > -1 ? '' : chosen;
+    var el = show(
+      (first ? '' : '<div class="page-head"><button class="round-btn" id="back" aria-label="Назад">' + icon('back') + '</button></div>') +
+      '<div class="name-head"><img src="' + IMG.thinking + '" alt=""><h1>Как зовут котёнка?</h1></div>' +
+      '<div class="name-body">' +
+      '<p>Котёнок будет искать секреты вместе с тобой. Это котик или кошечка? Выбери имя или придумай своё.</p>' +
+      [['Котик', BOYS], ['Кошечка', GIRLS]].map(function (g) {
+        return '<div class="name-group"><span class="name-group-label">' + g[0] + '</span>' +
+          '<div class="chips" role="group" aria-label="' + g[0] + '">' + g[1].map(function (n) {
+            return '<button class="chip" aria-pressed="' + (n === chosen) + '" data-n="' + n + '">' + n + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') +
+      '<input class="field" id="own" maxlength="16" placeholder="Своё имя" autocomplete="off" enterkeyhint="done" value="' + esc(own) + '">' +
+      '<div style="flex:1"></div>' +
+      '<button class="btn btn-primary" id="ok"' + (chosen ? '' : ' disabled') + '>Готово</button></div>', 'name');
+    var ok = $('#ok', el);
+    var input = $('#own', el);
+    $$('.chip', el).forEach(function (c) {
+      c.onclick = function () {
+        Sfx.tap();
+        chosen = c.dataset.n;
+        input.value = '';
+        $$('.chip', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        ok.disabled = false;
+      };
+    });
+    input.oninput = function () {
+      chosen = input.value.trim();
+      $$('.chip', el).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      ok.disabled = !chosen;
+    };
+    input.onkeydown = function (e) { if (e.key === 'Enter' && chosen) ok.click(); };
+    ok.onclick = function () {
+      Sfx.tap();
+      S.catName = chosen.slice(0, 16);
+      if (first) S.onboarded = true;
+      save();
+      if (first) renderHome(); else renderSettings();
+    };
+    if (!first) $('#back', el).onclick = function () { renderSettings(); };
+  }
+
+  /* знакомство с малышом: дочка выбирает имя, а род берётся из группы или из переключателя */
+  function renderKid(next, back) {
+    var chosen = S.kidName || '';
+    var girl = !!S.kidGirl;
+    var own = NAMES.indexOf(chosen) > -1 ? '' : chosen;
+    var el = show(
+      '<div class="page-head"><button class="round-btn" id="back" aria-label="Назад">' + icon('back') + '</button></div>' +
+      '<div class="name-head"><img src="' + IMG.student + '" alt="Маленький рыжий котёнок"><h1>Знакомься: малыш</h1></div>' +
+      '<div class="name-body">' +
+      '<p>В доме живёт ещё один котёнок, совсем маленький. Секретов он пока не знает и всё путает. Ты будешь ему объяснять. Как зовут малыша?</p>' +
+      [['Котик', BOYS, false], ['Кошечка', GIRLS, true]].map(function (g) {
+        return '<div class="name-group"><span class="name-group-label">' + g[0] + '</span>' +
+          '<div class="chips" role="group" aria-label="' + g[0] + '">' + g[1].filter(function (n) { return n !== catName(); }).map(function (n) {
+            return '<button class="chip" aria-pressed="' + (n === chosen) + '" data-n="' + n + '" data-g="' + (g[2] ? 1 : 0) + '">' + n + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') +
+      '<input class="field" id="own" maxlength="16" placeholder="Своё имя" autocomplete="off" enterkeyhint="done" value="' + esc(own) + '">' +
+      '<div class="chips" id="gsel" role="group" aria-label="Это котик или кошечка"' + (own ? '' : ' hidden') + '>' +
+      '<button class="chip" data-sg="0" aria-pressed="' + !girl + '">Это котик</button><button class="chip" data-sg="1" aria-pressed="' + girl + '">Это кошечка</button></div>' +
+      '<div style="flex:1"></div>' +
+      '<button class="btn btn-primary" id="ok"' + (chosen ? '' : ' disabled') + '>Готово</button></div>', 'name');
+    var ok = $('#ok', el);
+    var input = $('#own', el);
+    var gsel = $('#gsel', el);
+    var setG = function (v) { girl = v; $$('[data-sg]', el).forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.sg === '1') === girl)); }); };
+    $$('.chip[data-n]', el).forEach(function (c) {
+      c.onclick = function () {
+        Sfx.tap();
+        chosen = c.dataset.n;
+        girl = c.dataset.g === '1';
+        input.value = '';
+        gsel.hidden = true;
+        $$('.chip[data-n]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        ok.disabled = false;
+      };
+    });
+    $$('[data-sg]', el).forEach(function (c) { c.onclick = function () { Sfx.tap(); setG(c.dataset.sg === '1'); }; });
+    input.oninput = function () {
+      chosen = input.value.trim();
+      $$('.chip[data-n]', el).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      gsel.hidden = !chosen;
+      setG(girl);
+      ok.disabled = !chosen;
+    };
+    input.onkeydown = function (e) { if (e.key === 'Enter' && chosen) ok.click(); };
+    ok.onclick = function () {
+      Sfx.tap();
+      S.kidName = chosen.slice(0, 16);
+      S.kidGirl = girl;
+      save();
+      applyKid();
+      next();
+    };
+    $('#back', el).onclick = function () { Sfx.tap(); back(); };
+  }
+
+  /* ---------- секреты ---------- */
+
+  function caseRow(r, nx) {
+    var n = caseNo(r);
+    var head = '<span class="case-num">' + n + '</span><div><div class="case-title">' + esc(r.title) + '</div>' +
+      '<div class="case-sub" lang="en">' + esc(r.sub) + '</div></div>';
+    if (r.soon) {
+      return '<li class="case soon">' + head + '<span class="soon-tag">' + icon('lock') + 'скоро</span></li>';
+    }
+    var pills = r.steps.map(function (s, i) {
+      var label = stepShort(s);
+      if (stepDone(r.id, s.id)) {
+        return '<button class="step-pill done" data-r="' + r.id + '" data-i="' + i + '" aria-label="' + label + ': пройдено, пройти ещё раз">' + icon('check') + label + '</button>';
+      }
+      if (stepOpen(r, i)) {
+        var isNext = nx && nx.r === r && nx.i === i;
+        return '<button class="step-pill' + (isNext ? ' next' : '') + '" data-r="' + r.id + '" data-i="' + i + '">' + icon('arrow') + label + '</button>';
+      }
+      return '<span class="step-pill locked">' + icon('lock') + label + '</span>';
+    }).join('');
+    var lock = !ruleOpen(r) && r.unlock
+      ? '<p class="case-sub" style="grid-column:1/4">Откроется после шага «' + C.steps.clues.title + '» в секрете «' + esc(ruleById(r.unlock.rule).title) + '»</p>'
+      : '';
+    return '<li class="case">' + head +
+      '<span class="case-stars" aria-label="Звёзд: ' + ruleStars(r) + ' из ' + r.steps.length * 3 + '">' + star(false) + ruleStars(r) +
+      '<span style="color:var(--ink-3);font-weight:500">/' + r.steps.length * 3 + '</span></span>' +
+      '<div class="case-steps">' + pills + '</div>' + lock + '</li>';
+  }
+
+  function renderHome() {
+    inLevel = false;
+    var nx = nextStep();
+    var started = Object.keys(S.steps).length > 0;
+    var line = !started
+      ? 'Привет! Я ' + catName() + '. Найдём первый секрет?'
+      : nx ? 'С возвращением! Следующий секрет ждёт.' : 'Все секреты найдены! Скоро появятся новые.';
+    var got = REAL.reduce(function (n, r) { return n + ruleStars(r); }, 0);
+    var total = REAL.reduce(function (n, r) { return n + r.steps.length * 3; }, 0);
+    var cta = nx
+      ? '<button class="btn btn-primary" id="play"><span>Играть</span><span class="sub">' + esc(nx.r.title) + ' · ' + stepTitle(nx.r.steps[nx.i]) + '</span></button>'
+      : '<button class="btn btn-soft" id="tobook">' + icon('book') + 'Открыть тетрадь секретов</button>';
+    var el = show(
+      '<div class="hero"><img src="' + IMG.main + '" alt="Котёнок ' + esc(catName()) + '">' +
+      '<button class="round-btn on-photo" id="set" aria-label="Настройки">' + icon('sliders') + '</button>' +
+      '<div class="bubble"><div class="who">' + esc(catName()) + '</div><p>' + esc(line) + '</p></div></div>' +
+      '<div class="home-cta">' + cta + '</div>' +
+      progressHTML() +
+      lifeCardHTML() +
+      '<div class="section-head"><h2>Секреты</h2><span class="meta">' + star(false).replace('class="icon fill"', 'class="icon fill" style="width:16px;height:16px;color:var(--gold);vertical-align:-2px"') + ' ' + got + ' из ' + total + '</span></div>' +
+      TRACKS.map(function (tr) {
+        return '<div class="track"><h3 class="track-title">' + tr[1] + '</h3><p class="track-sub">' + tr[2] + '</p>' +
+          '<ul class="cases">' + C.rules.filter(function (r) { return r.track === tr[0]; }).map(function (r) { return caseRow(r, nx); }).join('') + '</ul></div>';
+      }).join('') +
+      tabbar('home'), 'home');
+    if (nx) $('#play', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
+    else $('#tobook', el).onclick = function () { Sfx.tap(); renderBook(); };
+    $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
+    $$('.step-pill[data-r]', el).forEach(function (b) {
+      b.onclick = function () { Sfx.tap(); startStep(ruleById(b.dataset.r), +b.dataset.i); };
+    });
+    if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); renderRoom(); };
+    if ($('#lifeDone', el)) $('#lifeDone', el).onclick = function () { Sfx.tap(); doneLife(); };
+    bindTabs(el);
+  }
+
+  /* дни с котёнком, неделя и прочитанные слова — на главном экране */
+  function progressHTML() {
+    var days = S.days.length;
+    var week = weekDays();
+    var inWeek = week.filter(function (d) { return d.on; }).length;
+    var words = wordsRead();
+    var weekNote = inWeek >= WEEK_GOAL ? 'Цель недели выполнена!' : 'На этой неделе ' + inWeek + ' из ' + WEEK_GOAL;
+    var nxIt = nextItem();
+    var st = totalStars();
+    var roomLine = roomHasNew() ? 'Новая вещь ждёт!' : nxIt ? 'До новой вещи: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи открыты';
+    return '<div class="progress-cards">' +
+      '<div class="pcard"><div class="pcard-num">' + days + '</div><div class="pcard-label">' + daysWord(days) + ' с котёнком</div>' +
+      '<div class="week" role="img" aria-label="' + weekNote + '">' + week.map(function (d) {
+        return '<span class="wday' + (d.on ? ' on' : '') + (d.today ? ' today' : '') + '"><i></i>' + d.label + '</span>';
+      }).join('') + '</div><div class="pcard-note">' + weekNote + '</div></div>' +
+      '<div class="pcard-col">' +
+      '<div class="pcard small"><div class="pcard-num">' + words + '</div><div class="pcard-label">' + wordsWord(words) + ' ты уже читаешь</div></div>' +
+      '<button class="pcard small room-link" id="toroom">' + icon('house') + '<span><b>Уголок</b><span class="pcard-label">' + roomLine + '</span></span></button>' +
+      '</div></div>';
+  }
+
+  function lifeCardHTML() {
+    if (!lifePending()) return '';
+    var gift = S.lifeDone < ROOM.bonus.length;
+    return '<div class="life-card"><div class="life-head">' + icon('gift') + '<span>Задание из жизни</span></div>' +
+      '<p>' + esc(ROOM.life[S.lifeDone]) + '</p>' +
+      '<button class="btn btn-primary" id="lifeDone">Сделала!</button>' +
+      (gift ? '<p class="note">За это ' + esc(catName()) + ' получит подарок в уголок.</p>' : '') + '</div>';
+  }
+
+  function doneLife() {
+    var gift = S.lifeDone < ROOM.bonus.length ? ROOM.bonus[S.lifeDone] : null;
+    S.lifeDone++;
+    save();
+    Sfx.win();
+    buzz([20, 60, 20]);
+    if (gift) {
+      openSheet('ok', { title: 'Вот это сила!', text: 'Английский уже работает в настоящей жизни. А ' + catName() + ' получает подарок: ' + gift.title.toLowerCase() + '.' }, function () { renderRoom(); });
+    } else {
+      openSheet('ok', { title: 'Вот это сила!', text: 'Английский уже работает в настоящей жизни.' }, function () { renderHome(); });
+    }
+  }
+
+  /* ---------- уголок котёнка ---------- */
+
+  function renderRoom() {
+    inLevel = false;
+    var open = unlockedItems();
+    var openIds = open.map(function (it) { return it.id; });
+    var newIds = openIds.filter(function (id) { return seenIds().indexOf(id) < 0; });
+    var st = totalStars();
+    var nxIt = nextItem();
+    var lead = open.length
+      ? 'Здесь живёт ' + esc(catName()) + '. Выбирай, какие вещи поставить, — поменять можно в любой момент.'
+      : 'Здесь будет жить ' + esc(catName()) + '. Первая вещь откроется за первую звезду.';
+    var row = function (it, bonus) {
+      var isOpen = openIds.indexOf(it.id) > -1;
+      var v = variantOf(it);
+      var body;
+      if (isOpen) {
+        body = it.variants.length > 1
+          ? '<div class="chips small" role="group" aria-label="' + esc(it.title) + ': вариант">' + it.variants.map(function (x, i) {
+            return '<button class="chip" data-item="' + it.id + '" data-v="' + i + '" aria-pressed="' + ((S.room[it.id] || 0) === i) + '">' + esc(x.name) + '</button>';
+          }).join('') + '</div>'
+          : '<p class="note">' + (bonus ? 'Подарок за задание из жизни' : 'Уже в уголке') + '</p>';
+      } else {
+        body = '<p class="note">' + icon('lock') + (bonus ? 'Подарок за задание из жизни' : 'Откроется на ' + it.need + ' ' + starsWord(it.need) + ' · у тебя ' + st) + '</p>';
+      }
+      return '<li class="ritem' + (isOpen ? '' : ' locked') + '"><div class="ritem-thumb">' + pieceHTML(it, v) + '</div>' +
+        '<div class="ritem-body"><h3>' + esc(it.title) + (newIds.indexOf(it.id) > -1 ? ' <span class="new-tag">новое</span>' : '') + '</h3>' + body + '</div></li>';
+    };
+    var el = show(
+      '<div class="page-head"><h1>Уголок</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
+      '<p class="page-lead">' + lead + '</p>' +
+      '<div class="room-wrap" id="scene">' + roomSceneHTML() + '</div>' +
+      '<p class="room-next">' + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
+      '<div class="section-head"><h2>Вещи</h2><span class="meta">' + open.length + ' из ' + (ROOM.items.length + ROOM.bonus.length) + '</span></div>' +
+      '<ul class="ritems">' + ROOM.items.map(function (it) { return row(it, false); }).join('') + '</ul>' +
+      '<div class="section-head"><h2>Подарки</h2><span class="meta">за задания из жизни</span></div>' +
+      '<ul class="ritems">' + ROOM.bonus.map(function (it) { return row(it, true); }).join('') + '</ul>' +
+      tabbar('room'), 'home');
+    S.roomSeen = openIds;
+    save();
+    $$('.chip[data-item]', el).forEach(function (c) {
+      c.onclick = function () {
+        Sfx.tap();
+        var id = c.dataset.item;
+        S.room[id] = +c.dataset.v;
+        save();
+        $$('.chip[data-item="' + id + '"]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        $('#scene', el).innerHTML = roomSceneHTML();
+        var p = $('.rpiece[data-id="' + id + '"]', el);
+        if (p) p.classList.add('pop');
+        var it = ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
+        var th = c.closest('.ritem').querySelector('.ritem-thumb');
+        if (it && th) th.innerHTML = pieceHTML(it, variantOf(it));
+      };
+    });
+    $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
+    bindTabs(el);
+  }
+
+  /* ---------- тетрадь секретов ---------- */
+
+  function ruleCardHTML(r, reveal) {
+    var c = r.card;
+    var h = '<article class="rulecard' + (reveal ? ' reveal' : '') + '">' +
+      '<div class="rulecard-head"><span class="seal">' + icon('seal') + '</span><h3>' + esc(c.title) + '</h3></div>' +
+      '<p class="rule-text" style="margin-top:0">' + esc(c.text) + '</p>';
+    if (c.formula) {
+      h += '<div class="formula" style="margin-top:12px">' + c.formula.map(function (f, i) {
+        return (i ? '<span class="plus">+</span>' : '') + '<span class="blk ' + f[1] + '">' + esc(f[0]) + '</span>';
+      }).join('') + '</div>';
+    }
+    if (c.list) {
+      h += '<ul class="rule-list">' + c.list.map(function (x) {
+        return '<li><span class="blk plain" lang="en">' + x[0] + '</span> звучит «' + x[1] + '», как в ' + sayBtn(x[2], null, 'small') + '</li>';
+      }).join('') + '</ul>';
+    }
+    if (c.rows) {
+      h += '<ul class="rule-list rows">' + c.rows.map(function (x) {
+        return '<li><span class="blk plain" lang="en">' + esc(x[0]) + '</span><span class="row-desc"><span>' + esc(x[1]) + '</span>' + sayBtn(x[2], null, 'small') + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    if (c.bridges) {
+      h += '<ul class="rule-list">' + c.bridges.map(function (x) {
+        return '<li><span lang="en">' + esc(x[0]) + '</span>' + icon('arrow') + '<span class="blk bridge" lang="en">' + x[1] + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    if (c.examples) {
+      h += '<div class="rule-examples">' + c.examples.map(function (x) { return sayBtn(x, null, 'small'); }).join('') + '</div>';
+    }
+    return h + '</article>';
+  }
+
+  function renderBook() {
+    inLevel = false;
+    var n = REAL.filter(function (r) { return S.cards.indexOf(r.id) > -1; }).length;
+    var el = show(
+      '<div class="page-head"><h1>Тетрадь секретов</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
+      '<p class="page-lead">Разгадано ' + n + ' из ' + REAL.length + '. Нажимай на английские слова, чтобы послушать.</p>' +
+      '<div class="book">' + REAL.map(function (r) {
+        if (S.cards.indexOf(r.id) > -1) return ruleCardHTML(r);
+        return '<article class="rulecard locked"><div class="rulecard-head"><span class="seal">' + icon('lock') + '</span>' +
+          '<div><h3>Секрет ещё не найден</h3><p class="note">Он спрятан в «' + esc(r.title) + '»</p></div></div></article>';
+      }).join('') + '</div>' + tabbar('book'), 'home');
+    $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
+    bindTabs(el);
+  }
+
+  /* ---------- настройки ---------- */
+
+  var RATES = [['bored', '😴', 'Скучно'], ['ok', '🙂', 'Нормально'], ['fire', '🔥', 'Огонь']];
+
+  function ratingsHTML() {
+    if (!S.ratings.length) return '<p class="empty-note">Пока нет оценок. Они появятся после первого уровня.</p>';
+    return '<ul class="ratings">' + S.ratings.slice(0, 40).map(function (x) {
+      var parts = x.k.split(':');
+      var r = ruleById(parts[0]);
+      var rate = RATES.filter(function (q) { return q[0] === x.mood; })[0] || RATES[1];
+      var d = new Date(x.at);
+      var date = ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
+      var stepName = C.steps[parts[1]] ? (C.steps[parts[1]].short || C.steps[parts[1]].title) : '';
+      return '<li><span class="emo" aria-label="' + rate[2] + '">' + rate[1] + '</span><span>' + (r ? esc(r.title) : '?') + ' · ' + stepName + '</span><time>' + date + '</time></li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderSettings() {
+    inLevel = false;
+    var el = show(
+      '<div class="page-head"><button class="round-btn" id="back" aria-label="Назад">' + icon('back') + '</button><h1>Настройки</h1></div>' +
+      '<div class="set-group"><h2>Котёнок</h2><p>Сейчас котёнка зовут ' + esc(catName()) + '.</p><button class="btn btn-soft" id="rename">Поменять имя</button></div>' +
+      (S.kidName ? '<div class="set-group"><h2>Малыш</h2><p>Младшего котёнка зовут ' + esc(kidName()) + '.</p><button class="btn btn-soft" id="rekid">Поменять имя малыша</button></div>' : '') +
+      '<div class="set-group"><h2>Звук</h2><p>Английские слова произносит голос телефона. Если ничего не слышно, проверь, не включён ли беззвучный режим.</p>' +
+      '<button class="btn btn-soft" id="test">' + icon('speaker') + 'Проверить голос</button>' +
+      '<button class="btn btn-soft" id="mute">Звуки ответов: ' + (S.mute ? 'выключены' : 'включены') + '</button></div>' +
+      '<div class="set-group"><h2>Оценки уровней</h2><p>По ним мы поймём, что скучно, а что огонь, и переделаем.</p>' + ratingsHTML() + '</div>' +
+      '<div class="set-group"><h2>Начать заново</h2><p>Сотрёт звёзды, секреты и оценки на этом телефоне.</p>' +
+      '<button class="btn btn-text danger" id="reset">Стереть прогресс</button></div>', 'settings');
+    $('#back', el).onclick = function () { Sfx.tap(); renderHome(); };
+    $('#rename', el).onclick = function () { Sfx.tap(); renderName(false); };
+    if (S.kidName) $('#rekid', el).onclick = function () { Sfx.tap(); renderKid(renderSettings, renderSettings); };
+    $('#test', el).onclick = function () { Voice.speak('Hello! I am ' + catName() + '.', $('#test', el)); };
+    $('#mute', el).onclick = function () { S.mute = !S.mute; save(); renderSettings(); };
+    $('#reset', el).onclick = function () {
+      askConfirm('Стереть весь прогресс?', 'Звёзды, секреты и оценки пропадут, вернуть их будет нельзя. Игра начнётся с первого экрана.', 'Стереть', function () {
+        S = fresh();
+        save();
+        renderWelcome();
+      });
+    };
+  }
+
+  /* ---------- уровень ---------- */
+
+  var R = null;
+
+  function startStep(r, i) {
+    if (!inLevel) { try { history.pushState({ lv: 1 }, ''); } catch (e) { /* без истории */ } }
+    inLevel = true;
+    var s = r.steps[i];
+    var st = C.steps[s.id];
+    if (s.id === 'student' && !S.kidName) { renderKid(function () { startStep(r, i); }, function () { renderHome(); }); return; }
+    var el = show(
+      '<div class="lv-top" style="grid-template-columns:44px 1fr"><button class="round-btn" id="x" aria-label="Закрыть">' + icon('close') + '</button><span></span></div>' +
+      '<div class="intro-photo"><img src="' + IMG[st.img] + '" alt=""></div>' +
+      '<div class="intro-body"><h1>' + st.title + '</h1><p class="case-line">' + caseLabel(r) + ' · ' + esc(r.title) + '</p><p>' + esc(s.intro) + '</p></div>' +
+      '<div class="lv-foot"><button class="btn btn-primary" id="go">Поехали</button></div>', 'level');
+    $('#x', el).onclick = function () { Sfx.tap(); renderHome(); };
+    $('#go', el).onclick = function () { Sfx.tap(); runLevel(r, i); };
+  }
+
+  function pickReview(r, s) {
+    var pool = [];
+    REAL.forEach(function (rr) {
+      rr.steps.forEach(function (ss) {
+        if ((rr === r && ss === s) || !stepDone(rr.id, ss.id)) return;
+        ss.tasks.forEach(function (t) { if (t.review) pool.push(t); });
+      });
+    });
+    return pool.length ? pick(pool) : null;
+  }
+
+  function runLevel(r, i) {
+    var s = r.steps[i];
+    var queue = s.tasks.map(function (t, k) { return { t: t, k: k }; });
+    var rv = pickReview(r, s);
+    if (rv) queue.push({ t: rv, k: 'rv', review: true });
+    R = { r: r, i: i, s: s, queue: queue, pos: 0, errors: 0, pct: 0 };
+    renderTask();
+  }
+
+  function renderTask() {
+    if (R.pos >= R.queue.length) { finishLevel(); return; }
+    var item = R.queue[R.pos];
+    var st = C.steps[R.s.id];
+    var pct = Math.round(R.pos / R.queue.length * 100);
+    var el = show(
+      '<div class="lv-top"><button class="round-btn" id="x" aria-label="Выйти из уровня">' + icon('close') + '</button>' +
+      '<div class="progress" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + R.pct + '%"></i></div>' +
+      '<span class="role-chip"><img src="' + IMG[st.img] + '" alt="">' + (st.short || st.title) + '</span></div>' +
+      '<div class="lv-body enter" id="body"></div><div class="lv-foot" id="foot"></div>', 'level', false);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $('.progress > i', el).style.width = pct + '%'; }); });
+    R.pct = pct;
+    $('#x', el).onclick = function () {
+      if (R.pos > 0) askConfirm('Выйти из уровня?', 'Этот уровень придётся начать заново.', 'Выйти', renderHome);
+      else renderHome();
+    };
+    var body = $('#body', el);
+    var foot = $('#foot', el);
+    if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag">' + icon('repeat') + 'Повторение</span>');
+    else if (item.again) body.insertAdjacentHTML('beforeend', '<span class="review-tag">' + icon('repeat') + 'Ещё разок</span>');
+    var api = makeApi(item, foot);
+    TASKS[item.t.type](item.t, body, api);
+  }
+
+  var OK_TITLES = ['Верно!', 'Точно!', 'Есть!', 'В точку!', 'Так и есть!'];
+  var BAD_TITLES = ['Почти', 'Не совсем', 'Мимо, но близко'];
+
+  function makeApi(item, foot) {
+    var requeued = false;
+    return {
+      ok: function (info) {
+        Sfx.ok();
+        buzz(18);
+        if (info && info.say) setTimeout(function () { Voice.speak(info.say); }, 220);
+        openSheet('ok', info, function () { R.pos++; renderTask(); });
+      },
+      fail: function (info) {
+        R.errors++;
+        Sfx.bad();
+        buzz([12, 50, 12]);
+        if (!requeued && !item.again) {
+          requeued = true;
+          R.queue.push({ t: item.t, k: item.k, again: true, review: item.review });
+        }
+        openSheet('bad', info);
+      },
+      next: function () { R.pos++; renderTask(); },
+      foot: function (html) { foot.innerHTML = html; return foot.firstElementChild; }
+    };
+  }
+
+  /* строка ответа в окошке: слово и (после верного ответа) его перевод */
+  function answerLine(ok, info) {
+    var word = info.answer || (ok && info.say && /^[a-z]+$/i.test(info.say) ? info.say : '');
+    if (!word) return '';
+    var tr = ok ? trOf(word) : '';
+    return '<p class="answer-line"><span lang="en">' + esc(word) + '</span>' +
+      (tr ? '<span class="tr-inline"> — ' + esc(tr) + '</span>' : '') + '</p>';
+  }
+
+  function openSheet(kind, info, onNext) {
+    closeSheet();
+    info = info || {};
+    var ok = kind === 'ok';
+    var scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    var sh = document.createElement('div');
+    sh.className = 'sheet ' + kind;
+    sh.setAttribute('role', 'alertdialog');
+    sh.setAttribute('aria-labelledby', 'sheet-title');
+    sh.innerHTML =
+      '<div class="sheet-row"><img src="' + (ok ? IMG.happy : IMG.surprised) + '" alt="">' +
+      '<div><h3 id="sheet-title">' + esc(info.title || pick(ok ? OK_TITLES : BAD_TITLES)) + '</h3>' +
+      answerLine(ok, info) +
+      (info.text ? '<p>' + esc(info.text) + '</p>' : '') + '</div></div>' +
+      '<button class="btn ' + (ok ? 'btn-primary' : 'btn-soft') + '" id="sheet-btn">' + (ok ? 'Дальше' : 'Попробовать ещё') + '</button>';
+    document.body.appendChild(scrim);
+    document.body.appendChild(sh);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('show'); }); });
+    var btn = $('#sheet-btn', sh);
+    setTimeout(function () { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }, 60);
+    var done = function () { closeSheet(); if (ok && onNext) onNext(); };
+    btn.onclick = function () { Sfx.tap(); done(); };
+    if (!ok) scrim.onclick = done;
+  }
+  /* своё окно подтверждения: стандартное окно браузера на части телефонов и во встроенном браузере не появляется */
+  function askConfirm(title, text, yesLabel, onYes) {
+    closeSheet();
+    var scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    var sh = document.createElement('div');
+    sh.className = 'sheet';
+    sh.setAttribute('role', 'alertdialog');
+    sh.setAttribute('aria-label', title);
+    sh.innerHTML = '<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+      '<div class="sheet-actions"><button class="btn btn-primary" id="cf-yes">' + esc(yesLabel) + '</button>' +
+      '<button class="btn btn-text" id="cf-no">Отмена</button></div>';
+    document.body.appendChild(scrim);
+    document.body.appendChild(sh);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('show'); }); });
+    $('#cf-yes', sh).onclick = function () { closeSheet(); onYes(); };
+    $('#cf-no', sh).onclick = closeSheet;
+    scrim.onclick = closeSheet;
+    $('#cf-no', sh).focus();
+  }
+  function closeSheet() { $$('.sheet, .scrim').forEach(function (n) { n.remove(); }); }
+
+  function shake(el) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  /* варианты ответа: верный — сразу дальше, неверный — подсказка и ещё попытка */
+  function bindOptions(root, options, api, okInfo) {
+    $$('.opt', root).forEach(function (b) {
+      b.onclick = function () {
+        var o = options[+b.dataset.i];
+        if (o.ok) {
+          b.classList.add('right');
+          $$('.opt', root).forEach(function (x) { x.disabled = true; });
+          api.ok(okInfo ? okInfo(o) : { text: o.why });
+        } else {
+          b.classList.add('wrong');
+          b.disabled = true;
+          shake(b);
+          api.fail({ text: o.why || 'Попробуй другой вариант.' });
+        }
+      };
+    });
+  }
+
+  function nextButton(api, disabledLabel) {
+    var btn = api.foot('<button class="btn btn-primary"' + (disabledLabel ? ' disabled' : '') + '>' + (disabledLabel || 'Дальше') + '</button>');
+    btn.onclick = function () { Sfx.tap(); api.next(); };
+    return btn;
+  }
+
+  function hearCounter(body, btn, need) {
+    var update = function () {
+      var left = need - $$('.heard', body).length;
+      if (left <= 0) { btn.disabled = false; btn.textContent = 'Дальше'; }
+      else btn.textContent = 'Послушай ещё ' + left;
+    };
+    update();
+    body.addEventListener('heard', update);
+  }
+
+  function roleOf(t, w) { var b = t.blocks.filter(function (x) { return x[0] === w; })[0]; return b ? b[1] : ''; }
+  function capFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  var TASKS = {
+    pairs: function (t, body, api) {
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div class="pairs">' +
+        t.pairs.map(function (p) {
+          return '<div class="pair">' + sayBtn(p[0]) + '<span class="arrow">' + icon('arrow') + '</span>' + sayBtn(p[1], p[2] ? markPart(p[1], p[2]) : markE(p[1])) + '</div>';
+        }).join('') + '</div>');
+      hearCounter(body, nextButton(api, '…'), t.need || 2);
+    },
+
+    letters: function (t, body, api) {
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div class="letters">' +
+        t.letters.map(function (x) {
+          return '<button class="letter" data-say="' + x.say + '" aria-label="Буква ' + x.l + '"><b lang="en">' + x.l + '</b><span>' + x.ru + '</span></button>';
+        }).join('') + '</div>');
+      hearCounter(body, nextButton(api, '…'), t.need || 2);
+    },
+
+    choice: function (t, body, api) {
+      var h = '';
+      if (t.kitten) h += kittenHTML('<div class="wrote" lang="en">' + esc(t.kitten.wrote) + '</div>', t.kitten.ru ? gk('Хотел', 'Хотела') + ' сказать: «' + t.kitten.ru + '»' : '');
+      h += '<p class="prompt">' + esc(t.prompt) + '</p>';
+      if (t.words) h += '<div class="words">' + t.words.map(function (w) { return sayBtn(w); }).join('') + '</div>';
+      if (t.sentence) h += enLine(t.sentence);
+      h += optsHTML(t.options, t.row);
+      body.insertAdjacentHTML('beforeend', h);
+      api.foot('');
+      bindOptions(body, t.options, api, function (o) {
+        var say = null;
+        if (o.text && isLatin(o.text) && o.text.length > 3) say = o.text;
+        else if (t.sentence) say = t.sentence.replace('___', o.text || '');
+        if (t.sentence && t.sentence.indexOf('___') > -1) {
+          var gap = $('.gap', body);
+          if (gap) { gap.textContent = o.text; gap.classList.add('filled'); }
+        }
+        return { text: o.why, say: say };
+      });
+    },
+
+    listen: function (t, body, api) {
+      var a = t.answer;
+      var longA = /e$/.test(a);
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p>' +
+        '<div class="center"><button class="big-say" data-say="' + esc(t.say) + '" aria-label="Послушать ещё раз">' + icon('speaker') + '</button></div>' +
+        '<p class="tg-hint" style="margin-top:0">Нажми, чтобы послушать ещё раз</p>' +
+        optsHTML(t.options.map(function (w) { return { text: w }; }), true));
+      var opts = t.options.map(function (w) {
+        if (t.why) return w === a ? { ok: true, why: t.why } : { why: t.hint || 'Послушай ещё раз и вспомни секрет.' };
+        if (w === a) {
+          return { ok: true, why: longA ? a + ': на конце волшебная e, гласная звучит «по имени».' : a + ': на конце нет e, гласная короткая.' };
+        }
+        return { why: longA ? 'Послушай ещё раз: гласная звучит долго, как в алфавите. Значит, на конце есть e.' : 'Послушай ещё раз: гласная звучит коротко. Значит, e на конце нет.' };
+      });
+      api.foot('');
+      bindOptions(body, opts, api, function (o) { return { text: o.why, say: a }; });
+      setTimeout(function () { Voice.speak(t.say, $('.big-say', body)); }, 420);
+    },
+
+    rule: function (t, body, api) {
+      if (S.cards.indexOf(R.r.id) < 0) { S.cards.push(R.r.id); save(); }
+      Sfx.win();
+      buzz([20, 40, 20]);
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">Секрет найден!</p>' + ruleCardHTML(R.r, true) +
+        '<p class="note">Он записан в тетради секретов. Дальше попробуешь его сама.</p>');
+      nextButton(api);
+    },
+
+    shuffle: function (t, body, api) {
+      var v = 0;
+      var pressed = 0;
+      var en = t.lang === 'en';
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div id="sc"></div><div id="sn"></div>' +
+        '<p class="note" id="nt" aria-live="polite"></p>' +
+        '<div class="center"><button class="tool" id="sh">' + icon('swap') + 'Переставить слова</button></div>');
+      var draw = function (changed) {
+        var x = t.variants[v];
+        var prev = t.variants[(v - 1 + t.variants.length) % t.variants.length];
+        var flip = changed && en && prev.scene.join() !== x.scene.join();
+        $('#sc', body).innerHTML = sceneHTML(x.scene, flip ? 'flip' : '');
+        $('#sn', body).innerHTML = en ? enLine(x.text) : '<div class="ru-line big' + (changed ? ' in' : '') + '">' + esc(x.text) + '</div>';
+        $('#nt', body).textContent = x.note || '';
+      };
+      draw(false);
+      var btn = nextButton(api, 'Сначала переставь слова');
+      $('#sh', body).onclick = function () {
+        Sfx.tap();
+        v = (v + 1) % t.variants.length;
+        pressed++;
+        draw(true);
+        if (en) Voice.speak(t.variants[v].text);
+        if (pressed >= t.variants.length - 1) { btn.disabled = false; btn.textContent = 'Дальше'; }
+      };
+    },
+
+    build: function (t, body, api) {
+      var h = '';
+      if (t.kitten) h += kittenHTML('<div class="wrote" lang="en">' + esc(t.kitten.wrote) + '</div>', t.kitten.means);
+      h += '<p class="prompt">' + esc(t.prompt) + '</p>' +
+        '<div class="ru-line"><small>По-русски</small>' + esc(t.ru) + '</div>' +
+        '<div class="tray" id="tray" data-empty="Нажимай на слова снизу" aria-label="Твоё предложение"></div>' +
+        '<div class="bank" id="bank">' + t.blocks.map(function (b, i) {
+          return '<button class="blk ' + b[1] + '" data-i="' + i + '" lang="en">' + esc(b[0]) + '<small>' + C.roles[b[1]] + '</small></button>';
+        }).join('') + '</div>';
+      body.insertAdjacentHTML('beforeend', h);
+      var tray = $('#tray', body);
+      var bank = $('#bank', body);
+      var chosen = [];
+      var btn = api.foot('<button class="btn btn-primary" disabled>Проверить</button>');
+      var sync = function () { btn.disabled = chosen.length === 0; };
+      bank.onclick = function (e) {
+        var b = e.target.closest('.blk');
+        if (!b || b.classList.contains('used')) return;
+        Sfx.tap();
+        var i = +b.dataset.i;
+        chosen.push(i);
+        b.classList.add('used');
+        tray.insertAdjacentHTML('beforeend', '<button class="blk ' + t.blocks[i][1] + ' in" data-i="' + i + '" lang="en">' +
+          esc(t.blocks[i][0]) + '<small>' + C.roles[t.blocks[i][1]] + '</small></button>');
+        sync();
+      };
+      tray.onclick = function (e) {
+        var b = e.target.closest('.blk');
+        if (!b) return;
+        Sfx.tap();
+        var i = +b.dataset.i;
+        chosen.splice(chosen.indexOf(i), 1);
+        b.remove();
+        $('[data-i="' + i + '"]', bank).classList.remove('used');
+        sync();
+      };
+      btn.onclick = function () {
+        var words = chosen.map(function (i) { return t.blocks[i][0]; });
+        var sentence = t.answer.join(' ') + '.';
+        if (words.join('|') === t.answer.join('|')) {
+          btn.disabled = true;
+          tray.style.pointerEvents = 'none';
+          bank.style.pointerEvents = 'none';
+          var chain = t.answer.map(function (w) { return C.roles[roleOf(t, w)]; }).join(' → ');
+          api.ok({ answer: capFirst(sentence), text: t.why || 'Порядок как надо: ' + chain + '.', say: sentence });
+        } else {
+          shake(tray);
+          api.fail({ text: buildHint(t, words) });
+        }
+      };
+    },
+
+    toggle: function (t, body, api) {
+      /* t.parts + t.key: буква (или буквы), которую можно вставить между частями слова.
+         Без parts это волшебная e на конце. */
+      var parts, key, on;
+      if (t.parts) { parts = t.parts; key = t.key; on = !!t.on; }
+      else {
+        var hasE = /e$/.test(t.start);
+        parts = [hasE ? t.start.slice(0, -1) : t.start, ''];
+        key = 'e';
+        on = hasE;
+      }
+      var isE = !t.parts;
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">Сделай слово, которое звучит так:</p>' +
+        '<div class="tg-target"><button class="big-say" data-say="' + esc(t.target) + '" aria-label="Послушать нужное слово">' + icon('speaker') + '</button>' +
+        '<p class="note">Нажми, чтобы послушать ещё раз</p></div>' +
+        '<button class="tg-word" id="w" lang="en" aria-label="Послушать, как звучит слово сейчас"></button>' +
+        '<p class="tg-hint">Нажми на слово, чтобы услышать, как оно звучит сейчас</p>' +
+        '<div class="center"><button class="tool" id="tl"><span class="key" lang="en">' + esc(key) + '</span><span id="tll"></span></button></div>');
+      var w = $('#w', body);
+      var tl = $('#tl', body);
+      var draw = function (anim) {
+        w.innerHTML = esc(parts[0]) + (on ? '<span class="e' + (anim ? ' in' : '') + '">' + esc(key) + '</span>' : '') + esc(parts[1]);
+        $('#tll', body).textContent = (on ? 'Убрать ' : 'Добавить ') + key;
+      };
+      draw(false);
+      var current = function () { return parts[0] + (on ? key : '') + parts[1]; };
+      w.onclick = function () { Voice.speak(current(), w); };
+      tl.onclick = function () { Sfx.tap(); on = !on; draw(true); };
+      var btn = api.foot('<button class="btn btn-primary">Готово</button>');
+      btn.onclick = function () {
+        var cur = current();
+        if (cur === t.target) {
+          btn.disabled = true;
+          tl.disabled = true;
+          api.ok({
+            answer: cur,
+            text: t.why || (isE ? (on ? 'Волшебная e на месте, гласная звучит «по имени».' : 'Без e гласная звучит коротко.') : 'Звучит как надо.'),
+            say: cur
+          });
+        } else {
+          shake(w);
+          api.fail({
+            text: 'Сейчас получилось ' + cur + '. ' + (t.hint || (isE ? (on
+              ? 'А в нужном слове гласная звучит коротко. Послушай ещё раз.'
+              : 'А в нужном слове гласная звучит долго, как в алфавите.')
+              : 'Послушай нужное слово ещё раз и сравни.'))
+          });
+        }
+      };
+      setTimeout(function () { Voice.speak(t.target, $('.big-say', body)); }, 420);
+    },
+
+    /* найди немые буквы: нажимаешь на буквы, которые пишутся, но не звучат */
+    tapletter: function (t, body, api) {
+      var need = t.silent.length;
+      var found = 0;
+      var count = need === 1 ? 'Здесь одна немая буква.' : 'Здесь ' + (need === 2 ? 'две' : need === 3 ? 'три' : need) + ' немые буквы.';
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt || 'Нажми на букву, которую не слышно') + '</p>' +
+        '<div class="center">' + sayBtn(t.word) + '</div>' +
+        '<div class="tl-word" lang="en" role="group" aria-label="Буквы слова">' + t.word.split('').map(function (ch, i) {
+          return '<button class="lt" data-i="' + i + '" aria-label="Буква ' + ch + '">' + esc(ch) + '</button>';
+        }).join('') + '</div>' +
+        '<p class="tg-hint" id="cnt" aria-live="polite">' + count + '</p>');
+      api.foot('');
+      $$('.lt', body).forEach(function (b) {
+        b.onclick = function () {
+          var i = +b.dataset.i;
+          if (t.silent.indexOf(i) > -1) {
+            Sfx.tap();
+            b.classList.add('found');
+            b.disabled = true;
+            found++;
+            if (found >= need) {
+              $$('.lt', body).forEach(function (x) { x.disabled = true; });
+              api.ok({ answer: t.word, text: t.why, say: t.word });
+            } else {
+              $('#cnt', body).textContent = 'Есть! Осталось найти ещё ' + (need - found) + '.';
+            }
+          } else {
+            shake(b);
+            api.fail({ text: t.hint || 'Эту букву слышно. Нажми на слово, послушай ещё раз и найди ту, что молчит.' });
+          }
+        };
+      });
+      setTimeout(function () { Voice.speak(t.word, $('.say', body)); }, 420);
+    },
+
+    judge: function (t, body, api) {
+      var inner;
+      if (t.word) {
+        inner = '<div class="wrote" lang="en">' + esc(t.word) + '</div>' +
+          '<button class="say small" data-notr data-say="' + esc(t.says) + '" style="margin-top:10px">' + icon('speaker') + '<span>Как читает ' + esc(kidName()) + '</span></button>';
+      } else {
+        inner = '<div class="wrote" lang="en">' + esc(t.wrote) + '</div>';
+      }
+      body.insertAdjacentHTML('beforeend',
+        kittenHTML(inner, t.word ? '' : gk('Хотел', 'Хотела') + ' сказать: «' + t.ru + '»', t.word ? 'читает слово' : gk('написал', 'написала')) +
+        '<p class="prompt">' + esc(kidName()) + ' ' + gk('прав', 'права') + '?</p>' +
+        optsHTML([{ text: gk('Прав', 'Права') }, { text: gk('Ошибся', 'Ошиблась') }], true));
+      var hint;
+      if (t.hint) {
+        hint = t.hint;
+      } else if (t.word && R.r.id !== 'e') {
+        hint = 'Послушай ещё раз, как читает ' + kidName() + ', и вспомни секрет из тетради.';
+      } else if (t.word) {
+        hint = (/e$/.test(t.word) ? 'На конце слова есть e, значит гласная звучит «по имени».' : 'На конце слова нет e, значит гласная звучит коротко.') +
+          ' Послушай ещё раз, как читает ' + kidName() + '.';
+      } else if (R.r.id === 'be') {
+        hint = 'Проверь мостик: кто здесь — I, один или много?';
+      } else {
+        hint = 'Проверь, кто стоит первым. Совпадает ли это со смыслом?';
+      }
+      var opts = [
+        { ok: t.ok, why: t.ok ? t.why : hint },
+        { ok: !t.ok, why: t.ok ? hint : t.why }
+      ];
+      api.foot('');
+      bindOptions(body, opts, api, function (o) {
+        return { text: o.why, say: t.word ? t.word : (t.ok ? t.wrote : null) };
+      });
+      if (t.word) setTimeout(function () { Voice.speak(t.says, $('.say', body)); }, 420);
+    },
+
+    swap: function (t, body, api) {
+      var beforeScene = t.options.filter(function (o) { return !o.ok; })[0].scene;
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p>' +
+        '<div id="sc">' + sceneHTML(beforeScene) + '</div><div id="st">' + sentenceRow(t.before) + '</div>' +
+        '<div class="center"><button class="tool" id="tl">' + icon('swap') + 'Поменять местами кто и кого</button></div><div id="q"></div>');
+      api.foot('');
+      $('#tl', body).onclick = function () {
+        Sfx.tap();
+        this.disabled = true;
+        $('#sc', body).innerHTML = '';
+        $('#st', body).innerHTML = sentenceRow(t.after, true);
+        Voice.speak(sentenceText(t.after));
+        var q = $('#q', body);
+        q.innerHTML = '<p class="prompt" style="margin-bottom:12px">' + esc(t.question) + '</p>' + optsHTML(t.options);
+        bindOptions(q, t.options, api, function (o) { return { text: o.why }; });
+        q.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    },
+
+    subj: function (t, body, api) {
+      var who = t.who;
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">Поменяй героя и почини мостик.</p>' +
+        '<div id="st">' + sentenceRow(t.before) + '</div>' +
+        '<div class="center"><button class="tool" id="tl"><span class="key" lang="en">' + esc(t.before[0][0]) + '</span>' + icon('arrow') +
+        '<span class="key" lang="en">' + esc(who) + '</span></button></div><div id="q"></div>');
+      api.foot('');
+      var why = t.answer === 'am' ? 'С I всегда am.'
+        : t.answer === 'is' ? who + ' — один кто-то, значит is.'
+          : who.toLowerCase() === 'you' ? 'С you всегда are.' : who + ' — это много, значит are.';
+      $('#tl', body).onclick = function () {
+        Sfx.tap();
+        this.disabled = true;
+        var rest = t.before[2];
+        var st = $('#st', body);
+        st.innerHTML = '<div class="en-line"><div class="sentence">' + blkHTML(who, 'who', 'in') +
+          '<span class="blk broken" id="br">?<small>мостик</small></span>' + blkHTML(rest[0], rest[1]) + '</div></div>';
+        var q = $('#q', body);
+        q.innerHTML = '<p class="prompt" style="margin-bottom:12px">Мостик сломался. Какой теперь нужен?</p>' +
+          optsHTML(['am', 'is', 'are'].map(function (x) { return { text: x }; }), true);
+        var opts = ['am', 'is', 'are'].map(function (x) {
+          return x === t.answer ? { ok: true, why: why } : { why: 'Посмотри, кто теперь в начале: I, один или много?' };
+        });
+        bindOptions(q, opts, api, function (o) {
+          var br = $('#br', body);
+          br.outerHTML = blkHTML(t.answer, 'bridge', 'fixed');
+          var sentence = who + ' ' + t.answer + ' ' + rest[0] + '.';
+          return { answer: sentence, text: o.why, say: sentence };
+        });
+      };
+    },
+
+    taperr: function (t, body, api) {
+      body.insertAdjacentHTML('beforeend',
+        kittenHTML('<div class="toks" lang="en">' + t.tokens.map(function (w, i) {
+          return '<button class="tok" data-i="' + i + '">' + esc(w) + '</button>';
+        }).join('') + '</div>', gk('Хотел', 'Хотела') + ' сказать: «' + t.ru + '»') +
+        '<p class="prompt" id="pr">Найди ошибку: нажми на неправильное слово.</p><div id="q"></div>');
+      api.foot('');
+      var found = false;
+      $$('.tok', body).forEach(function (tok) {
+        tok.onclick = function () {
+          if (found) return;
+          var i = +tok.dataset.i;
+          if (i === t.bad) {
+            found = true;
+            Sfx.tap();
+            tok.classList.add('found');
+            $('#pr', body).textContent = 'Нашла! Чем заменить?';
+            var q = $('#q', body);
+            q.innerHTML = optsHTML(t.options.map(function (x) { return { text: x }; }), true);
+            var opts = t.options.map(function (x) {
+              return x === t.fix ? { ok: true, why: t.why } : { why: 'Не то. Подумай: кто здесь — I, один или много?' };
+            });
+            bindOptions(q, opts, api, function (o) {
+              tok.textContent = t.fix;
+              tok.classList.remove('found');
+              tok.classList.add('ok-tok');
+              var fixed = t.tokens.slice();
+              fixed[t.bad] = t.fix;
+              return { answer: fixed.join(' '), text: o.why, say: fixed.join(' ') };
+            });
+          } else {
+            shake(tok);
+            api.fail({ text: 'Это слово стоит правильно. Ищи дальше.' });
+          }
+        };
+      });
+    },
+
+    compare: function (t, body, api) {
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div class="cmp">' +
+        t.rows.map(function (row) {
+          return '<div class="cmp-row"><div class="cmp-ru">«' + esc(row.ru) + '»</div>' + sentenceRow(row.en) + '</div>';
+        }).join('') + '</div>');
+      hearCounter(body, nextButton(api, '…'), t.need || 2);
+    },
+
+    groups: function (t, body, api) {
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div class="groups">' +
+        t.groups.map(function (g) {
+          return '<div class="group">' + g.map(function (s) {
+            var html = esc(s).replace(/\b(am|is|are)\b/, '<span class="hl">$1</span>');
+            return sayBtn(s, html, 'small');
+          }).join('') + '</div>';
+        }).join('') + '</div>');
+      nextButton(api);
+    }
+  };
+
+  function buildHint(t, words) {
+    var extra = words.filter(function (w) { return t.answer.indexOf(w) < 0; })[0];
+    if (extra) return 'Слово «' + extra + '» здесь лишнее.';
+    for (var k = 0; k < t.answer.length; k++) {
+      if (words[k] !== t.answer[k]) {
+        if (words[k] === undefined) return 'Не хватает слов. Что ещё нужно поставить?';
+        var role = C.roles[roleOf(t, t.answer[k])];
+        return k === 0 ? 'Первым должно стоять «' + role + '».' : 'На ' + (k + 1) + '-м месте должно быть «' + role + '».';
+      }
+    }
+    return 'Проверь порядок слов.';
+  }
+
+  function finishLevel() {
+    var stars = R.errors === 0 ? 3 : R.errors <= 2 ? 2 : 1;
+    var k = stepKey(R.r, R.s);
+    var openBefore = REAL.map(ruleOpen);
+    var wordsBefore = wordsRead();
+    var itemsBefore = unlockedItems().map(function (x) { return x.id; });
+    var lifeBefore = lifeGiven();
+    var prev = S.steps[k] || {};
+    S.steps[k] = { done: true, stars: Math.max(prev.stars || 0, stars), at: Date.now() };
+    var newDay = markToday();
+    save();
+    var wordsNow = wordsRead();
+    var newItems = unlockedItems().filter(function (x) { return itemsBefore.indexOf(x.id) < 0; });
+    var newLife = lifeGiven() > lifeBefore;
+    var perks = [];
+    if (newItems.length) perks.push('<li class="perk gold">' + icon('house') + '<span>Новая вещь для уголка: <b>' + esc(newItems.map(function (x) { return x.title.toLowerCase(); }).join(', ')) + '</b></span></li>');
+    if (newLife) perks.push('<li class="perk">' + icon('gift') + '<span>Открылось задание из жизни. Оно ждёт на главном экране</span></li>');
+    perks.push('<li class="perk">' + icon('book') + '<span>Ты уже читаешь <b>' + wordsNow + ' ' + wordsWord(wordsNow) + '</b>' +
+      (wordsNow > wordsBefore ? ' · +' + (wordsNow - wordsBefore) + ' ' + (wordsNow - wordsBefore === 1 ? 'новое' : 'новых') : '') + '</span></li>');
+    if (newDay) perks.push('<li class="perk">' + icon('check') + '<span>Ещё один день с котёнком: <b>' + S.days.length + '</b></span></li>');
+    var newRule = REAL.filter(function (r, i) { return !openBefore[i] && ruleOpen(r); })[0];
+    Sfx.win();
+    buzz([20, 60, 20]);
+    var titles = { 3: 'Чисто сработано!', 2: 'Хорошо получилось!', 1: 'Уже получается!' };
+    /* сначала предлагаем следующий шаг этого же секрета */
+    var nx = null;
+    for (var si = 0; si < R.r.steps.length; si++) {
+      if (!stepDone(R.r.id, R.r.steps[si].id) && stepOpen(R.r, si)) { nx = { r: R.r, i: si }; break; }
+    }
+    var sameRule = !!nx;
+    var el = show(
+      '<div class="end-top"><img src="' + IMG.proud + '" alt="">' +
+      '<div class="stars" role="img" aria-label="Звёзд: ' + stars + ' из 3">' + [1, 2, 3].map(function (n) { return star(n <= stars); }).join('') + '</div>' +
+      '<h1>' + titles[stars] + '</h1>' +
+      '<p>' + (R.errors === 0 ? 'Без единой ошибки' : 'Ошибок: ' + R.errors) + '</p>' +
+      (newRule ? '<p class="fact" style="margin-top:4px">Открылся новый секрет: ' + esc(newRule.title) + '</p>' : '') +
+      '</div>' +
+      '<ul class="perks">' + perks.join('') + '</ul>' +
+      '<div class="rate"><h2>Как тебе этот уровень?</h2><div class="rate-opts">' + RATES.map(function (q) {
+        return '<button class="rate-opt" aria-pressed="false" data-m="' + q[0] + '"><span class="emo">' + q[1] + '</span>' + q[2] + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="end-foot">' +
+      (sameRule
+        ? '<button class="btn btn-primary" id="next"><span>Дальше</span><span class="sub">' + stepTitle(nx.r.steps[nx.i]) + '</span></button><button class="btn btn-text" id="home">К делам</button>'
+        : '<button class="btn btn-primary" id="home">К делам</button><button class="btn btn-text" id="again">Пройти ещё раз</button>') +
+      (newItems.length ? '<button class="btn btn-soft" id="toroom">' + icon('house') + 'Поставить в уголок</button>' : '') +
+      '</div>', 'end');
+    if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); renderRoom(); };
+    var rated = null;
+    $$('.rate-opt', el).forEach(function (b) {
+      b.onclick = function () {
+        Sfx.tap();
+        $$('.rate-opt', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        if (rated) rated.mood = b.dataset.m;
+        else { rated = { k: k, mood: b.dataset.m, at: Date.now() }; S.ratings.unshift(rated); S.ratings = S.ratings.slice(0, 100); }
+        save();
+      };
+    });
+    var r = R.r, i = R.i;
+    $('#home', el).onclick = function () { Sfx.tap(); renderHome(); };
+    if ($('#next', el)) $('#next', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
+    if ($('#again', el)) $('#again', el).onclick = function () { Sfx.tap(); runLevel(r, i); };
+  }
+
+  /* кнопка «назад» на андроиде возвращает к делам, а не закрывает игру */
+  window.addEventListener('popstate', function () {
+    if (inLevel) { closeSheet(); renderHome(); }
+  });
+
+  /* режим проверки для взрослых: адрес с #debug позволяет открыть любое задание */
+  if (location.hash.indexOf('debug') > -1) {
+    window.kot = {
+      task: function (rid, stepIdx, taskIdx) {
+        var r = ruleById(rid);
+        inLevel = true;
+        runLevel(r, stepIdx);
+        R.pos = taskIdx || 0;
+        renderTask();
+      },
+      finish: function () { R.pos = R.queue.length; renderTask(); },
+      done: function (rid, sid) { S.steps[rid + ':' + sid] = { done: true, stars: 3, at: Date.now() }; save(); renderHome(); }
+    };
+  }
+
+  if (!S.onboarded) renderWelcome(); else renderHome();
+})();
