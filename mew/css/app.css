@@ -1642,3 +1642,18 @@ body {
 .cf-pic { display: block; width: 132px; height: 132px; object-fit: cover; border-radius: 50%; margin: 0 auto 6px; box-shadow: 0 8px 20px rgba(67,55,45,.14); }
 body { background: linear-gradient(rgba(248,243,236,.68), rgba(248,243,236,.68)), url("../img/knit-chunky.webp") 0 0 / 280px repeat; }
 .rb-peek { right: 30px; }
+
+/* шапка уровня: выйти, назад, нитка прогресса, «Секрет» */
+.lv-top { grid-template-columns: 44px 44px minmax(0, 1fr) auto; gap: 8px; }
+.rule-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px 0 10px;
+  border-radius: 999px; border: 1px solid rgba(200,150,62,.4);
+  background: var(--gold-tint); color: var(--gold-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.rule-btn .icon { width: 17px; height: 17px; }
+@media (max-width: 340px) { .rule-btn span { display: none; } .rule-btn { padding: 0 10px; } }
+/* окошко с карточкой секрета */
+.rule-sheet { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.rule-sheet .rs-lead { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--gold-ink); margin: 0 0 10px; }
+.rule-sheet .rs-lead .icon { width: 17px; height: 17px; }
+.rule-sheet .sheet-actions { margin-top: 14px; }

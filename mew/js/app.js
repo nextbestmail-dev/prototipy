@@ -47,7 +47,7 @@
 
   function fresh() {
     return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
-      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false };
+      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false };
   }
   function load() {
     try {
@@ -137,24 +137,45 @@
       }
       this.voice = best || en[0] || null;
     },
+    /* скорость: обычная и медленная. Медленно читает, если включено в настройках,
+       или если то же самое нажали ещё раз в течение 8 секунд (следующее повторное нажатие — снова обычно) */
+    RATE: 0.82, SLOW: 0.5, GAP: 750, SLOW_GAP: 1100,
+    last: '', lastAt: 0, lastSlow: false, seq: 0,
     speak: function (text, el) {
       if (!('speechSynthesis' in window)) { toast('Этот браузер не умеет произносить слова'); return; }
+      text = String(text);
+      var now = Date.now();
+      var again = text === this.last && now - this.lastAt < 8000;
+      var slow = S.slow ? true : (again ? !this.lastSlow : false);
+      if (S.slow && again) slow = true;
+      if (again && slow && !S.slow) toast('Читаю медленно');
+      this.last = text; this.lastAt = now; this.lastSlow = slow;
+      /* пары вроде «cap|cape»: каждое слово отдельно, с паузой, чтобы не сливались */
+      var parts = text.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
+      var self = this;
+      var my = ++this.seq;
       try {
         var synth = window.speechSynthesis;
         synth.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = (this.voice && this.voice.lang) || 'en-US';
-        if (this.voice) u.voice = this.voice;
-        u.rate = 0.82;
-        if (el) {
-          el.classList.add('speaking');
-          var off = function () { el.classList.remove('speaking'); };
-          u.onend = off;
-          u.onerror = off;
-          setTimeout(off, 3500);
-        }
-        synth.speak(u);
-        if (synth.paused) synth.resume();
+        if (el) el.classList.add('speaking');
+        var off = function () { if (el) el.classList.remove('speaking'); };
+        var guard = setTimeout(off, 3500 * parts.length * (slow ? 1.6 : 1));
+        var say = function (k) {
+          if (my !== self.seq) return;
+          var u = new SpeechSynthesisUtterance(parts[k]);
+          u.lang = (self.voice && self.voice.lang) || 'en-US';
+          if (self.voice) u.voice = self.voice;
+          u.rate = slow ? self.SLOW : self.RATE;
+          var next = function () {
+            if (k + 1 < parts.length) setTimeout(function () { say(k + 1); }, slow ? self.SLOW_GAP : self.GAP);
+            else { clearTimeout(guard); off(); }
+          };
+          u.onend = next;
+          u.onerror = function () { clearTimeout(guard); off(); };
+          synth.speak(u);
+          if (synth.paused) synth.resume();
+        };
+        say(0);
       } catch (e) { /* голос недоступен */ }
     }
   };
@@ -221,7 +242,7 @@
   /* перевод из словарика: одно слово или список через запятую (все слова должны быть в словарике) */
   function trOf(text) {
     var D = window.DICT || {};
-    var parts = String(text || '').toLowerCase().split(/[,.]\s*/).filter(Boolean);
+    var parts = String(text || '').toLowerCase().split(/[,.|]\s*/).filter(Boolean);
     if (!parts.length) return '';
     var out = [];
     for (var i = 0; i < parts.length; i++) {
@@ -252,7 +273,7 @@
   var ACTORS = { '🐶': 'собака', '🐱': 'кошка', '👧': 'девочка' };
 
   function sayBtn(text, html, cls) {
-    var say = text.replace(/\s*→\s*/g, '. ');
+    var say = text.replace(/\s*→\s*/g, '|');
     return '<button class="say' + (cls ? ' ' + cls : '') + '" data-say="' + esc(say) + '" lang="en">' +
       icon('speaker') + '<span class="say-text"><span>' + (html || esc(text)) + '</span></span></button>';
   }
@@ -874,7 +895,9 @@
       (S.kidName ? '<div class="set-group"><h2>' + gk('Друг', 'Подруга') + ' котёнка</h2><p>Сейчас ' + gk('друга', 'подругу') + ' зовут ' + esc(kidName()) + '.</p><button class="btn btn-soft" id="rekid">Поменять имя ' + gk('друга', 'подруги') + '</button></div>' : '') +
       '<div class="set-group"><h2>Звук</h2><p>Английские слова произносит голос телефона. Если ничего не слышно, проверь, не включён ли беззвучный режим.</p>' +
       '<button class="btn btn-soft" id="test">' + icon('speaker') + 'Проверить голос</button>' +
-      '<button class="btn btn-soft" id="mute">Звуки ответов: ' + (S.mute ? 'выключены' : 'включены') + '</button></div>' +
+      '<button class="btn btn-soft" id="mute">Звуки ответов: ' + (S.mute ? 'выключены' : 'включены') + '</button>' +
+      '<button class="btn btn-soft" id="slow">Читать медленно: ' + (S.slow ? 'включено' : 'выключено') + '</button>' +
+      '<p>Если слово не расслышала, нажми на него ещё раз: котёнок прочитает медленнее.</p></div>' +
       '<div class="set-group"><h2>Оценки уровней</h2><p>По ним мы поймём, что скучно, а что огонь, и переделаем.</p>' + ratingsHTML() + '</div>' +
       '<div class="set-group"><h2>Прогресс в файле</h2><p>Сохрани прогресс в файл, чтобы не потерять его или перенести на другое устройство. Там нажми «Загрузить из файла».</p>' +
       '<button class="btn btn-soft" id="export">' + icon('folder') + 'Сохранить в файл</button>' +
@@ -887,6 +910,7 @@
     if (S.kidName) $('#rekid', el).onclick = function () { Sfx.tap(); renderKid(renderSettings, renderSettings); };
     $('#test', el).onclick = function () { Voice.speak('Hello! I am ' + catName() + '.', $('#test', el)); };
     $('#mute', el).onclick = function () { S.mute = !S.mute; save(); renderSettings(); };
+    $('#slow', el).onclick = function () { S.slow = !S.slow; save(); renderSettings(); Voice.last = ''; Voice.speak('Hello! I am ' + catName() + '.'); };
     $('#export', el).onclick = function () { Sfx.tap(); exportProgress(); };
     $('#import', el).onclick = function () { Sfx.tap(); $('#importfile', el).click(); };
     $('#importfile', el).onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f) importProgress(f); };
@@ -964,13 +988,19 @@
     var s = r.steps[i];
     var st = C.steps[s.id];
     if (s.id === 'student' && !S.kidName) { renderKid(function () { startStep(r, i); }, function () { renderHome(); }); return; }
+    stepIntro(r, i, function () { runLevel(r, i); }, 'Поехали');
+  }
+  /* вступление к шагу: в начале шага и когда ребёнок вернулся «назад» с первого задания */
+  function stepIntro(r, i, onGo, goLabel) {
+    var s = r.steps[i];
+    var st = C.steps[s.id];
     var el = show(
       '<div class="lv-top" style="grid-template-columns:44px 1fr"><button class="round-btn" id="x" aria-label="Закрыть">' + icon('close') + '</button><span></span></div>' +
       '<div class="intro-photo"><img src="' + IMG[st.img] + '" alt=""></div>' +
       '<div class="intro-body"><h1>' + st.title + '</h1><p class="case-line">' + caseLabel(r) + ' · ' + esc(r.title) + '</p><p>' + esc(s.intro) + '</p></div>' +
-      '<div class="lv-foot"><button class="btn btn-primary" id="go">Поехали</button></div>', 'level');
+      '<div class="lv-foot"><button class="btn btn-primary" id="go">' + goLabel + '</button></div>', 'level');
     $('#x', el).onclick = function () { Sfx.tap(); renderHome(); };
-    $('#go', el).onclick = function () { Sfx.tap(); runLevel(r, i); };
+    $('#go', el).onclick = function () { Sfx.tap(); onGo(); };
   }
 
   function pickReview(r, s) {
@@ -1010,10 +1040,16 @@
     var item = R.queue[R.pos];
     var st = C.steps[R.s.id];
     var pct = Math.round(R.pos / R.queue.length * 100);
+    R.maxPos = Math.max(R.maxPos || 0, R.pos);
+    var revisit = R.pos < R.maxPos;
+    /* «Секрет» — карточка правила поверх задания; в шаге «Заметь» появляется, когда секрет уже найден */
+    var canRule = R.s.id !== 'clues' || S.cards.indexOf(R.r.id) > -1;
     var el = show(
       '<div class="lv-top"><button class="round-btn" id="x" aria-label="Выйти из уровня">' + icon('close') + '</button>' +
+      '<button class="round-btn" id="prev" aria-label="Назад, к прошлому заданию">' + icon('back') + '</button>' +
       '<div class="progress" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + R.pct + '%"></i></div>' +
-      '<span class="role-chip">' + (st.short || st.title) + '</span></div>' +
+      (canRule ? '<button class="rule-btn" id="rulebtn" aria-label="Посмотреть секрет">' + icon('key') + '<span>Секрет</span></button>'
+        : '<span class="role-chip">' + (st.short || st.title) + '</span>') + '</div>' +
       '<div class="lv-body enter" id="body"></div><div class="lv-foot" id="foot"></div>', 'level', false);
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('.progress > i', el).style.width = pct + '%'; }); });
     R.pct = pct;
@@ -1021,6 +1057,12 @@
       if (R.pos > 0) askConfirm('Выйти из уровня?', catName() + ' подождёт тебя здесь. Только этот уровень придётся начать заново.', 'Выйти', renderHome, IMG.sleep);
       else renderHome();
     };
+    $('#prev', el).onclick = function () {
+      Sfx.tap();
+      if (R.pos > 0) { R.pos--; renderTask(); }
+      else stepIntro(R.r, R.i, function () { renderTask(); }, 'Дальше');
+    };
+    if (canRule) $('#rulebtn', el).onclick = function () { Sfx.tap(); openRuleSheet(); };
     var body = $('#body', el);
     var foot = $('#foot', el);
     /* котёнок сверху даёт задание: в облачко переезжает первый вопрос задания */
@@ -1033,7 +1075,7 @@
       '<div class="host-bubble"><div class="who">' + esc(hostName) + '</div><div id="hostsay"></div></div></div>');
     if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Повторение</span>');
     else if (item.again) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Ещё разок</span>');
-    var api = makeApi(item, foot);
+    var api = makeApi(item, foot, revisit);
     TASKS[item.t.type](item.t, body, api);
     var say = $('#hostsay', el);
     var q = $$('.prompt', body).filter(function (p) { return p.parentNode === body; })[0];
@@ -1083,7 +1125,7 @@
     return x;
   }
 
-  function makeApi(item, foot) {
+  function makeApi(item, foot, revisit) {
     var requeued = false;
     return {
       ok: function (info) {
@@ -1094,10 +1136,10 @@
         openSheet('ok', info, function () { R.pos++; renderTask(); });
       },
       fail: function (info) {
-        R.errors++;
+        if (!revisit) R.errors++;
         Sfx.bad();
         buzz([12, 50, 12]);
-        if (!requeued && !item.again) {
+        if (!requeued && !item.again && !revisit) {
           requeued = true;
           R.queue.push({ t: item.t, k: item.k, again: true, review: item.review });
         }
@@ -1167,6 +1209,23 @@
     $('#cf-no', sh).onclick = closeSheet;
     scrim.onclick = closeSheet;
     $('#cf-no', sh).focus();
+  }
+  /* карточка секрета поверх задания: кнопка «Секрет» в шапке уровня */
+  function openRuleSheet() {
+    closeSheet();
+    var scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    var sh = document.createElement('div');
+    sh.className = 'sheet rule-sheet';
+    sh.setAttribute('role', 'dialog');
+    sh.setAttribute('aria-label', 'Секрет: ' + R.r.card.title);
+    sh.innerHTML = '<p class="rs-lead">' + icon('key') + 'Секрет из тетради</p>' + ruleCardHTML(R.r, false) +
+      '<div class="sheet-actions"><button class="btn btn-primary" id="rs-ok">Понятно, к заданию</button></div>';
+    document.body.appendChild(scrim);
+    document.body.appendChild(sh);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('show'); }); });
+    $('#rs-ok', sh).onclick = function () { Sfx.tap(); closeSheet(); };
+    scrim.onclick = closeSheet;
   }
   function closeSheet() { $$('.sheet, .scrim').forEach(function (n) { n.remove(); }); }
 
