@@ -138,18 +138,22 @@
       this.voice = best || en[0] || null;
     },
     /* скорость: обычная и медленная. Медленно читает, если включено в настройках,
-       или если то же самое нажали ещё раз в течение 8 секунд (следующее повторное нажатие — снова обычно) */
-    RATE: 0.82, SLOW: 0.5, GAP: 750, SLOW_GAP: 1100,
-    last: '', lastAt: 0, lastSlow: false, seq: 0,
-    speak: function (text, el) {
-      if (!('speechSynthesis' in window)) { toast('Этот браузер не умеет произносить слова'); return; }
+       или если ребёнок сам нажал на то же слово ещё раз (второе, третье… нажатие подряд — медленно).
+       Чтение котёнком в начале задания нажатием не считается. */
+    RATE: 0.82, SLOW: 0.45, GAP: 750, SLOW_GAP: 1200,
+    tapText: '', tapAt: 0, seq: 0,
+    tap: function (text, el) {
       text = String(text);
       var now = Date.now();
-      var again = text === this.last && now - this.lastAt < 8000;
-      var slow = S.slow ? true : (again ? !this.lastSlow : false);
-      if (S.slow && again) slow = true;
-      if (again && slow && !S.slow) toast('Читаю медленно');
-      this.last = text; this.lastAt = now; this.lastSlow = slow;
+      var again = text === this.tapText && now - this.tapAt < 12000;
+      this.tapText = text; this.tapAt = now;
+      if (again && !S.slow) toast('Читаю медленно');
+      this.speak(text, el, again);
+    },
+    speak: function (text, el, forceSlow) {
+      if (!('speechSynthesis' in window)) { toast('Этот браузер не умеет произносить слова'); return; }
+      text = String(text);
+      var slow = !!(S.slow || forceSlow);
       /* пары вроде «cap|cape»: каждое слово отдельно, с паузой, чтобы не сливались */
       var parts = text.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
       var self = this;
@@ -258,7 +262,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-say]');
     if (!b) return;
-    Voice.speak(b.getAttribute('data-say'), b);
+    Voice.tap(b.getAttribute('data-say'), b);
     b.classList.add('heard');
     if (b.classList.contains('say') && !b.hasAttribute('data-notr') && !b.querySelector('.tr')) {
       var tr = trOf(b.getAttribute('data-say'));
@@ -910,7 +914,7 @@
     if (S.kidName) $('#rekid', el).onclick = function () { Sfx.tap(); renderKid(renderSettings, renderSettings); };
     $('#test', el).onclick = function () { Voice.speak('Hello! I am ' + catName() + '.', $('#test', el)); };
     $('#mute', el).onclick = function () { S.mute = !S.mute; save(); renderSettings(); };
-    $('#slow', el).onclick = function () { S.slow = !S.slow; save(); renderSettings(); Voice.last = ''; Voice.speak('Hello! I am ' + catName() + '.'); };
+    $('#slow', el).onclick = function () { S.slow = !S.slow; save(); renderSettings(); Voice.speak('Hello! I am ' + catName() + '.'); };
     $('#export', el).onclick = function () { Sfx.tap(); exportProgress(); };
     $('#import', el).onclick = function () { Sfx.tap(); $('#importfile', el).click(); };
     $('#importfile', el).onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f) importProgress(f); };
@@ -1444,7 +1448,7 @@
       };
       draw(false);
       var current = function () { return parts[0] + (on ? key : '') + parts[1]; };
-      w.onclick = function () { Voice.speak(current(), w); };
+      w.onclick = function () { Voice.tap(current(), w); };
       tl.onclick = function () { Sfx.tap(); on = !on; draw(true); };
       var btn = api.foot('<button class="btn btn-primary">Готово</button>');
       btn.onclick = function () {
