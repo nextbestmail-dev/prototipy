@@ -1703,3 +1703,68 @@ body::-webkit-scrollbar-track { background: transparent; }
   20% { opacity: 1; }
   100% { opacity: 0; transform: rotate(var(--a)) translateY(-64px) scaleY(1); }
 }
+
+/* ---------- живой уголок: нажатия, вечер, свет (25.12.2026) ---------- */
+.room-wrap { position: relative; }
+.room-wrap.play .room { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.room-wrap.play .rpiece img { -webkit-user-drag: none; pointer-events: none; }
+.room-hint { margin: 8px 20px 0; font-size: 14px; color: var(--ink-2); text-align: center; }
+.room-hint + .room-next { padding-top: 2px; }
+.rkitten { transform-origin: 50% 100%; animation: kit-breathe 3.6s ease-in-out infinite; }
+@keyframes kit-breathe { 50% { transform: scale(1.012, 1.022); } }
+.rpiece { transform-origin: 50% 100%; }
+.rpiece.act-squish { animation: act-squish .5s var(--ease-out); }
+@keyframes act-squish { 35% { transform: scale(1.04, .95); } 70% { transform: scale(.99, 1.02); } }
+.rpiece.act-hop { animation: act-hop .6s var(--ease-out); }
+@keyframes act-hop { 30% { transform: translateY(-22%) rotate(-6deg); } 60% { transform: translateY(0) scale(1.05, .94); } }
+.rpiece.act-roll { animation: act-roll .8s var(--ease-out); }
+@keyframes act-roll { 40% { transform: translateX(28%) rotate(160deg); } 100% { transform: none; } }
+.rpiece.act-sway { transform-origin: 50% 100%; animation: act-sway .8s ease-in-out; }
+@keyframes act-sway { 25% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } }
+.rpiece.act-swing { transform-origin: 50% 0; animation: act-swing .8s ease-in-out; }
+@keyframes act-swing { 30% { transform: rotate(1.2deg); } 65% { transform: rotate(-.8deg); } }
+.rpiece.act-tilt { transform-origin: 50% 0; animation: act-tilt .7s ease-in-out; }
+@keyframes act-tilt { 30% { transform: rotate(3deg); } 65% { transform: rotate(-2deg); } }
+.rpiece.act-blink { animation: act-squish .4s var(--ease-out); }
+.rkitten.act-purr { animation: act-purr .6s var(--ease-out); }
+@keyframes act-purr { 30% { transform: scale(1.05, .96); } 60% { transform: scale(.98, 1.03) translateY(-2%); } }
+
+.room-say {
+  position: absolute; z-index: 40; padding: 7px 12px; border-radius: 14px 14px 14px 4px;
+  background: rgba(255,253,249,.96); box-shadow: 0 6px 16px rgba(67,55,45,.22);
+  font-size: 15px; color: var(--ink-2); white-space: nowrap; pointer-events: none;
+  animation: say-in .25s var(--ease-out);
+}
+.room-say b { color: var(--ink); font-size: 18px; margin-right: 4px; }
+.room-say.out { opacity: 0; transform: translateY(-6px); transition: .35s; }
+@keyframes say-in { from { opacity: 0; transform: translateY(6px) scale(.9); } }
+.room .pet-heart { z-index: 41; }
+
+.room-mode {
+  position: absolute; top: 10px; right: 10px; z-index: 45; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; border: 0; color: var(--ink);
+  background: rgba(255,253,249,.82); box-shadow: 0 3px 10px rgba(67,55,45,.18); backdrop-filter: blur(4px);
+}
+.room-mode .icon { width: 20px; height: 20px; }
+
+/* вечер: комната темнеет, светящиеся вещи поднимаются над темнотой и светятся */
+.room-dark { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: linear-gradient(180deg, rgba(34,36,74,.62), rgba(28,26,52,.55)); }
+.room.night .room-dark { opacity: 1; }
+.room.night .rpiece.lit { z-index: 21 !important; }
+.room.night .rpiece.lit-lamp > img { filter: brightness(.75) saturate(.9); }
+.room.night .rpiece.lit-garland > img { filter: brightness(1.15) drop-shadow(0 0 4px rgba(255,214,130,.95)) drop-shadow(0 0 10px rgba(255,200,110,.6)); animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 50% { filter: brightness(1.3) drop-shadow(0 0 6px rgba(255,220,140,1)) drop-shadow(0 0 14px rgba(255,200,110,.7)); } }
+.room.night .rpiece.lit-night > img { filter: brightness(1.1) drop-shadow(0 0 8px rgba(255,214,130,.9)); }
+.rglow {
+  position: absolute; left: 50%; width: calc(var(--gw) * 100%); aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none; opacity: .28; transition: opacity .6s ease;
+  background: radial-gradient(circle, rgba(255,226,160,.95) 0%, rgba(255,214,140,.45) 30%, rgba(255,205,130,0) 68%);
+}
+.room.night .rglow { opacity: 1; mix-blend-mode: screen; }
+/* в маленькой сцене на главной кнопок и подсказок нет */
+.room-mini .room-mode { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rkitten, .room.night .rpiece.lit-garland > img { animation: none; }
+  [class*="act-"] { animation: none !important; }
+}

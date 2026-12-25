@@ -48,7 +48,7 @@
 
   function fresh() {
     return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
-      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false };
+      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false };
   }
   function load() {
     try {
@@ -103,6 +103,8 @@
     book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8"/><path d="m16 7 2.5 2.5"/><path d="m14 9 2 2"/>',
     folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     swap: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
     repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
@@ -492,6 +494,123 @@
     var A = ART[it.id];
     return A ? '<svg viewBox="' + A[0] + '" aria-hidden="true">' + A[1](v.c[0], v.c[1]) + '</svg>' : '';
   }
+  /* что светится: лампа (её можно выключить нажатием), ночник, гирлянда-огоньки.
+     y — где источник света на картинке вещи (в % сверху), size — размер свечения относительно ширины вещи */
+  function lightOf(it, v) {
+    if (it.id === 'lamp') return { kind: 'lamp', glow: true, y: /ball/.test(v.img || '') ? 15 : 11, size: 3.4 };
+    if (it.id === 'nightlight') return { kind: 'night', glow: true, y: 60, size: 3.2 };
+    if (it.id === 'garland' && /lights/.test(v.img || '')) return { kind: 'garland', glow: false };
+    return null;
+  }
+  /* вечер в уголке: сам по часам (с 20:00 до 7:00) или как выбрали кнопкой луна/солнце */
+  var roomNightPick = null;
+  function roomIsNight() {
+    if (roomNightPick !== null) return roomNightPick;
+    var h = new Date().getHours();
+    return h >= 20 || h < 7;
+  }
+  /* попадание по непрозрачной части картинки, чтобы нажатие на прозрачный край коврика не перехватывало лампу */
+  var alphaCache = {};
+  function opaqueAt(img, cx, cy) {
+    var r = img.getBoundingClientRect();
+    if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return false;
+    if (!img.naturalWidth) return true;
+    var c = alphaCache[img.src];
+    if (!c) {
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = Math.min(240, img.naturalWidth);
+        cv.height = Math.round(cv.width * img.naturalHeight / img.naturalWidth);
+        var g = cv.getContext('2d');
+        g.drawImage(img, 0, 0, cv.width, cv.height);
+        c = alphaCache[img.src] = { w: cv.width, h: cv.height, d: g.getImageData(0, 0, cv.width, cv.height).data };
+      } catch (e) { return true; }
+    }
+    var x = Math.floor((cx - r.left) / r.width * c.w), y = Math.floor((cy - r.top) / r.height * c.h);
+    return c.d[(Math.min(c.h - 1, y) * c.w + Math.min(c.w - 1, x)) * 4 + 3] > 40;
+  }
+  /* уголок живой: нажми на вещь — котёнок скажет слово по-английски, вещь шевельнётся; лампа включается и выключается; котёнка можно погладить */
+  var ROOM_ACT = { toymouse: 'hop', yarn: 'roll', plant: 'sway', garland: 'swing', picture: 'tilt', kitten: 'purr', lamp: 'blink', nightlight: 'blink', mug: 'hop', books: 'hop', pillow: 'squish', bed: 'squish', blanket: 'squish', rug: 'squish', shelf: 'tilt' };
+  var KITTEN_SAYS = ['Мур!', 'Мур-р-р!', 'Ещё!', 'Мяу!'];
+  function bindRoomPlay(wrap) {
+    if (!wrap) return;
+    wrap.addEventListener('click', function (e) {
+      if (e.target.closest('.room-mode')) return;
+      var room = $('.room', wrap);
+      var pieces = $$('.rpiece', room).filter(function (p) { return $('img', p); });
+      pieces.sort(function (a, b) { return (+b.style.zIndex || 0) - (+a.style.zIndex || 0) || (pieces.indexOf(b) - pieces.indexOf(a)); });
+      var hit = null;
+      for (var i = 0; i < pieces.length; i++) { if (opaqueAt($('img', pieces[i]), e.clientX, e.clientY)) { hit = pieces[i]; break; } }
+      if (!hit) {
+        /* попали между огоньками гирлянды или полками: берём самую маленькую вещь под пальцем */
+        var under = pieces.filter(function (p) { var r = $('img', p).getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+        under.sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.width * ra.height - rb.width * rb.height; });
+        hit = under[0];
+      }
+      if (!hit) return;
+      var id = hit.dataset.id;
+      var it = id === 'kitten' ? null : ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
+      var word = it ? (it.en || '') : (ROOM.kittenEn || 'kitten');
+      var ru = it ? it.title.toLowerCase() : catName();
+      var act = ROOM_ACT[id] || 'squish';
+      hit.classList.remove('act-' + act); void hit.offsetWidth; hit.classList.add('act-' + act);
+      setTimeout(function () { hit.classList.remove('act-' + act); }, 900);
+      var b = room.getBoundingClientRect();
+      var x = e.clientX - b.left, y = e.clientY - b.top;
+      if (id === 'lamp') {
+        S.lampOff = !S.lampOff; save();
+        var keep = roomNightPick;
+        wrap.innerHTML = roomSceneHTML() + modeBtnHTML();
+        roomNightPick = keep;
+        room = $('.room', wrap);
+        Sfx.note(S.lampOff ? 520 : 880, 0, 0.08, 'sine', 0.05);
+      }
+      if (id === 'kitten') {
+        Sfx.purr(); buzz([8, 30, 8]);
+        for (var h = 0; h < 4; h++) (function (h) { setTimeout(function () { roomHeart(room, x + Math.random() * 40 - 20, y - 6); }, h * 110); })(h);
+        word && Voice.tap(word);
+        roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(pick(KITTEN_SAYS)));
+        return;
+      }
+      if (word) Voice.tap(word);
+      roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(ru) + (id === 'lamp' ? (S.lampOff ? ' · выключена' : ' · включена') : ''));
+    });
+  }
+  function modeBtnHTML() {
+    var n = roomIsNight();
+    return '<button class="room-mode" aria-label="' + (n ? 'Сделать день' : 'Сделать вечер') + '">' + icon(n ? 'sun' : 'moon') + '</button>';
+  }
+  function bindRoomMode(wrap) {
+    wrap.addEventListener('click', function (e) {
+      if (!e.target.closest('.room-mode')) return;
+      Sfx.tap();
+      roomNightPick = !roomIsNight();
+      wrap.innerHTML = roomSceneHTML() + modeBtnHTML();
+    });
+  }
+  function roomSay(room, x, y, html) {
+    $$('.room-say', room).forEach(function (n) { n.remove(); });
+    var s = document.createElement('div');
+    s.className = 'room-say';
+    s.innerHTML = html;
+    room.appendChild(s);
+    var w = room.clientWidth;
+    s.style.left = Math.max(8, Math.min(w - s.offsetWidth - 8, x - s.offsetWidth / 2)) + 'px';
+    s.style.top = Math.max(8, y - s.offsetHeight - 22) + 'px';
+    setTimeout(function () { s.classList.add('out'); }, 1600);
+    setTimeout(function () { s.remove(); }, 2000);
+  }
+  function roomHeart(room, x, y) {
+    var h = document.createElement('span');
+    h.className = 'pet-heart';
+    h.style.left = x + 'px'; h.style.top = y + 'px';
+    h.style.setProperty('--dx', Math.round(Math.random() * 50 - 25) + 'px');
+    h.style.setProperty('--s', (0.6 + Math.random() * 0.4).toFixed(2));
+    h.innerHTML = HEART;
+    room.appendChild(h);
+    setTimeout(function () { h.remove(); }, 1500);
+  }
+
   function roomSceneHTML() {
     var items = unlockedItems();
     var bg = ROOM.bg ? ' style="background-image:url(' + ROOM.bg + ')"' : '';
@@ -511,12 +630,19 @@
       var y = sl.b != null ? 'bottom:' + sl.b + '%' : 'top:' + sl.t + '%';
       return 'left:' + sl.l + '%;' + y + ';width:' + sl.w + '%;z-index:' + sl.z;
     };
-    return '<div class="room' + (ROOM.bg ? ' has-bg' : '') + '"' + bg + ' role="img" aria-label="' + esc(desc) + '">' +
+    var night = roomIsNight();
+    var lampOn = !S.lampOff;
+    return '<div class="room' + (ROOM.bg ? ' has-bg' : '') + (night ? ' night' : '') + '"' + bg + ' role="img" aria-label="' + esc(desc) + '">' +
       items.map(function (it) {
-        return '<div class="rpiece" data-id="' + it.id + '" style="' + pos(it.slot, variantOf(it).slot) + '">' + pieceHTML(it, variantOf(it)) + '</div>';
+        var v = variantOf(it);
+        var L = lightOf(it, v);
+        var lit = L && (it.id !== 'lamp' || lampOn);
+        return '<div class="rpiece' + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(it.slot, v.slot) + '">' + pieceHTML(it, v) +
+          (lit && L.glow ? '<i class="rglow" style="top:' + L.y + '%;--gw:' + L.size + '"></i>' : '') + '</div>';
       }).join('') +
-      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + '" style="' + pos(k) + '"><img src="' + (ROOM.kitten || IMG.main) + '" alt=""></div>' +
-      (front ? '<div class="rpiece rbed-front" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
+      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + '" data-id="kitten" style="' + pos(k) + '"><img src="' + (ROOM.kitten || IMG.main) + '" alt=""></div>' +
+      '<div class="room-dark" aria-hidden="true"></div>' +
+      (front ? '<div class="rpiece rbed-front" data-id="bed" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
       '</div>';
   }
 
@@ -900,7 +1026,8 @@
     var el = show(
       '<div class="page-head"><h1>Уголок</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
       '<p class="page-lead">' + lead + '</p>' +
-      '<div class="room-wrap" id="scene">' + roomSceneHTML() + '</div>' +
+      '<div class="room-wrap play" id="scene">' + roomSceneHTML() + modeBtnHTML() + '</div>' +
+      (open.length ? '<p class="room-hint">Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
       '<p class="room-next">' + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
       '<div class="section-head"><h2>Вещи</h2><span class="meta">' + open.length + ' из ' + (ROOM.items.length + ROOM.bonus.length) + '</span></div>' +
       '<ul class="ritems">' + ROOM.items.map(function (it) { return row(it, false); }).join('') + '</ul>' +
@@ -916,7 +1043,7 @@
         S.room[id] = +c.dataset.v;
         save();
         $$('.chip[data-item="' + id + '"]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
-        $('#scene', el).innerHTML = roomSceneHTML();
+        $('#scene', el).innerHTML = roomSceneHTML() + modeBtnHTML();
         var p = $('.rpiece[data-id="' + id + '"]', el);
         if (p) p.classList.add('pop');
         var it = ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
@@ -925,6 +1052,8 @@
       };
     });
     $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
+    bindRoomPlay($('#scene', el));
+    bindRoomMode($('#scene', el));
     bindTabs(el);
   }
 
