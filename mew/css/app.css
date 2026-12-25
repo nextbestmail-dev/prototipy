@@ -1527,3 +1527,118 @@ body::-webkit-scrollbar-track { background: transparent; }
 .room-banner.has-new .room-mini { animation: rb-wiggle 2.4s ease-in-out infinite; }
 @keyframes rb-wiggle { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-3deg); } 95% { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .room-banner.has-new .room-mini { animation: none; } }
+
+/* ---------- милые детали: лапки, нитка с клубком, усики, швы (25.12.2026) ---------- */
+:root {
+  --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.5c-3.4 0-6.2-1.9-6.2-4.4 0-2.7 2.8-5.4 6.2-5.4s6.2 2.7 6.2 5.4c0 2.5-2.8 4.4-6.2 4.4z'/%3E%3Cellipse cx='5.3' cy='10.6' rx='2.1' ry='2.7' transform='rotate(-22 5.3 10.6)'/%3E%3Cellipse cx='9.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9.5 6.4)'/%3E%3Cellipse cx='14.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 14.5 6.4)'/%3E%3Cellipse cx='18.7' cy='10.6' rx='2.1' ry='2.7' transform='rotate(22 18.7 10.6)'/%3E%3C/svg%3E");
+  --paws-trail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36'%3E%3Cg transform='translate(2 16) rotate(-18 6 6) scale(.5)'%3E%3Cpath d='M12 21.5c-3.4 0-6.2-1.9-6.2-4.4 0-2.7 2.8-5.4 6.2-5.4s6.2 2.7 6.2 5.4c0 2.5-2.8 4.4-6.2 4.4z'/%3E%3Cellipse cx='5.3' cy='10.6' rx='2.1' ry='2.7' transform='rotate(-22 5.3 10.6)'/%3E%3Cellipse cx='9.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9.5 6.4)'/%3E%3Cellipse cx='14.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 14.5 6.4)'/%3E%3Cellipse cx='18.7' cy='10.6' rx='2.1' ry='2.7' transform='rotate(22 18.7 10.6)'/%3E%3C/g%3E%3Cg transform='translate(20 4) rotate(12 6 6) scale(.5)'%3E%3Cpath d='M12 21.5c-3.4 0-6.2-1.9-6.2-4.4 0-2.7 2.8-5.4 6.2-5.4s6.2 2.7 6.2 5.4c0 2.5-2.8 4.4-6.2 4.4z'/%3E%3Cellipse cx='5.3' cy='10.6' rx='2.1' ry='2.7' transform='rotate(-22 5.3 10.6)'/%3E%3Cellipse cx='9.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9.5 6.4)'/%3E%3Cellipse cx='14.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 14.5 6.4)'/%3E%3Cellipse cx='18.7' cy='10.6' rx='2.1' ry='2.7' transform='rotate(22 18.7 10.6)'/%3E%3C/g%3E%3Cg transform='translate(38 18) rotate(-14 6 6) scale(.5)'%3E%3Cpath d='M12 21.5c-3.4 0-6.2-1.9-6.2-4.4 0-2.7 2.8-5.4 6.2-5.4s6.2 2.7 6.2 5.4c0 2.5-2.8 4.4-6.2 4.4z'/%3E%3Cellipse cx='5.3' cy='10.6' rx='2.1' ry='2.7' transform='rotate(-22 5.3 10.6)'/%3E%3Cellipse cx='9.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9.5 6.4)'/%3E%3Cellipse cx='14.5' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 14.5 6.4)'/%3E%3Cellipse cx='18.7' cy='10.6' rx='2.1' ry='2.7' transform='rotate(22 18.7 10.6)'/%3E%3C/g%3E%3C/svg%3E");
+  --whisk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1 3.2 Q9 4 17 6'/%3E%3Cpath d='M1 6.4 H17'/%3E%3Cpath d='M1 9.6 Q9 8.6 17 6.8'/%3E%3C/svg%3E");
+  --yarn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23E2B96E' stroke='%23B9853A' stroke-width='1'/%3E%3Cg fill='none' stroke='%23B9853A' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M4 8.5 Q12 12 19.5 6.5'/%3E%3Cpath d='M2.6 13 Q12 17 21.4 10.5'/%3E%3Cpath d='M5 18.5 Q13 20.5 20.5 15'/%3E%3Cpath d='M9 2.2 Q6.5 12 11 21.8'/%3E%3C/g%3E%3C/svg%3E");
+  --taupe: #A8978A;
+}
+
+/* следы лапок между секретами на главном экране: золотые после начатого секрета */
+.cases .case + .case { margin-top: 34px; }
+.cases .case + .case::before {
+  content: ""; position: absolute; left: 18px; top: -33px; width: 46px; height: 28px;
+  background: var(--taupe); opacity: .38;
+  -webkit-mask: var(--paws-trail) center / contain no-repeat; mask: var(--paws-trail) center / contain no-repeat;
+  pointer-events: none;
+}
+.cases .case.started + .case::before { background: var(--gold); opacity: .75; }
+
+/* полоска до новой вещи в карточке уголка: лапка бежит по ней */
+.rb-bar { overflow: visible; position: relative; }
+.rb-bar > i { position: relative; min-width: 10px; }
+.rb-bar > i::after {
+  content: ""; position: absolute; right: -8px; top: 50%; width: 18px; height: 18px; margin-top: -10px;
+  background: var(--gold-ink);
+  -webkit-mask: var(--paw) center / contain no-repeat; mask: var(--paw) center / contain no-repeat;
+  transform: rotate(90deg);
+}
+
+/* полоска прогресса в уровне — нитка, которая тянется к клубку */
+.lv-top .progress {
+  position: relative; height: 22px; overflow: visible; background: none; box-shadow: none;
+}
+.lv-top .progress::before {
+  content: ""; position: absolute; left: 4px; right: 2px; top: 50%; margin-top: -1px;
+  border-top: 2px dotted rgba(168,151,138,.55);
+}
+.lv-top .progress > i {
+  position: relative; height: 5px; margin-top: 8.5px; border-radius: 999px; min-width: 2px;
+  background: repeating-linear-gradient(120deg, #D7A955 0 4px, #C8963E 4px 7px);
+  box-shadow: 0 1px 2px rgba(122,88,27,.25);
+}
+.lv-top .progress > i::after {
+  content: ""; position: absolute; right: -12px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
+  background: var(--yarn) center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(122,88,27,.25));
+  transition: transform .45s var(--ease-out);
+}
+
+/* усики у имени котёнка в облачке и в окошке ответа */
+.host-bubble .who, .ans-who { display: inline-flex; align-items: center; gap: 6px; }
+.host.big .host-bubble .who { justify-content: center; width: 100%; }
+.host-bubble .who::before, .host-bubble .who::after, .ans-who::before, .ans-who::after {
+  content: ""; width: 15px; height: 10px; flex: none; background: currentColor; opacity: .55;
+  -webkit-mask: var(--whisk) center / contain no-repeat; mask: var(--whisk) center / contain no-repeat;
+}
+.host-bubble .who::before, .ans-who::before { transform: scaleX(-1); }
+
+/* швы: пунктирная строчка по краю карточек, как на стёганом пледе */
+.pcard, .room-banner, .life-card { position: relative; }
+.pcard::after, .room-banner::after, .life-card::after {
+  content: ""; position: absolute; inset: 5px; border-radius: 17px;
+  border: 1.5px dashed rgba(168,151,138,.32); pointer-events: none;
+}
+.room-banner::after { border-radius: 19px; }
+
+/* лапки вместе со звёздочками при верном ответе */
+.spark.paw { color: var(--gold-ink); opacity: 0; }
+.spark.paw i {
+  display: block; width: 100%; height: 100%; background: currentColor; opacity: .55;
+  -webkit-mask: var(--paw) center / contain no-repeat; mask: var(--paw) center / contain no-repeat;
+}
+.spark.p1 { bottom: 10%; left: 5%; top: auto; width: 24px; height: 24px; animation-delay: .45s; transform: rotate(-20deg); }
+.spark.p2 { bottom: 22%; left: 15%; top: auto; width: 20px; height: 20px; animation-delay: .6s; }
+/* лапки в окошке ответа заметнее: золотые, как звёздочки; следы между секретами чуть крупнее */
+.spark.paw { color: var(--gold); }
+.spark.paw i { opacity: 1; }
+.spark.p1 { bottom: 7%; left: 6%; width: 30px; height: 30px; }
+.spark.p2 { bottom: 19%; left: 17%; width: 26px; height: 26px; }
+.cases .case + .case::before { width: 58px; height: 32px; top: -34px; left: 14px; opacity: .45; }
+.cases .case.started + .case::before { opacity: .85; }
+
+/* ---------- картинки по промптам: плед, котёнок выглядывает, спит, клубок, силуэты (25.12.2026) ---------- */
+/* фон всей игры — крупная вязка пледа, приглушённая кремовой дымкой */
+body {
+  background:
+    linear-gradient(rgba(248,243,236,.62), rgba(248,243,236,.62)),
+    url("../img/knit-chunky.webp") 0 0 / 280px repeat;
+}
+/* карточки-«заплатки» из мелкой вязки, со строчкой по краю */
+.pcard, .room-banner, .life-card {
+  background:
+    linear-gradient(rgba(255,252,247,.80), rgba(255,252,247,.80)),
+    url("../img/knit-fine.webp") 0 0 / 240px repeat;
+}
+/* котёнок выглядывает из-за карточки уголка */
+.room-banner { margin-top: 46px; overflow: visible; }
+.rb-peek {
+  position: absolute; right: 44px; top: -47px; width: 78px; height: auto; z-index: 2;
+  pointer-events: none; filter: drop-shadow(0 3px 4px rgba(67,55,45,.12));
+}
+/* клубок у «Повторение» и на конце нитки прогресса */
+.review-tag img { width: 18px; height: 18px; object-fit: contain; margin: -2px 0; }
+.lv-top .progress > i::after { background: url("../img/yarn-ball.webp") center / contain no-repeat; width: 24px; height: 24px; margin-top: -12px; right: -13px; }
+.lv-top .progress > i { background: repeating-linear-gradient(120deg, #D9AFAA 0 4px, #C99590 4px 7px); box-shadow: 0 1px 2px rgba(120,70,64,.22); }
+/* силуэты: в конце страниц и над нижним меню */
+.sil { display: block; pointer-events: none; user-select: none; }
+.sil-end { width: 112px; height: auto; margin: 26px auto 8px; opacity: .5; }
+.sil-peek { position: absolute; left: 22px; top: -21px; width: 64px; height: auto; opacity: .6; }
+.tabbar { overflow: visible; }
+/* спящий котёнок в окошке «Выйти из уровня?» */
+.cf-pic { display: block; width: 132px; height: 132px; object-fit: cover; border-radius: 50%; margin: 0 auto 6px; box-shadow: 0 8px 20px rgba(67,55,45,.14); }
+body { background: linear-gradient(rgba(248,243,236,.68), rgba(248,243,236,.68)), url("../img/knit-chunky.webp") 0 0 / 280px repeat; }
+.rb-peek { right: 30px; }

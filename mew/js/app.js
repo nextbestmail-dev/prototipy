@@ -14,8 +14,13 @@
     thinking: 'img/cat-thinking.webp?v=26',
     surprised: 'img/cat-surprised.webp?v=26',
     proud: 'img/cat-proud.webp?v=26',
-    student: 'img/kitten-student.webp?v=26'  // друг котёнка, рыжий полосатый
+    student: 'img/kitten-student.webp?v=26', // друг котёнка, рыжий полосатый
+    sleep: 'img/cat-sleep.webp',            // спит клубочком: все секреты пройдены, выход из уровня
+    peek: 'img/peek.webp',                  // выглядывает из-за края карточки уголка
+    yarn: 'img/yarn-ball.webp'              // клубок: «Повторение», конец нитки прогресса
   };
+  /* тонкие силуэты котят для украшения: 1 сидит спиной, 2 спит, 3 тянется, 4 выглядывает, 5 с клубком, 6 идёт */
+  function sil(n, cls) { return '<img class="sil ' + (cls || '') + '" src="img/sil-' + n + '.webp" alt="" aria-hidden="true">'; }
   /* разные котята для окошка ответа: показываются по очереди, один и тот же два раза подряд не выпадает */
   var MOODS = {
     ok: [IMG.happy, 'img/cat-happy-2.webp', 'img/cat-happy-3.webp'],
@@ -471,7 +476,7 @@
   }
 
   function tabbar(active) {
-    return '<nav class="tabbar" aria-label="Разделы">' +
+    return '<nav class="tabbar" aria-label="Разделы">' + sil(4, 'sil-peek') +
       '<button class="tab" data-tab="home"' + (active === 'home' ? ' aria-current="page"' : '') + '>' + icon('key') + 'Секреты</button>' +
       '<button class="tab" data-tab="room"' + (active === 'room' ? ' aria-current="page"' : '') + '>' + icon('house') + 'Уголок' +
       (roomHasNew() && active !== 'room' ? '<span class="tab-dot" aria-label="Есть новая вещь"></span>' : '') + '</button>' +
@@ -635,7 +640,7 @@
     var lock = !ruleOpen(r) && r.unlock
       ? '<p class="case-sub" style="grid-column:1/4">Откроется после шага «' + C.steps.clues.title + '» в секрете «' + esc(ruleById(r.unlock.rule).title) + '»</p>'
       : '';
-    return '<li class="case">' + head +
+    return '<li class="case' + (ruleStars(r) > 0 ? ' started' : '') + '">' + head +
       '<span class="case-stars" aria-label="Звёзд: ' + ruleStars(r) + ' из ' + r.steps.length * 3 + '">' + star(false) + ruleStars(r) +
       '<span style="color:var(--ink-3);font-weight:500">/' + r.steps.length * 3 + '</span></span>' +
       '<div class="case-steps">' + pills + '</div>' + lock + '</li>';
@@ -654,7 +659,7 @@
       ? '<button class="btn btn-primary" id="play"><span>Играть</span><span class="sub">' + esc(nx.r.title) + ' · ' + stepTitle(nx.r.steps[nx.i]) + '</span></button>'
       : '<button class="btn btn-soft" id="tobook">' + icon('book') + 'Открыть тетрадь секретов</button>';
     var el = show(
-      '<div class="hero"><img src="' + IMG.main + '" alt="Котёнок ' + esc(catName()) + '">' +
+      '<div class="hero"><img src="' + (nx ? IMG.main : IMG.sleep) + '" alt="Котёнок ' + esc(catName()) + '">' +
       '<button class="round-btn on-photo" id="set" aria-label="Настройки">' + icon('sliders') + '</button>' +
       '<div class="bubble"><div class="who">' + esc(catName()) + '</div><p>' + esc(line) + '</p></div></div>' +
       '<div class="home-cta">' + cta + '</div>' +
@@ -666,7 +671,7 @@
         return '<div class="track"><h3 class="track-title">' + tr[1] + '</h3><p class="track-sub">' + tr[2] + '</p>' +
           '<ul class="cases">' + C.rules.filter(function (r) { return r.track === tr[0]; }).map(function (r) { return caseRow(r, nx); }).join('') + '</ul></div>';
       }).join('') +
-      tabbar('home'), 'home');
+      sil(2, 'sil-end') + tabbar('home'), 'home');
     if (nx) $('#play', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
     else $('#tobook', el).onclick = function () { Sfx.tap(); renderBook(); };
     $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
@@ -706,6 +711,7 @@
       : nxIt ? 'Ещё ' + left + ' ' + starsWord(left) + ' — и появится «' + esc(nxIt.title.toLowerCase()) + '»'
       : 'Все вещи за звёзды открыты!';
     return '<button class="room-banner glass' + (isNew ? ' has-new' : '') + '" id="toroom" aria-label="Открыть уголок котёнка">' +
+      '<img class="rb-peek" src="' + IMG.peek + '" alt="">' +
       '<div class="room-mini">' + roomSceneHTML() + '</div>' +
       '<div class="rb-text"><b>Уголок котёнка' + (isNew ? ' <span class="new-tag">новое</span>' : '') + '</b>' +
       '<span class="rb-line">' + line + '</span>' +
@@ -773,7 +779,7 @@
       '<ul class="ritems">' + ROOM.items.map(function (it) { return row(it, false); }).join('') + '</ul>' +
       '<div class="section-head"><h2>Подарки</h2><span class="meta">за задания из жизни</span></div>' +
       '<ul class="ritems">' + ROOM.bonus.map(function (it) { return row(it, true); }).join('') + '</ul>' +
-      tabbar('room'), 'home');
+      sil(5, 'sil-end') + tabbar('room'), 'home');
     S.roomSeen = openIds;
     save();
     $$('.chip[data-item]', el).forEach(function (c) {
@@ -838,7 +844,7 @@
         if (S.cards.indexOf(r.id) > -1) return ruleCardHTML(r);
         return '<article class="rulecard locked"><div class="rulecard-head"><span class="seal">' + icon('lock') + '</span>' +
           '<div><h3>Секрет ещё не найден</h3><p class="note">Он спрятан в «' + esc(r.title) + '»</p></div></div></article>';
-      }).join('') + '</div>' + tabbar('book'), 'home');
+      }).join('') + '</div>' + sil(6, 'sil-end') + tabbar('book'), 'home');
     $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
     bindTabs(el);
   }
@@ -875,7 +881,7 @@
       '<button class="btn btn-soft" id="import">Загрузить из файла</button>' +
       '<input type="file" id="importfile" accept=".json,application/json" hidden></div>' +
       '<div class="set-group"><h2>Начать заново</h2><p>Сотрёт звёзды, секреты и оценки на этом телефоне.</p>' +
-      '<button class="btn btn-text danger" id="reset">Стереть прогресс</button></div>', 'settings');
+      '<button class="btn btn-text danger" id="reset">Стереть прогресс</button></div>' + sil(3, 'sil-end'), 'settings');
     $('#back', el).onclick = function () { Sfx.tap(); renderHome(); };
     $('#rename', el).onclick = function () { Sfx.tap(); renderName(false); };
     if (S.kidName) $('#rekid', el).onclick = function () { Sfx.tap(); renderKid(renderSettings, renderSettings); };
@@ -1012,7 +1018,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('.progress > i', el).style.width = pct + '%'; }); });
     R.pct = pct;
     $('#x', el).onclick = function () {
-      if (R.pos > 0) askConfirm('Выйти из уровня?', 'Этот уровень придётся начать заново.', 'Выйти', renderHome);
+      if (R.pos > 0) askConfirm('Выйти из уровня?', catName() + ' подождёт тебя здесь. Только этот уровень придётся начать заново.', 'Выйти', renderHome, IMG.sleep);
       else renderHome();
     };
     var body = $('#body', el);
@@ -1025,8 +1031,8 @@
     var hostName = kidStep ? kidName() : catName();
     body.insertAdjacentHTML('beforeend', '<div class="host big' + (kidStep ? ' kid' : '') + '"><img id="hostimg" src="' + R.host + '" alt="Котёнок ' + esc(hostName) + '">' +
       '<div class="host-bubble"><div class="who">' + esc(hostName) + '</div><div id="hostsay"></div></div></div>');
-    if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag">' + icon('repeat') + 'Повторение</span>');
-    else if (item.again) body.insertAdjacentHTML('beforeend', '<span class="review-tag">' + icon('repeat') + 'Ещё разок</span>');
+    if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Повторение</span>');
+    else if (item.again) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Ещё разок</span>');
     var api = makeApi(item, foot);
     TASKS[item.t.type](item.t, body, api);
     var say = $('#hostsay', el);
@@ -1127,7 +1133,8 @@
     sh.setAttribute('aria-labelledby', 'sheet-title');
     sh.innerHTML =
       '<div class="ans-pic"><img src="' + pic + '" alt="Котёнок ' + esc(kid ? kidName() : catName()) + '">' +
-      (ok ? '<span class="spark s1">' + star(true) + '</span><span class="spark s2">' + star(true) + '</span><span class="spark s3">' + star(true) + '</span>' : '') + '</div>' +
+      (ok ? '<span class="spark s1">' + star(true) + '</span><span class="spark s2">' + star(true) + '</span><span class="spark s3">' + star(true) + '</span>' +
+        '<span class="spark paw p1"><i></i></span><span class="spark paw p2"><i></i></span>' : '') + '</div>' +
       '<div class="ans-text"><div class="ans-who">' + esc(kid ? kidName() : catName()) + '</div><h3 id="sheet-title">' + esc(info.title || (kid ? pick(kidLines(ok)) : pickLine(ok ? OK_TITLES : BAD_TITLES))) + '</h3>' +
       answerLine(ok, info) +
       (info.text ? '<p>' + esc(info.text) + '</p>' : '') + '</div>' +
@@ -1142,7 +1149,7 @@
     if (!ok) scrim.onclick = done;
   }
   /* своё окно подтверждения: стандартное окно браузера на части телефонов и во встроенном браузере не появляется */
-  function askConfirm(title, text, yesLabel, onYes) {
+  function askConfirm(title, text, yesLabel, onYes, pic) {
     closeSheet();
     var scrim = document.createElement('div');
     scrim.className = 'scrim';
@@ -1150,7 +1157,7 @@
     sh.className = 'sheet';
     sh.setAttribute('role', 'alertdialog');
     sh.setAttribute('aria-label', title);
-    sh.innerHTML = '<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+    sh.innerHTML = (pic ? '<img class="cf-pic" src="' + pic + '" alt="">' : '') + '<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
       '<div class="sheet-actions"><button class="btn btn-primary" id="cf-yes">' + esc(yesLabel) + '</button>' +
       '<button class="btn btn-text" id="cf-no">Отмена</button></div>';
     document.body.appendChild(scrim);
