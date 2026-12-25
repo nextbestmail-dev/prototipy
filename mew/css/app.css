@@ -1815,3 +1815,9 @@ body::-webkit-scrollbar-track { background: transparent; }
 .room-wrap.play .room-scroll.wide { cursor: grab; }
 .room-wrap.dragging .room-scroll.wide, .room-wrap.dragging .room { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .room-pan.right { animation: none; } }
+
+/* котёнок перебегает по большой комнате */
+.rkitten { transition: opacity .2s ease, transform .2s ease; }
+.rkitten.leave { opacity: 0; transform: scale(.85) translateY(6%); }
+.rkitten.arrive { animation: kit-arrive .55s var(--ease-out); }
+@keyframes kit-arrive { 0% { opacity: 0; transform: translateY(-18%) scale(.9); } 55% { opacity: 1; transform: translateY(2%) scale(1.04, .96); } 100% { transform: none; } }

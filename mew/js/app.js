@@ -497,7 +497,44 @@
   /* что светится: лампа (её можно выключить нажатием), ночник, гирлянда-огоньки.
      y — где источник света на картинке вещи (в % сверху), size — размер свечения относительно ширины вещи */
   /* позы котёнка: место считается от обычного (с учётом лежанки), по центру */
-  var roomKit = null, poseTimer = null;
+  var roomKit = null, roomKitBed = null, poseTimer = null;
+  /* котёнок ходит за ребёнком по большой комнате: 'bed' — в лежанке, 'left' — у окна, 'right' — в уголке для чтения */
+  var roomZone = 'bed';
+  function zoneSlot(kBed, zone) {
+    var sp = ROOM.spots && ROOM.spots[zone];
+    return sp ? { l: sp.l, b: sp.b, w: sp.w, z: sp.z || 6 } : kBed;
+  }
+  function zoneBase(zone) {
+    var n = roomIsNight();
+    var sp = ROOM.spots && ROOM.spots[zone];
+    if (!sp) return n ? 'sleep' : null;
+    return n ? sp.night : sp.day;
+  }
+  function zoneOf(sc) {
+    var c = sc.scrollLeft / sc.clientWidth * 100 + 50;
+    var best = 'bed', bd = Infinity;
+    var cand = [['bed', roomKitBed ? roomKitBed.l + roomKitBed.w / 2 : 122]];
+    Object.keys(ROOM.spots || {}).forEach(function (z) { cand.push([z, ROOM.spots[z].l + ROOM.spots[z].w / 2]); });
+    cand.forEach(function (x) { var d = Math.abs(x[1] - c); if (d < bd) { bd = d; best = x[0]; } });
+    return best;
+  }
+  /* котёнок перебегает: исчезает и появляется посередине той части комнаты, которую сейчас видно */
+  function moveKitten(wrap, zone) {
+    var room = $('.room', wrap), el = room && $('.rkitten', room);
+    if (!el || zone === roomZone) return;
+    roomZone = zone;
+    roomKit = zoneSlot(roomKitBed, zone);
+    clearTimeout(poseTimer);
+    el.classList.add('leave');
+    setTimeout(function () {
+      if (!el.isConnected) return;
+      el.style.zIndex = roomKit.z;
+      setPose(room, zoneBase(zone));
+      el.classList.remove('leave');
+      el.classList.remove('arrive'); void el.offsetWidth; el.classList.add('arrive');
+      setTimeout(function () { el.classList.remove('arrive'); }, 600);
+    }, 220);
+  }
   /* в большой комнате все вещи и котёнок крупнее в ROOM.scale раз: ширина растёт от центра вещи,
      низ остаётся на месте; котёнок в лежанке поднимается вместе с её бортиком (grow от низа лежанки) */
   function growSlot(sl) {
@@ -522,14 +559,14 @@
     var el = $('.rkitten', room);
     if (!el || !roomKit || !ROOM.poses) return;
     var img = $('img', el);
-    var base = roomIsNight() ? 'sleep' : null;
+    var base = zoneBase(roomZone);
     var apply = function (nm) {
       var p = nm && ROOM.poses[nm];
       var sl = p ? poseSlot(roomKit, p) : roomKit;
       var css = slotCSS(sl);
       el.style.left = css.left; el.style.width = css.width; el.style.bottom = css.bottom; el.style.top = '';
       img.src = p ? p.img : (ROOM.kitten || IMG.main);
-      el.classList.toggle('asleep', nm === 'sleep');
+      el.classList.toggle('asleep', nm === 'sleep' || nm === 'loaf');
     };
     clearTimeout(poseTimer);
     apply(name);
@@ -622,7 +659,8 @@
   var roomKeepX = null;
   function centerRoom(sc) {
     if (!sc || !ROOM.span || ROOM.span <= 1 || !roomKit) return;
-    var kc = roomKit.l + roomKit.w / 2;
+    var kb = roomKitBed || roomKit;
+    var kc = kb.l + kb.w / 2;
     sc.scrollLeft = (kc - 50) / 100 * sc.clientWidth;
   }
   function setScene(wrap, keep) {
@@ -660,7 +698,12 @@
       var sc = $('.room-scroll', wrap);
       sc.scrollBy({ left: +b.dataset.dir * sc.clientWidth * 0.75, behavior: 'smooth' });
     }, true);
-    wrap.addEventListener('scroll', function () { roomPanState(wrap); }, true);
+    var zt = null;
+    wrap.addEventListener('scroll', function () {
+      roomPanState(wrap);
+      clearTimeout(zt);
+      zt = setTimeout(function () { var sc = $('.room-scroll', wrap); if (sc) moveKitten(wrap, zoneOf(sc)); }, 160);
+    }, true);
     var move = function (e) {
       if (!drag) return;
       var dx = e.clientX - drag.x;
@@ -716,7 +759,7 @@
   }
 
   function roomHidden() { return Array.isArray(S.roomHide) ? S.roomHide : []; }
-  function roomSceneHTML() {
+  function roomSceneHTML(mini) {
     var hid = roomHidden();
     var items = unlockedItems().filter(function (it) { return hid.indexOf(it.id) < 0; });
     var desc = items.length ? 'В уголке: ' + items.map(function (it) { return it.title.toLowerCase(); }).join(', ') : 'Уголок пока пустой';
@@ -738,10 +781,14 @@
     };
     var night = roomIsNight();
     var lampOn = !S.lampOff;
-    roomKit = k;
-    var kitImg = ROOM.kitten || IMG.main, kitPos = pos(k);
-    if (night && ROOM.poses && ROOM.poses.sleep) { kitImg = ROOM.poses.sleep.img; kitPos = pos(poseSlot(k, ROOM.poses.sleep)); }
+    var zone = mini ? 'bed' : roomZone;
     var kc = k.l + k.w / 2;
+    if (!mini) { roomKitBed = k; roomKit = zoneSlot(k, zone); }
+    var kz = zoneSlot(k, zone);
+    var bp = ROOM.poses ? (function () { var nm = mini ? (night ? 'sleep' : null) : zoneBase(zone); return nm && ROOM.poses[nm]; })() : null;
+    var kitImg = bp ? bp.img : (ROOM.kitten || IMG.main);
+    var kitPos = bp ? pos(poseSlot(kz, bp)) : pos(kz);
+    var kitSleep = bp && (bp === ROOM.poses.sleep || bp === ROOM.poses.loaf);
     var wide = sp > 1 ? ' wide' : '';
     var rstyle = (ROOM.bg ? 'background-image:url(' + ROOM.bg + ');' : '') + (sp > 1 ? '--span:' + sp + ';--ratio:' + ROOM.ratio + ';--kc:' + kc + ';' : '');
     return '<div class="room-scroll' + wide + '"><div class="room' + (ROOM.bg ? ' has-bg' : '') + wide + (night ? ' night' : '') + '" style="' + rstyle + '" role="img" aria-label="' + esc(desc) + '">' +
@@ -753,10 +800,10 @@
         return '<div class="rpiece' + (sh ? ' shadow' : '') + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(it.slot, v.slot) + '">' + pieceHTML(it, v) +
           (lit && L.glow ? '<i class="rglow" style="top:' + L.y + '%;--gw:' + L.size + '"></i>' : '') + '</div>';
       }).join('') +
-      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (night ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
-      '<div class="room-dark" aria-hidden="true"></div>' + '</div>' +
+      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (kitSleep ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
       (front ? '<div class="rpiece rbed-front" data-id="bed" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
-      '</div>';
+      '<div class="room-dark" aria-hidden="true"></div>' +
+      '</div></div>';
   }
 
   /* ---------- показ экранов ---------- */
@@ -1078,7 +1125,7 @@
       : 'Все вещи за звёзды открыты!';
     return '<button class="room-banner glass' + (isNew ? ' has-new' : '') + '" id="toroom" aria-label="Открыть уголок котёнка">' +
       '<img class="rb-peek" src="' + IMG.peek + '" alt="">' +
-      '<div class="room-mini">' + roomSceneHTML() + '</div>' +
+      '<div class="room-mini">' + roomSceneHTML(true) + '</div>' +
       '<div class="rb-text"><b>Уголок котёнка' + (isNew ? ' <span class="new-tag">новое</span>' : '') + '</b>' +
       '<span class="rb-line">' + line + '</span>' +
       (nxIt ? '<span class="rb-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
@@ -1112,6 +1159,7 @@
 
   function renderRoom() {
     inLevel = false;
+    if (roomKeepX === null) roomZone = 'bed';
     var open = unlockedItems();
     var openIds = open.map(function (it) { return it.id; });
     var newIds = openIds.filter(function (id) { return seenIds().indexOf(id) < 0; });

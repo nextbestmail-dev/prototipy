@@ -22,6 +22,11 @@ window.ROOM = {
   kittenSlot: { l: 112, b: 17, w: 20, z: 6 },
   kittenEn: 'kitten',
   /* позы котёнка: w — ширина, db — насколько выше или ниже обычного он сидит (в % высоты уголка) */
+  /* куда котёнок перебегает, когда листают комнату: у окна он играет, в уголке для чтения сидит; вечером лежит «батоном» */
+  spots: {
+    left:  { l: 40, b: 6, w: 20, z: 6, day: 'play', night: 'loaf' },
+    right: { l: 186, b: 11, w: 20, z: 6, day: null, night: 'loaf' }
+  },
   poses: {
     sleep: { img: 'img/room/kitten-sleep.webp', w: 26, db: 0.5 },   // вечером спит клубочком
     happy: { img: 'img/room/kitten-happy.webp', w: 19, db: 0 },     // когда гладят днём
@@ -73,7 +78,7 @@ window.ROOM = {
       { name: 'Деревянные', c: ['#C9A27C', '#F4EDE3'], img: 'img/room/clock-wood.webp' },
       { name: 'Котик', c: ['#E9E1D6', '#8D7A68'], img: 'img/room/clock-cat.webp' }
     ] },
-    { id: 'basket', en: 'basket', title: 'Корзинка с игрушками', need: 70, slot: { l: 44, b: 7, w: 14, z: 5, shadow: 1 }, variants: [
+    { id: 'basket', en: 'basket', title: 'Корзинка с игрушками', need: 70, slot: { l: 10, b: 5, w: 14, z: 7, shadow: 1 }, variants: [
       { name: 'Плетёная', c: ['#C9A27C', '#E9D3BA'], img: 'img/room/basket-wicker.webp' },
       { name: 'Вязаная', c: ['#F1E8DA', '#D9CDBF'], img: 'img/room/basket-knit.webp' }
     ] },
