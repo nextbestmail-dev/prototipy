@@ -870,6 +870,10 @@
       '<button class="btn btn-soft" id="test">' + icon('speaker') + 'Проверить голос</button>' +
       '<button class="btn btn-soft" id="mute">Звуки ответов: ' + (S.mute ? 'выключены' : 'включены') + '</button></div>' +
       '<div class="set-group"><h2>Оценки уровней</h2><p>По ним мы поймём, что скучно, а что огонь, и переделаем.</p>' + ratingsHTML() + '</div>' +
+      '<div class="set-group"><h2>Прогресс в файле</h2><p>Сохрани прогресс в файл, чтобы не потерять его или перенести на другое устройство. Там нажми «Загрузить из файла».</p>' +
+      '<button class="btn btn-soft" id="export">' + icon('folder') + 'Сохранить в файл</button>' +
+      '<button class="btn btn-soft" id="import">Загрузить из файла</button>' +
+      '<input type="file" id="importfile" accept=".json,application/json" hidden></div>' +
       '<div class="set-group"><h2>Начать заново</h2><p>Сотрёт звёзды, секреты и оценки на этом телефоне.</p>' +
       '<button class="btn btn-text danger" id="reset">Стереть прогресс</button></div>', 'settings');
     $('#back', el).onclick = function () { Sfx.tap(); renderHome(); };
@@ -877,6 +881,9 @@
     if (S.kidName) $('#rekid', el).onclick = function () { Sfx.tap(); renderKid(renderSettings, renderSettings); };
     $('#test', el).onclick = function () { Voice.speak('Hello! I am ' + catName() + '.', $('#test', el)); };
     $('#mute', el).onclick = function () { S.mute = !S.mute; save(); renderSettings(); };
+    $('#export', el).onclick = function () { Sfx.tap(); exportProgress(); };
+    $('#import', el).onclick = function () { Sfx.tap(); $('#importfile', el).click(); };
+    $('#importfile', el).onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f) importProgress(f); };
     $('#reset', el).onclick = function () {
       askConfirm('Стереть весь прогресс?', 'Звёзды, секреты и оценки пропадут, вернуть их будет нельзя. Игра начнётся с первого экрана.', 'Стереть', function () {
         S = fresh();
@@ -884,6 +891,61 @@
         renderWelcome();
       });
     };
+  }
+
+  /* ---------- прогресс в файл и из файла ---------- */
+
+  function exportProgress() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var day = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    var safeName = String(catName()).replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 30);
+    var name = 'MEW-' + (safeName || 'kotenok') + '-' + day + '.json';
+    var text = JSON.stringify({ app: 'mew', v: 1, saved: d.toISOString(), data: S }, null, 1);
+    var download = function () {
+      var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      openSheet('ok', { title: 'Файл сохранён', text: 'Файл «' + name + '» лежит в загрузках. Береги его: в нём все звёзды и вещи котёнка.' });
+    };
+    /* на телефоне удобнее «Поделиться»: можно сохранить в «Файлы», на Диск или отправить себе в мессенджер */
+    var file;
+    try { file = new File([text], name, { type: 'application/json' }); } catch (e) { file = null; }
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Прогресс MEW' }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
+    } else {
+      download();
+    }
+  }
+
+  function importProgress(f) {
+    var bad = function () {
+      openSheet('bad', { title: 'Это не тот файл', text: 'Выбери файл, который игра сохранила раньше. Его имя начинается с MEW.' });
+    };
+    var rd = new FileReader();
+    rd.onload = function () {
+      var obj;
+      try { obj = JSON.parse(rd.result); } catch (e) { bad(); return; }
+      var data = obj && obj.app === 'mew' && obj.data;
+      if (!data || typeof data !== 'object' || typeof data.steps !== 'object') { bad(); return; }
+      var stars = 0;
+      Object.keys(data.steps).forEach(function (k) { stars += (data.steps[k] && data.steps[k].stars) || 0; });
+      var when = obj.saved ? new Date(obj.saved).toLocaleDateString('ru-RU') : '';
+      askConfirm('Загрузить прогресс?',
+        'В файле: котёнок ' + (data.catName || 'без имени') + ', звёзд: ' + stars + (when ? ', сохранено ' + when : '') + '. Прогресс, который сейчас на этом устройстве, заменится.',
+        'Загрузить', function () {
+          S = Object.assign(fresh(), data);
+          save();
+          applyKid();
+          renderHome();
+          openSheet('ok', { title: 'Прогресс загружен', text: 'С возвращением! Все звёзды и вещи котёнка на месте.' });
+        });
+    };
+    rd.onerror = bad;
+    rd.readAsText(f);
   }
 
   /* ---------- уровень ---------- */
