@@ -15,7 +15,8 @@
     surprised: 'img/cat-surprised.webp?v=26',
     proud: 'img/cat-proud.webp?v=26',
     student: 'img/kitten-student.webp?v=26', // друг котёнка, рыжий полосатый
-    sleep: 'img/cat-sleep.webp',            // спит клубочком: все секреты пройдены, выход из уровня
+    sleep: 'img/cat-sleep.webp',
+    purr: 'img/cat-happy-3.webp',           // довольно жмурится: когда гладят на главном экране            // спит клубочком: все секреты пройдены, выход из уровня
     peek: 'img/peek.webp',                  // выглядывает из-за края карточки уголка
     yarn: 'img/yarn-ball.webp'              // клубок: «Повторение», конец нитки прогресса
   };
@@ -221,6 +222,25 @@
     tap: function () { this.note(620, 0, 0.06, 'sine', 0.04); },
     ok: function () { this.note(784, 0, 0.16, 'triangle', 0.1); this.note(1175, 0.09, 0.28, 'triangle', 0.1); },
     bad: function () { this.note(330, 0, 0.16, 'sine', 0.08); this.note(262, 0.1, 0.24, 'sine', 0.07); },
+    /* мурлыканье: низкий мягкий звук, который «дрожит» ~24 раза в секунду */
+    purr: function () {
+      var c = this.get();
+      if (!c || this.purring) return;
+      this.purring = true;
+      var self = this;
+      var t = c.currentTime;
+      var o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 52;
+      f.type = 'lowpass'; f.frequency.value = 260;
+      lfo.frequency.value = 24; lg.gain.value = 0.035;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.045, t + 0.25);
+      g.gain.linearRampToValueAtTime(0.0001, t + 1.1);
+      lfo.connect(lg); lg.connect(g.gain);
+      o.connect(f); f.connect(g); g.connect(c.destination);
+      o.start(t); lfo.start(t); o.stop(t + 1.15); lfo.stop(t + 1.15);
+      setTimeout(function () { self.purring = false; }, 1000);
+    },
     win: function () {
       var self = this;
       [523, 659, 784, 1047].forEach(function (f, i) { self.note(f, i * 0.11, 0.32, 'triangle', 0.09); });
@@ -671,6 +691,76 @@
       '<div class="case-steps">' + pills + '</div>' + lock + '</li>';
   }
 
+  /* главный котёнок: тап или поглаживание пальцем — жмурится от удовольствия, мурлычет,
+     от пальца разлетаются лучики и сердечки; через 2 секунды без ласки снова обычный */
+  var PET_LINES = ['Мур-р-р!', 'Ещё, пожалуйста!', 'Как приятно!', 'Мур! Ты лучше всех!', 'Почеши за ушком!', 'Мур-мур-мур…'];
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.1 3.1 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.2 1.6-2 3.3-3.2 5.4-3.2 3.5 0 5.7 3.6 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+  function bindPet(hero, homeLine) {
+    if (!hero) return;
+    var fx = $('.pet-fx', hero);
+    var bubble = $('.bubble p', hero);
+    var down = false, lastX = 0, lastY = 0, dist = 0, idle = null, lastBurst = 0;
+    var rect = function () { return hero.getBoundingClientRect(); };
+    var spawn = function (x, y, rays) {
+      var h = document.createElement('span');
+      h.className = 'pet-heart';
+      h.style.left = x + 'px'; h.style.top = y + 'px';
+      h.style.setProperty('--dx', Math.round(Math.random() * 60 - 30) + 'px');
+      h.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
+      h.innerHTML = HEART;
+      fx.appendChild(h);
+      setTimeout(function () { h.remove(); }, 1300);
+      if (!rays) return;
+      var r = document.createElement('span');
+      r.className = 'pet-rays';
+      r.style.left = x + 'px'; r.style.top = y + 'px';
+      for (var i = 0; i < 10; i++) r.insertAdjacentHTML('beforeend', '<i style="--a:' + (i * 36) + 'deg"></i>');
+      fx.appendChild(r);
+      setTimeout(function () { r.remove(); }, 900);
+    };
+    var happy = function () {
+      if (!hero.classList.contains('petted')) {
+        hero.classList.add('petted');
+        if (bubble) bubble.textContent = pick(PET_LINES);
+        Sfx.purr();
+        buzz([8, 30, 8]);
+      }
+      clearTimeout(idle);
+      idle = setTimeout(function () {
+        hero.classList.remove('petted');
+        if (bubble) bubble.textContent = homeLine;
+      }, 2000);
+    };
+    var at = function (e) { var b = rect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    var onPhoto = function (e) { return !e.target.closest('.round-btn, .bubble'); };
+    hero.addEventListener('pointerdown', function (e) {
+      if (!onPhoto(e)) return;
+      down = true; dist = 0;
+      var p = at(e); lastX = p.x; lastY = p.y;
+      spawn(p.x, p.y, true);
+      for (var i = 0; i < 5; i++) setTimeout(function () { spawn(p.x + Math.random() * 60 - 30, p.y + Math.random() * 20 - 10, false); }, 90 * (i + 1));
+      happy();
+    });
+    hero.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var p = at(e);
+      dist += Math.hypot(p.x - lastX, p.y - lastY);
+      lastX = p.x; lastY = p.y;
+      if (dist > 28) {
+        dist = 0;
+        var now = Date.now();
+        spawn(p.x, p.y, now - lastBurst > 600);
+        if (now - lastBurst > 600) lastBurst = now;
+        happy();
+        if (Math.random() < 0.15) Sfx.purr();
+      }
+    });
+    var up = function () { down = false; };
+    hero.addEventListener('pointerup', up);
+    hero.addEventListener('pointercancel', up);
+    hero.addEventListener('pointerleave', up);
+  }
+
   function renderHome() {
     inLevel = false;
     var nx = nextStep();
@@ -684,7 +774,8 @@
       ? '<button class="btn btn-primary" id="play"><span>Играть</span><span class="sub">' + esc(nx.r.title) + ' · ' + stepTitle(nx.r.steps[nx.i]) + '</span></button>'
       : '<button class="btn btn-soft" id="tobook">' + icon('book') + 'Открыть тетрадь секретов</button>';
     var el = show(
-      '<div class="hero"><img src="' + (nx ? IMG.main : IMG.sleep) + '" alt="Котёнок ' + esc(catName()) + '">' +
+      '<div class="hero" id="pet"><img src="' + (nx ? IMG.main : IMG.sleep) + '" alt="Котёнок ' + esc(catName()) + '. Его можно погладить">' +
+      '<img class="pet-happy" src="' + IMG.purr + '" alt="" aria-hidden="true"><div class="pet-fx" aria-hidden="true"></div>' +
       '<button class="round-btn on-photo" id="set" aria-label="Настройки">' + icon('sliders') + '</button>' +
       '<div class="bubble"><div class="who">' + esc(catName()) + '</div><p>' + esc(line) + '</p></div></div>' +
       '<div class="home-cta">' + cta + '</div>' +
@@ -700,6 +791,7 @@
     if (nx) $('#play', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
     else $('#tobook', el).onclick = function () { Sfx.tap(); renderBook(); };
     $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
+    bindPet($('#pet', el), line);
     $$('.step-pill[data-r]', el).forEach(function (b) {
       b.onclick = function () { Sfx.tap(); startStep(ruleById(b.dataset.r), +b.dataset.i); };
     });
