@@ -1772,3 +1772,46 @@ body::-webkit-scrollbar-track { background: transparent; }
 /* позы котёнка: спит — дышит медленнее */
 .rkitten.asleep { animation-duration: 5.5s; }
 .preload-poses { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* тень на полу под вещью: вещи больше не «висят» */
+.rpiece.shadow::before {
+  content: ''; position: absolute; z-index: -1; left: 4%; right: 4%; bottom: 0; aspect-ratio: 5 / 1;
+  transform: translateY(40%); border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(74,54,34,.30) 0%, rgba(74,54,34,.14) 45%, rgba(74,54,34,0) 72%);
+  pointer-events: none;
+}
+.rpiece.shadow[data-id="lamp"]::before { left: 22%; right: 22%; }
+.rpiece.shadow[data-id="scratcher"]::before, .rpiece.shadow[data-id="aquarium"]::before { left: 10%; right: 10%; }
+/* вещи можно убрать из уголка и вернуть */
+.ritem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rtoggle {
+  flex: none; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 600;
+  background: rgba(67,55,45,.07); color: var(--ink-2);
+}
+.rtoggle[aria-pressed="false"] { background: var(--ink); color: #fff; }
+.ritem.off .ritem-thumb { opacity: .45; filter: grayscale(.6); }
+
+/* ---------- большая комната: шире экрана, листается пальцем (25.12.2026) ---------- */
+.room-scroll { position: relative; border-radius: 20px; overflow: hidden; }
+.room-scroll.wide { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.room-scroll.wide::-webkit-scrollbar { display: none; }
+.room.wide { width: calc(var(--span) * 100%); aspect-ratio: var(--ratio); border-radius: 0; }
+.room-mini .room-scroll { border-radius: 16px; }
+.room-mini .room-scroll.wide { overflow: hidden; }
+.room-mini .room.wide { margin-left: calc((50 - var(--kc)) * 1%); }
+
+/* стрелки «листать комнату» */
+.room-pan {
+  position: absolute; top: 50%; z-index: 45; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%;
+  display: grid; place-items: center; border: 0; color: var(--ink);
+  background: rgba(255,253,249,.88); box-shadow: 0 3px 10px rgba(67,55,45,.22); backdrop-filter: blur(4px);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.room-pan.left { left: 14px; }
+.room-pan.right { right: 14px; animation: pan-nudge 2.4s ease-in-out 1s 3; }
+.room-pan .icon { width: 20px; height: 20px; }
+.room-pan.off { opacity: 0; pointer-events: none; transform: scale(.8); }
+@keyframes pan-nudge { 50% { transform: translateX(4px); } }
+.room-wrap.play .room-scroll.wide { cursor: grab; }
+.room-wrap.dragging .room-scroll.wide, .room-wrap.dragging .room { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .room-pan.right { animation: none; } }

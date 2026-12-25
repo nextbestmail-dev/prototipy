@@ -48,7 +48,7 @@
 
   function fresh() {
     return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
-      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false };
+      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false, roomHide: [] };
   }
   function load() {
     try {
@@ -498,12 +498,25 @@
      y — где источник света на картинке вещи (в % сверху), size — размер свечения относительно ширины вещи */
   /* позы котёнка: место считается от обычного (с учётом лежанки), по центру */
   var roomKit = null, poseTimer = null;
+  /* в большой комнате все вещи и котёнок крупнее в ROOM.scale раз: ширина растёт от центра вещи,
+     низ остаётся на месте; котёнок в лежанке поднимается вместе с её бортиком (grow от низа лежанки) */
+  function growSlot(sl) {
+    var g = ROOM.scale || 1;
+    if (g === 1 || sl.grown) return sl;
+    var o = Object.assign({}, sl, { grown: true });
+    o.l = sl.l + sl.w / 2 - sl.w * g / 2;
+    o.w = sl.w * g;
+    if (sl.anchor != null && sl.b != null) o.b = sl.anchor + (sl.b - sl.anchor) * g;
+    return o;
+  }
   function poseSlot(k, p) {
     var c = k.l + k.w / 2;
-    return Object.assign({}, k, { l: c - p.w / 2, w: p.w, b: (k.b != null ? k.b : 17) + (p.db || 0) });
+    return growSlot(Object.assign({}, k, { l: c - p.w / 2, w: p.w, b: (k.b != null ? k.b : 17) + (p.db || 0), grown: false }));
   }
   function slotCSS(sl) {
-    return { left: sl.l + '%', bottom: sl.b + '%', width: sl.w + '%' };
+    sl = growSlot(sl);
+    var sp = ROOM.span || 1;
+    return { left: (sl.l / sp) + '%', bottom: sl.b + '%', width: (sl.w / sp) + '%' };
   }
   function setPose(room, name, ms) {
     var el = $('.rkitten', room);
@@ -561,7 +574,7 @@
   function bindRoomPlay(wrap) {
     if (!wrap) return;
     wrap.addEventListener('click', function (e) {
-      if (e.target.closest('.room-mode')) return;
+      if (e.target.closest('.room-mode, .room-pan')) return;
       var room = $('.room', wrap);
       var pieces = $$('.rpiece', room).filter(function (p) { return $('img', p); });
       pieces.sort(function (a, b) { return (+b.style.zIndex || 0) - (+a.style.zIndex || 0) || (pieces.indexOf(b) - pieces.indexOf(a)); });
@@ -586,7 +599,7 @@
       if (id === 'lamp') {
         S.lampOff = !S.lampOff; save();
         var keep = roomNightPick;
-        wrap.innerHTML = roomSceneHTML() + modeBtnHTML();
+        setScene(wrap, true);
         roomNightPick = keep;
         room = $('.room', wrap);
         Sfx.note(S.lampOff ? 520 : 880, 0, 0.08, 'sine', 0.05);
@@ -605,16 +618,78 @@
       roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(ru) + (id === 'lamp' ? (S.lampOff ? ' · выключена' : ' · включена') : ''));
     });
   }
+  /* большая комната: перерисовать, не сбивая, куда пролистали; в первый раз — показать котёнка по центру */
+  var roomKeepX = null;
+  function centerRoom(sc) {
+    if (!sc || !ROOM.span || ROOM.span <= 1 || !roomKit) return;
+    var kc = roomKit.l + roomKit.w / 2;
+    sc.scrollLeft = (kc - 50) / 100 * sc.clientWidth;
+  }
+  function setScene(wrap, keep) {
+    var old = $('.room-scroll', wrap);
+    var x = old ? old.scrollLeft : null;
+    wrap.innerHTML = roomSceneHTML() + modeBtnHTML();
+    var sc = $('.room-scroll', wrap);
+    if (keep && x !== null) sc.scrollLeft = x; else centerRoom(sc);
+    roomPanState(wrap);
+  }
   function modeBtnHTML() {
     var n = roomIsNight();
-    return '<button class="room-mode" aria-label="' + (n ? 'Сделать день' : 'Сделать вечер') + '">' + icon(n ? 'sun' : 'moon') + '</button>';
+    return '<button class="room-mode" aria-label="' + (n ? 'Сделать день' : 'Сделать вечер') + '">' + icon(n ? 'sun' : 'moon') + '</button>' +
+      (ROOM.span > 1 ? '<button class="room-pan left" data-dir="-1" aria-label="Листать комнату влево">' + icon('back') + '</button>' +
+        '<button class="room-pan right" data-dir="1" aria-label="Листать комнату вправо">' + icon('arrow') + '</button>' : '');
+  }
+  /* стрелки прячутся у краёв комнаты */
+  function roomPanState(wrap) {
+    var sc = $('.room-scroll', wrap);
+    if (!sc) return;
+    var max = sc.scrollWidth - sc.clientWidth;
+    var l = $('.room-pan.left', wrap), r = $('.room-pan.right', wrap);
+    if (l) l.classList.toggle('off', sc.scrollLeft < 6);
+    if (r) r.classList.toggle('off', sc.scrollLeft > max - 6);
+  }
+  /* листать: стрелками, пальцем, а мышкой — перетаскиванием */
+  function bindRoomPan(wrap) {
+    if (!wrap || !(ROOM.span > 1)) return;
+    var drag = null, swallow = false;
+    wrap.addEventListener('click', function (e) {
+      if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); return; }
+      var b = e.target.closest('.room-pan');
+      if (!b) return;
+      Sfx.tap();
+      var sc = $('.room-scroll', wrap);
+      sc.scrollBy({ left: +b.dataset.dir * sc.clientWidth * 0.75, behavior: 'smooth' });
+    }, true);
+    wrap.addEventListener('scroll', function () { roomPanState(wrap); }, true);
+    var move = function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; wrap.classList.add('dragging'); }
+      if (drag.moved) drag.sc.scrollLeft = drag.left - dx;
+    };
+    var up = function () {
+      if (drag && drag.moved) swallow = true;
+      setTimeout(function () { swallow = false; }, 50);
+      drag = null; wrap.classList.remove('dragging');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    wrap.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button')) return;
+      var sc = $('.room-scroll', wrap);
+      drag = { x: e.clientX, left: sc.scrollLeft, moved: false, sc: sc };
+      e.preventDefault();
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+    roomPanState(wrap);
   }
   function bindRoomMode(wrap) {
     wrap.addEventListener('click', function (e) {
       if (!e.target.closest('.room-mode')) return;
       Sfx.tap();
       roomNightPick = !roomIsNight();
-      wrap.innerHTML = roomSceneHTML() + modeBtnHTML();
+      setScene(wrap, true);
     });
   }
   function roomSay(room, x, y, html) {
@@ -623,8 +698,8 @@
     s.className = 'room-say';
     s.innerHTML = html;
     room.appendChild(s);
-    var w = room.clientWidth;
-    s.style.left = Math.max(8, Math.min(w - s.offsetWidth - 8, x - s.offsetWidth / 2)) + 'px';
+    var sc = room.parentNode, x0 = sc.scrollLeft || 0, w = sc.clientWidth || room.clientWidth;
+    s.style.left = Math.max(x0 + 8, Math.min(x0 + w - s.offsetWidth - 8, x - s.offsetWidth / 2)) + 'px';
     s.style.top = Math.max(8, y - s.offsetHeight - 22) + 'px';
     setTimeout(function () { s.classList.add('out'); }, 1600);
     setTimeout(function () { s.remove(); }, 2000);
@@ -640,9 +715,10 @@
     setTimeout(function () { h.remove(); }, 1500);
   }
 
+  function roomHidden() { return Array.isArray(S.roomHide) ? S.roomHide : []; }
   function roomSceneHTML() {
-    var items = unlockedItems();
-    var bg = ROOM.bg ? ' style="background-image:url(' + ROOM.bg + ')"' : '';
+    var hid = roomHidden();
+    var items = unlockedItems().filter(function (it) { return hid.indexOf(it.id) < 0; });
     var desc = items.length ? 'В уголке: ' + items.map(function (it) { return it.title.toLowerCase(); }).join(', ') : 'Уголок пока пустой';
     var k = ROOM.kittenSlot || { l: 34, t: 50, w: 32, z: 6 };
     /* котёнок сидит в лежанке: опускаем его и закрываем низ передним бортиком */
@@ -650,30 +726,35 @@
     var bedV = bed && variantOf(bed);
     var front = '';
     if (bedV && bedV.front) {
-      k = Object.assign({}, k, bedV.kitten || {});
+      k = Object.assign({}, k, bedV.kitten || {}, { anchor: Object.assign({}, bed.slot, bedV.slot || {}).b });
       var bs = Object.assign({}, bed.slot, bedV.slot || {}, { z: k.z });
       front = bedV.front;
     }
+    var sp = ROOM.span || 1;
     var pos = function (sl, extra) {
-      sl = Object.assign({}, sl, extra || {});
+      sl = growSlot(Object.assign({}, sl, extra || {}));
       var y = sl.b != null ? 'bottom:' + sl.b + '%' : 'top:' + sl.t + '%';
-      return 'left:' + sl.l + '%;' + y + ';width:' + sl.w + '%;z-index:' + sl.z;
+      return 'left:' + (sl.l / sp) + '%;' + y + ';width:' + (sl.w / sp) + '%;z-index:' + sl.z;
     };
     var night = roomIsNight();
     var lampOn = !S.lampOff;
     roomKit = k;
     var kitImg = ROOM.kitten || IMG.main, kitPos = pos(k);
     if (night && ROOM.poses && ROOM.poses.sleep) { kitImg = ROOM.poses.sleep.img; kitPos = pos(poseSlot(k, ROOM.poses.sleep)); }
-    return '<div class="room' + (ROOM.bg ? ' has-bg' : '') + (night ? ' night' : '') + '"' + bg + ' role="img" aria-label="' + esc(desc) + '">' +
+    var kc = k.l + k.w / 2;
+    var wide = sp > 1 ? ' wide' : '';
+    var rstyle = (ROOM.bg ? 'background-image:url(' + ROOM.bg + ');' : '') + (sp > 1 ? '--span:' + sp + ';--ratio:' + ROOM.ratio + ';--kc:' + kc + ';' : '');
+    return '<div class="room-scroll' + wide + '"><div class="room' + (ROOM.bg ? ' has-bg' : '') + wide + (night ? ' night' : '') + '" style="' + rstyle + '" role="img" aria-label="' + esc(desc) + '">' +
       items.map(function (it) {
         var v = variantOf(it);
         var L = lightOf(it, v);
         var lit = L && (it.id !== 'lamp' || lampOn);
-        return '<div class="rpiece' + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(it.slot, v.slot) + '">' + pieceHTML(it, v) +
+        var sh = Object.assign({}, it.slot, v.slot || {}).shadow;
+        return '<div class="rpiece' + (sh ? ' shadow' : '') + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(it.slot, v.slot) + '">' + pieceHTML(it, v) +
           (lit && L.glow ? '<i class="rglow" style="top:' + L.y + '%;--gw:' + L.size + '"></i>' : '') + '</div>';
       }).join('') +
       '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (night ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
-      '<div class="room-dark" aria-hidden="true"></div>' +
+      '<div class="room-dark" aria-hidden="true"></div>' + '</div>' +
       (front ? '<div class="rpiece rbed-front" data-id="bed" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
       '</div>';
   }
@@ -1052,15 +1133,18 @@
       } else {
         body = '<p class="note">' + icon('lock') + (bonus ? 'Подарок за задание из жизни' : 'Откроется на ' + it.need + ' ' + starsWord(it.need) + ' · у тебя ' + st) + '</p>';
       }
-      return '<li class="ritem' + (isOpen ? '' : ' locked') + '"><div class="ritem-thumb">' + pieceHTML(it, v) + '</div>' +
-        '<div class="ritem-body"><h3>' + esc(it.title) + (newIds.indexOf(it.id) > -1 ? ' <span class="new-tag">новое</span>' : '') + '</h3>' + body + '</div></li>';
+      var hidden = roomHidden().indexOf(it.id) > -1;
+      var tog = isOpen ? '<button class="rtoggle" data-hide="' + it.id + '" aria-pressed="' + !hidden + '">' + (hidden ? 'Поставить' : 'Убрать') + '</button>' : '';
+      return '<li class="ritem' + (isOpen ? '' : ' locked') + (hidden ? ' off' : '') + '"><div class="ritem-thumb">' + pieceHTML(it, v) + '</div>' +
+        '<div class="ritem-body"><div class="ritem-head"><h3>' + esc(it.title) + (newIds.indexOf(it.id) > -1 ? ' <span class="new-tag">новое</span>' : '') + '</h3>' + tog + '</div>' +
+        (hidden ? '<p class="note">Сейчас не в уголке</p>' : body) + '</div></li>';
     };
     var el = show(
       '<div class="page-head"><h1>Уголок</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
       '<p class="page-lead">' + lead + '</p>' +
       '<div class="room-wrap play" id="scene">' + roomSceneHTML() + modeBtnHTML() + '</div>' +
       '<div class="preload-poses" aria-hidden="true">' + Object.keys(ROOM.poses || {}).map(function (n) { return '<img src="' + ROOM.poses[n].img + '" alt="">'; }).join('') + '</div>' +
-      (open.length ? '<p class="room-hint">Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
+      (open.length ? '<p class="room-hint">' + (ROOM.span > 1 ? 'Листай комнату стрелками или пальцем. ' : '') + 'Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
       '<p class="room-next">' + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
       '<div class="section-head"><h2>Вещи</h2><span class="meta">' + open.length + ' из ' + (ROOM.items.length + ROOM.bonus.length) + '</span></div>' +
       '<ul class="ritems">' + ROOM.items.map(function (it) { return row(it, false); }).join('') + '</ul>' +
@@ -1076,7 +1160,7 @@
         S.room[id] = +c.dataset.v;
         save();
         $$('.chip[data-item="' + id + '"]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
-        $('#scene', el).innerHTML = roomSceneHTML() + modeBtnHTML();
+        setScene($('#scene', el), true);
         var p = $('.rpiece[data-id="' + id + '"]', el);
         if (p) p.classList.add('pop');
         var it = ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
@@ -1084,9 +1168,29 @@
         if (it && th) th.innerHTML = pieceHTML(it, variantOf(it));
       };
     });
+    $$('.rtoggle', el).forEach(function (b) {
+      b.onclick = function () {
+        Sfx.tap();
+        var id = b.dataset.hide;
+        var hid = roomHidden().slice();
+        var i = hid.indexOf(id);
+        if (i > -1) hid.splice(i, 1); else hid.push(id);
+        S.roomHide = hid; save();
+        var y = window.scrollY;
+        var sc0 = $('.room-scroll', el);
+        roomKeepX = sc0 ? sc0.scrollLeft : null;
+        renderRoom();
+        window.scrollTo(0, y);
+        var p = $('.rpiece[data-id="' + id + '"]');
+        if (p) p.classList.add('pop');
+      };
+    });
     $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
+    var sc1 = $('#scene .room-scroll', el);
+    if (roomKeepX !== null) { sc1.scrollLeft = roomKeepX; roomKeepX = null; } else centerRoom(sc1);
     bindRoomPlay($('#scene', el));
     bindRoomMode($('#scene', el));
+    bindRoomPan($('#scene', el));
     bindTabs(el);
   }
 
