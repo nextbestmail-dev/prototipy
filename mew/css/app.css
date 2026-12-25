@@ -140,7 +140,8 @@ p { margin: 0; text-wrap: pretty; }
   padding-top: var(--safe-top);
   background: transparent;
 }
-.screen.enter { animation: screen-in .38s var(--ease-out) both; }
+/* backwards, а не both: иначе после анимации у экрана остаётся transform, и нижнее меню «прилипает» к концу страницы */
+.screen.enter { animation: screen-in .38s var(--ease-out) backwards; }
 @keyframes screen-in {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
@@ -687,11 +688,11 @@ p { margin: 0; text-wrap: pretty; }
 
 .pairs {
   display: grid;
-  grid-template-columns: max-content auto max-content;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: start;
-  gap: 12px;
+  gap: 10px;
 }
+.pairs .say { width: 100%; padding-right: 10px; }
 .pair { display: contents; }
 .pair .arrow { color: var(--ink-3); }
 
@@ -1325,7 +1326,7 @@ body::-webkit-scrollbar-track { background: transparent; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.94), 0 8px 20px rgba(67,55,45,.06);
 }
 
-.progress-cards { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; padding: 10px 16px 0; }
+.progress-cards { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; padding: 10px 16px 0; }
 .pcard { border-radius: 22px; padding: 14px 14px 12px; text-align: left; color: var(--ink); }
 .pcard-col { display: grid; gap: 10px; }
 .pcard.small { padding: 10px 12px; }
@@ -1400,3 +1401,129 @@ body::-webkit-scrollbar-track { background: transparent; }
 
 /* выбор «котик / кошечка» для своего имени малыша: прячется, пока имя не введено */
 .chips[hidden] { display: none; }
+
+/* котёнок сверху экрана задания: он даёт задание в облачке и реагирует на ответы */
+.host { display: grid; grid-template-columns: clamp(92px, 28vw, 120px) minmax(0, 1fr); gap: 14px; align-items: center; }
+.host > img {
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 24px;
+  border: 2px solid rgba(255,255,255,.92); box-shadow: 0 10px 24px rgba(67,55,45,.14);
+  animation: host-in .4s var(--ease-out) both;
+}
+@keyframes host-in { from { opacity: 0; transform: scale(.94); } }
+.host-bubble {
+  position: relative; padding: 11px 14px 12px; border-radius: 20px;
+  background: rgba(255,253,250,.94); border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 6px 18px rgba(67,55,45,.08);
+}
+.host-bubble::before {
+  content: ""; position: absolute; left: -9px; top: 50%; margin-top: -9px;
+  border: 9px solid transparent; border-left: 0; border-right-color: rgba(255,253,250,.94);
+}
+.host-bubble .who { font-size: 13px; font-weight: 700; color: var(--gold-ink); margin-bottom: 2px; }
+.host-bubble .prompt { font-size: 19px; margin: 0; }
+.words { justify-content: center; }
+@media (max-height: 700px) { .host { grid-template-columns: 84px minmax(0, 1fr); } .host-bubble .prompt { font-size: 17px; } }
+
+/* окошко ответа по центру: большой котёнок, звёздочки при верном ответе */
+.scrim:has(+ .sheet.answer) { background: rgba(42,37,34,.34); }
+.sheet.answer {
+  top: 50%; bottom: auto;
+  width: min(360px, calc(100% - 28px));
+  padding: 12px 12px 16px;
+  border-radius: 32px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(.92);
+  transition: transform .42s cubic-bezier(.34, 1.4, .64, 1), opacity .2s ease;
+  box-shadow: 0 30px 80px rgba(42,37,34,.28), inset 0 1px 0 rgba(255,255,255,.96);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.sheet.answer.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.ans-pic { position: relative; margin: 0 auto; width: min(100%, 46dvh); }
+.ans-pic img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 24px; display: block; }
+.ans-text { padding: 14px 10px 14px; }
+.sheet.answer h3 { font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1.1; }
+.sheet.answer .answer-line { font-size: 19px; margin-top: 6px; }
+.sheet.answer p { font-size: 17px; line-height: 1.4; margin-top: 6px; text-wrap: balance; }
+.spark { position: absolute; width: 34px; height: 34px; color: var(--gold); filter: drop-shadow(0 2px 4px rgba(105,78,35,.3)); opacity: 0; animation: spark .9s cubic-bezier(.34, 1.4, .64, 1) forwards; }
+.spark .icon { width: 100%; height: 100%; }
+.spark.s1 { top: 8%; left: 6%; animation-delay: .15s; }
+.spark.s2 { top: 4%; right: 10%; width: 44px; height: 44px; animation-delay: .25s; }
+.spark.s3 { top: 30%; right: 3%; width: 26px; height: 26px; animation-delay: .35s; }
+@keyframes spark { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 60% { opacity: 1; transform: scale(1.15) rotate(8deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@media (max-height: 640px) { .sheet.answer h3 { font-size: 24px; } .ans-pic { width: min(100%, 38dvh); } }
+.ans-who { font-size: 14px; font-weight: 700; color: var(--ink-3); margin-bottom: 2px; }
+.sheet.answer h3 { text-wrap: balance; }
+
+/* шаг «Научи»: попытка друга — карточка под ним, без второго котёнка */
+.kid-card {
+  padding: 14px 16px; border-radius: 20px; text-align: center;
+  background: rgba(255,253,250,.9); border: 1.5px dashed rgba(200,150,62,.55);
+}
+.kid-card .wrote { font-size: 26px; font-weight: 700; line-height: 1.3; }
+.kid-card .means { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+.kid-card .toks { justify-content: center; }
+
+/* все шаги: котёнок крупно по центру, облачко под ним, середина посередине свободного места, кнопки ответа внизу.
+   hero-big — обычно; hero-compact — длинное задание, котёнок поменьше; hero-side — совсем длинное, котёнок сбоку (старый вид) */
+.lv-body.stage { gap: 16px; }
+.lv-body.stage > .mid { display: flex; flex-direction: column; gap: 18px; }
+.stage-big > .mid { margin-block: auto; }
+.stage-compact > .mid { margin-bottom: auto; }
+.host.big { grid-template-columns: 1fr; justify-items: center; gap: 0; position: relative; }
+.host.big::before {
+  content: ""; position: absolute; z-index: 0; left: 50%; top: 0;
+  width: clamp(190px, 44dvh, 380px); aspect-ratio: 1 / 1; transform: translate(-50%, -8%);
+  background: radial-gradient(closest-side, rgba(242,196,120,.38), rgba(242,196,120,0));
+  pointer-events: none;
+}
+.host.big > img {
+  position: relative; z-index: 1;
+  width: clamp(150px, 33dvh, 290px); border-radius: 34px; border-width: 3px;
+  box-shadow: 0 16px 34px rgba(150,96,40,.20);
+}
+.host.big .host-bubble {
+  position: relative; z-index: 2; margin-top: -20px; width: min(100%, 340px);
+  text-align: center; padding: 12px 18px 14px; border-radius: 22px;
+}
+.host.big .host-bubble::before {
+  left: 50%; top: -9px; margin: 0 0 0 -9px;
+  border: 9px solid transparent; border-top: 0; border-bottom-color: rgba(255,253,250,.94);
+}
+.host.big .host-bubble .prompt { font-size: 20px; }
+.stage-compact .host.big > img { width: clamp(100px, 17dvh, 150px); border-radius: 26px; }
+.stage-compact .host.big::before { width: clamp(140px, 24dvh, 210px); }
+.stage-compact .host.big .host-bubble { margin-top: -14px; }
+.stage .review-tag { align-self: center; }
+.stage .kid-card { box-shadow: 0 8px 22px rgba(67,55,45,.07); }
+.stage-big .kid-card .wrote { font-size: 30px; }
+.stage-big > .opts.row .opt { min-height: 66px; font-size: 19px; padding-inline: 10px; }
+.stage-big .kid-card .toks { gap: 8px 10px; }
+.stage-big .kid-card .tok { font-size: 26px; }
+@media (max-height: 700px) {
+  .host.big > img { width: clamp(120px, 27dvh, 200px); }
+  .host.big .host-bubble .prompt { font-size: 18px; }
+  .stage-big .kid-card .wrote { font-size: 26px; }
+}
+
+/* уголок на главном экране: сразу под кнопкой «Играть» */
+.room-banner {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) 20px; align-items: center; gap: 14px;
+  width: calc(100% - 32px); margin: 12px 16px 0; padding: 10px 12px 10px 10px;
+  border-radius: 24px; text-align: left; color: var(--ink); cursor: pointer;
+}
+.room-banner > .icon { width: 20px; height: 20px; color: var(--ink-3); }
+.room-mini { width: 92px; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 16px rgba(67,55,45,.14); pointer-events: none; }
+.room-mini .room { border-radius: 16px; }
+.rb-text { display: grid; gap: 5px; min-width: 0; }
+.rb-text b { font-family: var(--font-display); font-size: 19px; font-weight: 750; line-height: 1.15; }
+.rb-line { font-size: 14px; line-height: 1.3; color: var(--ink-2); }
+.rb-bar { display: block; height: 10px; border-radius: 999px; background: var(--bg-deep); overflow: hidden; margin-top: 2px; }
+.rb-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+.rb-stars { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 650; color: var(--gold-ink); }
+.rb-stars .icon { width: 15px; height: 15px; color: var(--gold); }
+.room-banner.has-new { box-shadow: 0 0 0 2px rgba(200,150,62,.55), 0 10px 26px rgba(200,150,62,.22); }
+.room-banner.has-new .room-mini { animation: rb-wiggle 2.4s ease-in-out infinite; }
+@keyframes rb-wiggle { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-3deg); } 95% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .room-banner.has-new .room-mini { animation: none; } }

@@ -14,8 +14,26 @@
     thinking: 'img/cat-thinking.webp?v=26',
     surprised: 'img/cat-surprised.webp?v=26',
     proud: 'img/cat-proud.webp?v=26',
-    student: 'img/kitten-student.webp?v=26'  // малыш, рыжий полосатый
+    student: 'img/kitten-student.webp?v=26'  // друг котёнка, рыжий полосатый
   };
+  /* разные котята для окошка ответа: показываются по очереди, один и тот же два раза подряд не выпадает */
+  var MOODS = {
+    ok: [IMG.happy, 'img/cat-happy-2.webp', 'img/cat-happy-3.webp'],
+    bad: [IMG.surprised, 'img/cat-oops-1.webp', 'img/cat-oops-2.webp', 'img/cat-oops-3.webp']
+  };
+  /* «мешочек»: каждый котёнок выпадает по разу в случайном порядке, потом мешочек набирается заново */
+  var moodBag = { ok: [], bad: [] };
+  var lastMood = {};
+  function moodPic(ok) {
+    var key = ok ? 'ok' : 'bad';
+    var bag = moodBag[key];
+    if (!bag.length) {
+      bag.push.apply(bag, MOODS[key].slice().sort(function () { return Math.random() - .5; }));
+      if (bag.length > 1 && bag[bag.length - 1] === lastMood[key]) bag.unshift(bag.pop());
+    }
+    lastMood[key] = bag.pop();
+    return lastMood[key];
+  }
   var app = document.getElementById('app');
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -46,14 +64,14 @@
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* не страшно */ }
 
   function catName() { return S.catName || 'Зефир'; }
-  /* малыш — младший котёнок, которому дочка объясняет секреты; имя даёт сама при первой встрече */
+  /* друг (или подруга) котёнка, которому дочка объясняет секреты; имя и пол выбирает сама при первой встрече */
   function kidName() { return S.kidName || C.kittenName; }
   function kidGirl() { return !!(S.kidName && S.kidGirl); }
   function gk(m, f) { return kidGirl() ? f : m; }
   function fillKid(t) {
     return t.replace(/\{K\}/g, kidName()).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, function (_, m, f) { return kidGirl() ? f : m; });
   }
-  /* в текстах уровней {K} и {он|она} заменяются на имя и род малыша; исходники хранятся рядом, чтобы имя можно было поменять */
+  /* в текстах уровней {K} и {он|она} заменяются на имя и род друга; исходники хранятся рядом, чтобы имя можно было поменять */
   function applyKid(o) {
     o = o || C;
     Object.keys(o).forEach(function (k) {
@@ -210,7 +228,7 @@
   }
 
   /* любое английское слово с data-say произносится по нажатию,
-     а под словом появляется перевод (кроме кнопки «Как читает …» у малыша) */
+     а под словом появляется перевод (кроме кнопки «Как читает …» у друга) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-say]');
     if (!b) return;
@@ -266,7 +284,10 @@
     return '<div class="en-line" lang="en"><span class="en-text">' + esc(text) + '</span>' +
       '<button class="say-mini" data-say="' + esc(text) + '" aria-label="Послушать">' + icon('speaker') + '</button></div>';
   }
+  /* шаг «Научи»: на экране только друг, сверху; он говорит от себя */
+  function isKidStep() { return !!(R && R.s && R.s.id === 'student'); }
   function kittenHTML(inner, means, verb) {
+    if (isKidStep()) return '<div class="kid-card">' + inner + (means ? '<div class="means">' + esc(means) + '</div>' : '') + '</div>';
     return '<div class="kitten"><img src="' + IMG.student + '" alt=""><div class="kbubble">' +
       '<div class="who">' + esc(kidName()) + ' ' + (verb || gk('написал', 'написала')) + ':</div>' + inner +
       (means ? '<div class="means">' + esc(means) + '</div>' : '') + '</div></div>';
@@ -528,16 +549,21 @@
     if (!first) $('#back', el).onclick = function () { renderSettings(); };
   }
 
-  /* знакомство с малышом: дочка выбирает имя, а род берётся из группы или из переключателя */
+  /* знакомство с другом: дочка выбирает имя, а пол берётся из группы или из переключателя; заголовок подстраивается под друга или подругу */
+  function kidIntro(g) {
+    return g
+      ? { h: 'Знакомься: подруга', p: 'К котёнку в гости пришла подруга. Она только начала учить английский и ещё не знает секретов. Поделись с ней! Как зовут подругу?' }
+      : { h: 'Знакомься: друг', p: 'К котёнку в гости пришёл друг. Он только начал учить английский и ещё не знает секретов. Поделись с ним! Как зовут друга?' };
+  }
   function renderKid(next, back) {
     var chosen = S.kidName || '';
     var girl = !!S.kidGirl;
     var own = NAMES.indexOf(chosen) > -1 ? '' : chosen;
     var el = show(
       '<div class="page-head"><button class="round-btn" id="back" aria-label="Назад">' + icon('back') + '</button></div>' +
-      '<div class="name-head"><img src="' + IMG.student + '" alt="Маленький рыжий котёнок"><h1>Знакомься: малыш</h1></div>' +
+      '<div class="name-head"><img src="' + IMG.student + '" alt="Рыжий котёнок"><h1 id="kh">' + kidIntro(chosen && girl).h + '</h1></div>' +
       '<div class="name-body">' +
-      '<p>В доме живёт ещё один котёнок, совсем маленький. Секретов он пока не знает и всё путает. Ты будешь ему объяснять. Как зовут малыша?</p>' +
+      '<p id="kp">' + kidIntro(chosen && girl).p + '</p>' +
       [['Котик', BOYS, false], ['Кошечка', GIRLS, true]].map(function (g) {
         return '<div class="name-group"><span class="name-group-label">' + g[0] + '</span>' +
           '<div class="chips" role="group" aria-label="' + g[0] + '">' + g[1].filter(function (n) { return n !== catName(); }).map(function (n) {
@@ -552,7 +578,8 @@
     var ok = $('#ok', el);
     var input = $('#own', el);
     var gsel = $('#gsel', el);
-    var setG = function (v) { girl = v; $$('[data-sg]', el).forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.sg === '1') === girl)); }); };
+    var retitle = function () { var t = kidIntro(chosen && girl); $('#kh', el).textContent = t.h; $('#kp', el).textContent = t.p; };
+    var setG = function (v) { girl = v; retitle(); $$('[data-sg]', el).forEach(function (x) { x.setAttribute('aria-pressed', String((x.dataset.sg === '1') === girl)); }); };
     $$('.chip[data-n]', el).forEach(function (c) {
       c.onclick = function () {
         Sfx.tap();
@@ -560,6 +587,7 @@
         girl = c.dataset.g === '1';
         input.value = '';
         gsel.hidden = true;
+        retitle();
         $$('.chip[data-n]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
         ok.disabled = false;
       };
@@ -630,6 +658,7 @@
       '<button class="round-btn on-photo" id="set" aria-label="Настройки">' + icon('sliders') + '</button>' +
       '<div class="bubble"><div class="who">' + esc(catName()) + '</div><p>' + esc(line) + '</p></div></div>' +
       '<div class="home-cta">' + cta + '</div>' +
+      roomBannerHTML() +
       progressHTML() +
       lifeCardHTML() +
       '<div class="section-head"><h2>Секреты</h2><span class="meta">' + star(false).replace('class="icon fill"', 'class="icon fill" style="width:16px;height:16px;color:var(--gold);vertical-align:-2px"') + ' ' + got + ' из ' + total + '</span></div>' +
@@ -656,18 +685,33 @@
     var inWeek = week.filter(function (d) { return d.on; }).length;
     var words = wordsRead();
     var weekNote = inWeek >= WEEK_GOAL ? 'Цель недели выполнена!' : 'На этой неделе ' + inWeek + ' из ' + WEEK_GOAL;
-    var nxIt = nextItem();
-    var st = totalStars();
-    var roomLine = roomHasNew() ? 'Новая вещь ждёт!' : nxIt ? 'До новой вещи: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи открыты';
     return '<div class="progress-cards">' +
       '<div class="pcard"><div class="pcard-num">' + days + '</div><div class="pcard-label">' + daysWord(days) + ' с котёнком</div>' +
       '<div class="week" role="img" aria-label="' + weekNote + '">' + week.map(function (d) {
         return '<span class="wday' + (d.on ? ' on' : '') + (d.today ? ' today' : '') + '"><i></i>' + d.label + '</span>';
       }).join('') + '</div><div class="pcard-note">' + weekNote + '</div></div>' +
-      '<div class="pcard-col">' +
-      '<div class="pcard small"><div class="pcard-num">' + words + '</div><div class="pcard-label">' + wordsWord(words) + ' ты уже читаешь</div></div>' +
-      '<button class="pcard small room-link" id="toroom">' + icon('house') + '<span><b>Уголок</b><span class="pcard-label">' + roomLine + '</span></span></button>' +
-      '</div></div>';
+      '<div class="pcard"><div class="pcard-num">' + words + '</div><div class="pcard-label">' + wordsWord(words) + ' ты уже читаешь</div></div>' +
+      '</div>';
+  }
+
+  /* уголок на главном экране, сразу под кнопкой «Играть»: живая картинка уголка и полоска до новой вещи */
+  function roomBannerHTML() {
+    var st = totalStars();
+    var nxIt = nextItem();
+    var isNew = roomHasNew();
+    var prev = ROOM.items.reduce(function (m, it) { return it.need <= st && it.need > m ? it.need : m; }, 0);
+    var pct = nxIt ? Math.round(Math.max(0, Math.min(1, (st - prev) / Math.max(1, nxIt.need - prev))) * 100) : 100;
+    var left = nxIt ? nxIt.need - st : 0;
+    var line = isNew ? 'Новая вещь уже ждёт! Загляни и поставь её.'
+      : nxIt ? 'Ещё ' + left + ' ' + starsWord(left) + ' — и появится «' + esc(nxIt.title.toLowerCase()) + '»'
+      : 'Все вещи за звёзды открыты!';
+    return '<button class="room-banner glass' + (isNew ? ' has-new' : '') + '" id="toroom" aria-label="Открыть уголок котёнка">' +
+      '<div class="room-mini">' + roomSceneHTML() + '</div>' +
+      '<div class="rb-text"><b>Уголок котёнка' + (isNew ? ' <span class="new-tag">новое</span>' : '') + '</b>' +
+      '<span class="rb-line">' + line + '</span>' +
+      (nxIt ? '<span class="rb-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="rb-stars">' + star(true) + ' ' + st + ' из ' + nxIt.need + '</span>' : '') +
+      '</div>' + icon('arrow') + '</button>';
   }
 
   function lifeCardHTML() {
@@ -821,7 +865,7 @@
     var el = show(
       '<div class="page-head"><button class="round-btn" id="back" aria-label="Назад">' + icon('back') + '</button><h1>Настройки</h1></div>' +
       '<div class="set-group"><h2>Котёнок</h2><p>Сейчас котёнка зовут ' + esc(catName()) + '.</p><button class="btn btn-soft" id="rename">Поменять имя</button></div>' +
-      (S.kidName ? '<div class="set-group"><h2>Малыш</h2><p>Младшего котёнка зовут ' + esc(kidName()) + '.</p><button class="btn btn-soft" id="rekid">Поменять имя малыша</button></div>' : '') +
+      (S.kidName ? '<div class="set-group"><h2>' + gk('Друг', 'Подруга') + ' котёнка</h2><p>Сейчас ' + gk('друга', 'подругу') + ' зовут ' + esc(kidName()) + '.</p><button class="btn btn-soft" id="rekid">Поменять имя ' + gk('друга', 'подруги') + '</button></div>' : '') +
       '<div class="set-group"><h2>Звук</h2><p>Английские слова произносит голос телефона. Если ничего не слышно, проверь, не включён ли беззвучный режим.</p>' +
       '<button class="btn btn-soft" id="test">' + icon('speaker') + 'Проверить голос</button>' +
       '<button class="btn btn-soft" id="mute">Звуки ответов: ' + (S.mute ? 'выключены' : 'включены') + '</button></div>' +
@@ -872,9 +916,21 @@
     return pool.length ? pick(pool) : null;
   }
 
-  function runLevel(r, i) {
+  /* шаг короче примерно на треть: обучающие задания (без пометки review) и найденный секрет остаются всегда,
+     из тренировочных (review) каждый раз случайно убираются лишние. Убранные не пропадают: они потом приходят как «Повторение». */
+  function trimTasks(tasks) {
+    var need = Math.max(5, Math.round(tasks.length * 2 / 3));
+    var extra = [];
+    tasks.forEach(function (t, k) { if (k > 0 && t.review && t.type !== 'rule') extra.push(k); });
+    var drop = {};
+    var cut = Math.min(tasks.length - need, extra.length);
+    while (cut-- > 0) { var j = Math.floor(Math.random() * extra.length); drop[extra.splice(j, 1)[0]] = 1; }
+    return tasks.map(function (t, k) { return { t: t, k: k }; }).filter(function (x) { return !drop[x.k]; });
+  }
+
+  function runLevel(r, i, full) {
     var s = r.steps[i];
-    var queue = s.tasks.map(function (t, k) { return { t: t, k: k }; });
+    var queue = full ? s.tasks.map(function (t, k) { return { t: t, k: k }; }) : trimTasks(s.tasks);
     var rv = pickReview(r, s);
     if (rv) queue.push({ t: rv, k: 'rv', review: true });
     R = { r: r, i: i, s: s, queue: queue, pos: 0, errors: 0, pct: 0 };
@@ -889,7 +945,7 @@
     var el = show(
       '<div class="lv-top"><button class="round-btn" id="x" aria-label="Выйти из уровня">' + icon('close') + '</button>' +
       '<div class="progress" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + R.pct + '%"></i></div>' +
-      '<span class="role-chip"><img src="' + IMG[st.img] + '" alt="">' + (st.short || st.title) + '</span></div>' +
+      '<span class="role-chip">' + (st.short || st.title) + '</span></div>' +
       '<div class="lv-body enter" id="body"></div><div class="lv-foot" id="foot"></div>', 'level', false);
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('.progress > i', el).style.width = pct + '%'; }); });
     R.pct = pct;
@@ -899,14 +955,65 @@
     };
     var body = $('#body', el);
     var foot = $('#foot', el);
+    /* котёнок сверху даёт задание: в облачко переезжает первый вопрос задания */
+    var kidStep = R.s.id === 'student';
+    /* на всех шагах: крупный котёнок сверху, задание посередине, кнопки ответа внизу (см. fitStage) */
+    body.classList.add('stage', 'stage-big', 't-' + item.t.type);
+    R.host = item.t.type === 'rule' ? IMG.happy : IMG[st.img];
+    var hostName = kidStep ? kidName() : catName();
+    body.insertAdjacentHTML('beforeend', '<div class="host big' + (kidStep ? ' kid' : '') + '"><img id="hostimg" src="' + R.host + '" alt="Котёнок ' + esc(hostName) + '">' +
+      '<div class="host-bubble"><div class="who">' + esc(hostName) + '</div><div id="hostsay"></div></div></div>');
     if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag">' + icon('repeat') + 'Повторение</span>');
     else if (item.again) body.insertAdjacentHTML('beforeend', '<span class="review-tag">' + icon('repeat') + 'Ещё разок</span>');
     var api = makeApi(item, foot);
     TASKS[item.t.type](item.t, body, api);
+    var say = $('#hostsay', el);
+    var q = $$('.prompt', body).filter(function (p) { return p.parentNode === body; })[0];
+    if (q) say.appendChild(q); else say.innerHTML = '<p class="prompt">Давай попробуем!</p>';
+    /* середина экрана — одним блоком, чтобы она стояла посередине свободного места; кнопки ответа остаются внизу */
+    var mids = [].slice.call(body.children).filter(function (n) { return !n.classList.contains('host') && !n.classList.contains('review-tag'); });
+    var last = mids[mids.length - 1];
+    if (last && last.classList.contains('opts') && mids.length > 1) mids.pop();
+    if (mids.length) {
+      var mid = document.createElement('div');
+      mid.className = 'mid';
+      body.insertBefore(mid, mids[0]);
+      mids.forEach(function (n) { mid.appendChild(n); });
+    }
+    fitStage(body);
+  }
+  /* если задание длинное и не помещается: сначала котёнок поменьше, потом — маленький сбоку от облачка */
+  function fitStage(body) {
+    var app = $('.app') || body;
+    var over = function () {
+      return Math.max(body.scrollHeight - body.clientHeight, app.scrollHeight - window.innerHeight, document.scrollingElement.scrollHeight - window.innerHeight) > 2;
+    };
+    if (!over()) return;
+    body.classList.remove('stage-big'); body.classList.add('stage-compact');
+    if (!over()) return;
+    body.classList.remove('stage-compact'); body.classList.add('stage-side');
+    $('.host', body).classList.remove('big');
+  }
+  /* настроение котёнка сверху: радуется верному ответу, удивляется ошибке, потом снова обычный */
+  function hostMood(src) { var im = $('#hostimg'); if (im && R && !isKidStep()) im.src = src || R.host; }
+  /* что говорит друг в окошке ответа на шаге «Научи» */
+  function kidLines(ok) {
+    return ok
+      ? ['Спасибо!', gk('Ага, понял!', 'Ага, поняла!'), 'Теперь я знаю!', 'Ура, запомню!', 'Вот оно что!', 'Мур, спасибо!']
+      : ['Хм, а точно?', 'Давай ещё посмотрим', gk('Ой, я запутался', 'Ой, я запуталась'), 'Подумаем ещё?'];
   }
 
-  var OK_TITLES = ['Верно!', 'Точно!', 'Есть!', 'В точку!', 'Так и есть!'];
-  var BAD_TITLES = ['Почти', 'Не совсем', 'Мимо, но близко'];
+  /* реплики котёнка в окошке ответа; без «угадал/угадала», чтобы подходили и девочке, и мальчику */
+  var OK_TITLES = ['Мур! Верно!', 'Мяу! В точку!', 'Ура, так и есть!', 'Дай лапу! Верно!', 'Мур-р-р! Точно!', 'Секрет работает!', 'Вот это да!', 'Ты молодец!', 'Есть! Мур!', 'Лапки вверх!'];
+  var BAD_TITLES = ['Ошибочка', 'Ой, не то', 'Пока не так', 'Мяу? Не то', 'Хм, давай ещё разок', 'Не беда, попробуем снова'];
+  var lastLine = {};
+  function pickLine(list) {
+    var key = list === OK_TITLES ? 'ok' : 'bad';
+    var x;
+    do { x = pick(list); } while (list.length > 1 && x === lastLine[key]);
+    lastLine[key] = x;
+    return x;
+  }
 
   function makeApi(item, foot) {
     var requeued = false;
@@ -915,6 +1022,7 @@
         Sfx.ok();
         buzz(18);
         if (info && info.say) setTimeout(function () { Voice.speak(info.say); }, 220);
+        info = Object.assign({}, info, { kid: isKidStep() });
         openSheet('ok', info, function () { R.pos++; renderTask(); });
       },
       fail: function (info) {
@@ -925,7 +1033,7 @@
           requeued = true;
           R.queue.push({ t: item.t, k: item.k, again: true, review: item.review });
         }
-        openSheet('bad', info);
+        openSheet('bad', Object.assign({}, info, { kid: isKidStep() }));
       },
       next: function () { R.pos++; renderTask(); },
       foot: function (html) { foot.innerHTML = html; return foot.firstElementChild; }
@@ -948,21 +1056,26 @@
     var scrim = document.createElement('div');
     scrim.className = 'scrim';
     var sh = document.createElement('div');
-    sh.className = 'sheet ' + kind;
+    /* окошко ответа по центру экрана: большой котёнок радуется или удивляется, под ним объяснение */
+    sh.className = 'sheet answer ' + kind;
+    var kid = !!info.kid;
+    var pic = kid ? IMG.student : moodPic(ok);
+    hostMood(pic);
     sh.setAttribute('role', 'alertdialog');
     sh.setAttribute('aria-labelledby', 'sheet-title');
     sh.innerHTML =
-      '<div class="sheet-row"><img src="' + (ok ? IMG.happy : IMG.surprised) + '" alt="">' +
-      '<div><h3 id="sheet-title">' + esc(info.title || pick(ok ? OK_TITLES : BAD_TITLES)) + '</h3>' +
+      '<div class="ans-pic"><img src="' + pic + '" alt="Котёнок ' + esc(kid ? kidName() : catName()) + '">' +
+      (ok ? '<span class="spark s1">' + star(true) + '</span><span class="spark s2">' + star(true) + '</span><span class="spark s3">' + star(true) + '</span>' : '') + '</div>' +
+      '<div class="ans-text"><div class="ans-who">' + esc(kid ? kidName() : catName()) + '</div><h3 id="sheet-title">' + esc(info.title || (kid ? pick(kidLines(ok)) : pickLine(ok ? OK_TITLES : BAD_TITLES))) + '</h3>' +
       answerLine(ok, info) +
-      (info.text ? '<p>' + esc(info.text) + '</p>' : '') + '</div></div>' +
+      (info.text ? '<p>' + esc(info.text) + '</p>' : '') + '</div>' +
       '<button class="btn ' + (ok ? 'btn-primary' : 'btn-soft') + '" id="sheet-btn">' + (ok ? 'Дальше' : 'Попробовать ещё') + '</button>';
     document.body.appendChild(scrim);
     document.body.appendChild(sh);
     requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('show'); }); });
     var btn = $('#sheet-btn', sh);
     setTimeout(function () { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }, 60);
-    var done = function () { closeSheet(); if (ok && onNext) onNext(); };
+    var done = function () { closeSheet(); if (ok && onNext) onNext(); else if (!ok) hostMood(); };
     btn.onclick = function () { Sfx.tap(); done(); };
     if (!ok) scrim.onclick = done;
   }
@@ -1051,8 +1164,8 @@
 
     choice: function (t, body, api) {
       var h = '';
-      if (t.kitten) h += kittenHTML('<div class="wrote" lang="en">' + esc(t.kitten.wrote) + '</div>', t.kitten.ru ? gk('Хотел', 'Хотела') + ' сказать: «' + t.kitten.ru + '»' : '');
-      h += '<p class="prompt">' + esc(t.prompt) + '</p>';
+      if (t.kitten) h += kittenHTML('<div class="wrote" lang="en">' + esc(t.kitten.wrote) + '</div>', t.kitten.ru ? 'Я ' + gk('хотел', 'хотела') + ' сказать: «' + t.kitten.ru + '»' : '');
+      h += '<p class="prompt">' + esc(t.kitten && isKidStep() ? 'Я ' + gk('написал', 'написала') + ' вот так. Как надо было?' : t.prompt) + '</p>';
       if (t.words) h += '<div class="words">' + t.words.map(function (w) { return sayBtn(w); }).join('') + '</div>';
       if (t.sentence) h += enLine(t.sentence);
       h += optsHTML(t.options, t.row);
@@ -1128,7 +1241,7 @@
     build: function (t, body, api) {
       var h = '';
       if (t.kitten) h += kittenHTML('<div class="wrote" lang="en">' + esc(t.kitten.wrote) + '</div>', t.kitten.means);
-      h += '<p class="prompt">' + esc(t.prompt) + '</p>' +
+      h += '<p class="prompt">' + esc(t.kitten && isKidStep() ? 'Я ' + gk('написал', 'написала') + ' вот так, а надо по-другому. Собери правильно!' : t.prompt) + '</p>' +
         '<div class="ru-line"><small>По-русски</small>' + esc(t.ru) + '</div>' +
         '<div class="tray" id="tray" data-empty="Нажимай на слова снизу" aria-label="Твоё предложение"></div>' +
         '<div class="bank" id="bank">' + t.blocks.map(function (b, i) {
@@ -1268,22 +1381,22 @@
       var inner;
       if (t.word) {
         inner = '<div class="wrote" lang="en">' + esc(t.word) + '</div>' +
-          '<button class="say small" data-notr data-say="' + esc(t.says) + '" style="margin-top:10px">' + icon('speaker') + '<span>Как читает ' + esc(kidName()) + '</span></button>';
+          '<button class="say small" data-notr data-say="' + esc(t.says) + '" style="margin-top:10px">' + icon('speaker') + '<span>Как я читаю</span></button>';
       } else {
         inner = '<div class="wrote" lang="en">' + esc(t.wrote) + '</div>';
       }
       body.insertAdjacentHTML('beforeend',
-        kittenHTML(inner, t.word ? '' : gk('Хотел', 'Хотела') + ' сказать: «' + t.ru + '»', t.word ? 'читает слово' : gk('написал', 'написала')) +
-        '<p class="prompt">' + esc(kidName()) + ' ' + gk('прав', 'права') + '?</p>' +
-        optsHTML([{ text: gk('Прав', 'Права') }, { text: gk('Ошибся', 'Ошиблась') }], true));
+        kittenHTML(inner, t.word ? '' : 'Я ' + gk('хотел', 'хотела') + ' сказать: «' + t.ru + '»', t.word ? 'читает слово' : gk('написал', 'написала')) +
+        '<p class="prompt">' + (t.word ? 'Я читаю это слово вот так. Правильно?' : 'Я ' + gk('написал', 'написала') + ' вот так. Правильно?') + '</p>' +
+        optsHTML([{ text: 'Да, правильно' }, { text: 'Нет, ошибка' }], true));
       var hint;
       if (t.hint) {
         hint = t.hint;
       } else if (t.word && R.r.id !== 'e') {
-        hint = 'Послушай ещё раз, как читает ' + kidName() + ', и вспомни секрет из тетради.';
+        hint = 'Послушай ещё раз, как я читаю, и вспомни секрет из тетради.';
       } else if (t.word) {
         hint = (/e$/.test(t.word) ? 'На конце слова есть e, значит гласная звучит «по имени».' : 'На конце слова нет e, значит гласная звучит коротко.') +
-          ' Послушай ещё раз, как читает ' + kidName() + '.';
+          ' Послушай ещё раз, как я читаю.';
       } else if (R.r.id === 'be') {
         hint = 'Проверь мостик: кто здесь — I, один или много?';
       } else {
@@ -1355,8 +1468,8 @@
       body.insertAdjacentHTML('beforeend',
         kittenHTML('<div class="toks" lang="en">' + t.tokens.map(function (w, i) {
           return '<button class="tok" data-i="' + i + '">' + esc(w) + '</button>';
-        }).join('') + '</div>', gk('Хотел', 'Хотела') + ' сказать: «' + t.ru + '»') +
-        '<p class="prompt" id="pr">Найди ошибку: нажми на неправильное слово.</p><div id="q"></div>');
+        }).join('') + '</div>', 'Я ' + gk('хотел', 'хотела') + ' сказать: «' + t.ru + '»') +
+        '<p class="prompt" id="pr">Найди мою ошибку: нажми на неправильное слово.</p><div id="q"></div>');
       api.foot('');
       var found = false;
       $$('.tok', body).forEach(function (tok) {
@@ -1367,7 +1480,7 @@
             found = true;
             Sfx.tap();
             tok.classList.add('found');
-            $('#pr', body).textContent = 'Нашла! Чем заменить?';
+            $('#pr', body).textContent = 'Вот она! А как надо?';
             var q = $('#q', body);
             q.innerHTML = optsHTML(t.options.map(function (x) { return { text: x }; }), true);
             var opts = t.options.map(function (x) {
@@ -1497,11 +1610,12 @@
       task: function (rid, stepIdx, taskIdx) {
         var r = ruleById(rid);
         inLevel = true;
-        runLevel(r, stepIdx);
+        runLevel(r, stepIdx, true);
         R.pos = taskIdx || 0;
         renderTask();
       },
       finish: function () { R.pos = R.queue.length; renderTask(); },
+      trim: function (rid, stepIdx) { return trimTasks(ruleById(rid).steps[stepIdx].tasks).map(function (x) { return x.t.type; }); },
       done: function (rid, sid) { S.steps[rid + ':' + sid] = { done: true, stars: 3, at: Date.now() }; save(); renderHome(); }
     };
   }

@@ -1,13 +1,13 @@
 /* MEW (My English Way) — содержание уровней.
-   Каждый «секрет» — одно правило. В секрете три шага: заметь, попробуй, помоги малышу.
+   Каждый «секрет» — одно правило. В секрете три шага: заметь, попробуй, научи (друга котёнка).
    Секреты в двух ветках: track 'read' — чтение, track 'gram' — предложения.
    Порядок в списке задаёт, какой секрет кнопка «Играть» предложит следующим (ветки чередуются).
    Роли слов: who — кто, verb — действие, bridge — мостик am/is/are,
    obj — кого/что, what — какой, where — где, when — когда. */
 
 window.CONTENT = {
-  kittenName: 'Рыжик', // имя малыша по умолчанию; дочка даёт своё при первой встрече.
-  /* В текстах: {K} — имя малыша, {он|она} — слово для котика или для кошечки. */
+  kittenName: 'Рыжик', // имя друга по умолчанию; дочка даёт своё при первой встрече.
+  /* В текстах: {K} — имя друга, {он|она} — слово для котика или для кошечки. */
 
   roles: {
     who: 'кто',
@@ -22,7 +22,7 @@ window.CONTENT = {
   steps: {
     clues: { title: 'Заметь', img: 'notice' },
     workshop: { title: 'Попробуй', img: 'try' },
-    student: { title: 'Помоги малышу', short: 'Малыш', img: 'student' }
+    student: { title: '{Научи друга|Научи подругу}', short: 'Научи', img: 'student' }
   },
 
   rules: [
@@ -116,12 +116,12 @@ window.CONTENT = {
         },
         {
           id: 'student',
-          intro: '{K} путается с волшебной e. Послушай, как {он|она} читает, и скажи, {прав|права} ли {он|она}.',
+          intro: '{K} ещё не знает секрета волшебной e. Послушай, как {он|она} читает, и скажи, {прав|права} ли {он|она}.',
           tasks: [
             { type: 'judge', word: 'kite', says: 'kit', ok: false, why: 'В конце e, значит i звучит «ай»: kite.' },
-            { type: 'judge', word: 'hop', says: 'hop', ok: true, why: '{K} {прав|права}: e в конце нет, o звучит коротко.', review: true },
+            { type: 'judge', word: 'hop', says: 'hop', ok: true, why: 'Да, я {прав|права}: e в конце нет, o звучит коротко.', review: true },
             { type: 'judge', word: 'cute', says: 'cut', ok: false, why: 'u с волшебной e звучит «ю»: cute.', review: true },
-            { type: 'judge', word: 'cap', says: 'cape', ok: false, why: 'Тут {K} {перестарался|перестаралась}: e в конце нет, значит a звучит коротко — cap.', review: true },
+            { type: 'judge', word: 'cap', says: 'cape', ok: false, why: 'Тут я {перестарался|перестаралась}: e в конце нет, значит a звучит коротко — cap.', review: true },
             { type: 'judge', word: 'plane', says: 'plane', ok: true, why: 'Всё верно: e молчит, a звучит «эй».' },
             { type: 'judge', word: 'note', says: 'not', ok: false, why: 'o с волшебной e звучит «оу»: note.', review: true },
             { type: 'judge', word: 'fin', says: 'fine', ok: false, why: 'В слове fin нет e на конце, i звучит коротко.', review: true },
@@ -319,12 +319,12 @@ window.CONTENT = {
               ru: 'Девочка видит кота',
               wrote: 'The girl sees the cat.',
               ok: true,
-              why: '{K} {прав|права}: девочка стоит первой, она и видит.',
+              why: 'Да, я {прав|права}: девочка стоит первой, она и видит.',
               review: true
             },
             {
               type: 'build',
-              kitten: { wrote: 'The cat at home sleeps in the evening.', means: 'Действие должно стоять сразу после «кто».' },
+              kitten: { wrote: 'The cat at home sleeps in the evening.', means: 'Кажется, действие у меня стоит не на месте.' },
               prompt: 'Собери правильно',
               ru: 'Кот спит дома вечером',
               blocks: [['at home', 'where'], ['in the evening', 'when'], ['sleeps', 'verb'], ['The cat', 'who']],
@@ -333,7 +333,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              kitten: { wrote: 'Mom coffee drinks in the morning.', means: '{K} {поставил|поставила} слова по-русски.' },
+              kitten: { wrote: 'Mom coffee drinks in the morning.', means: 'Кажется, я {поставил|поставила} слова как по-русски.' },
               prompt: 'Собери правильно',
               ru: 'Утром мама пьёт кофе',
               blocks: [['coffee', 'obj'], ['in the morning', 'when'], ['Mom', 'who'], ['drinks', 'verb']],
@@ -469,7 +469,7 @@ window.CONTENT = {
           id: 'student',
           intro: '{K} читает каждую букву по отдельности и не замечает команды. Послушай и скажи, {прав|права} ли {он|она}.',
           tasks: [
-            { type: 'judge', word: 'ship', says: 'sip', ok: false, why: 'sh — это «ш»: ship.', hint: 'Послушай: {K} {сказал|сказала} «ш» или «с»?', review: true },
+            { type: 'judge', word: 'ship', says: 'sip', ok: false, why: 'sh — это «ш»: ship.', hint: 'Послушай: я {сказал|сказала} «ш» или «с»?', review: true },
             { type: 'judge', word: 'duck', says: 'duck', ok: true, why: 'Верно: ck — один звук «к».' },
             { type: 'judge', word: 'chip', says: 'kip', ok: false, why: 'ch звучит «ч»: chip.', hint: 'Послушай начало: «к» или «ч»?', review: true },
             { type: 'judge', word: 'think', says: 'tink', ok: false, why: 'th — язык между зубами: think.', hint: 'Послушай: язык был между зубами?', review: true },
@@ -628,7 +628,7 @@ window.CONTENT = {
               kitten: { wrote: 'She happy.', ru: 'Она счастлива' },
               prompt: 'Как правильно?',
               options: [
-                { text: 'She is happy.', ok: true, why: '{K} {забыл|забыла} мостик. По-русски его нет, вот {он|она} и {забыл|забыла}.' },
+                { text: 'She is happy.', ok: true, why: 'Я {забыл|забыла} мостик. По-русски его нет, вот я и {забыл|забыла}.' },
                 { text: 'She are happy.', why: 'she — одна, значит is.' },
                 { text: 'She happy is.', why: 'Мостик стоит сразу после «кто».' }
               ],
@@ -722,7 +722,7 @@ window.CONTENT = {
           id: 'student',
           intro: '{K} читает все буквы подряд, даже немые. Послушай и скажи, {прав|права} ли {он|она}.',
           tasks: [
-            { type: 'judge', word: 'knife', says: 'kuh nife', ok: false, why: 'k перед n молчит: knife.', hint: 'Послушай: {K} {сказал|сказала} «к» в начале?', review: true },
+            { type: 'judge', word: 'knife', says: 'kuh nife', ok: false, why: 'k перед n молчит: knife.', hint: 'Послушай: я {сказал|сказала} «к» в начале?', review: true },
             { type: 'judge', word: 'lamb', says: 'lamb', ok: true, why: 'Верно: b на конце молчит.' },
             { type: 'judge', word: 'write', says: 'vrite', ok: false, why: 'w перед r молчит: write.', hint: 'Послушай начало слова.', review: true },
             { type: 'judge', word: 'night', says: 'nig hut', ok: false, why: 'gh молчит, i звучит «ай»: night.', hint: 'Послушай середину слова.', review: true },
@@ -821,7 +821,7 @@ window.CONTENT = {
           id: 'student',
           intro: '{K} читает каждую гласную отдельно или забывает про вторую. Послушай и скажи, {прав|права} ли {он|она}.',
           tasks: [
-            { type: 'judge', word: 'rain', says: 'ra in', ok: false, why: 'ai — один звук «эй»: rain.', hint: 'Послушай: {K} {сказал|сказала} «эй» или две гласные?', review: true },
+            { type: 'judge', word: 'rain', says: 'ra in', ok: false, why: 'ai — один звук «эй»: rain.', hint: 'Послушай: я {сказал|сказала} «эй» или две гласные?', review: true },
             { type: 'judge', word: 'see', says: 'see', ok: true, why: 'Верно: ee — долгое «и».' },
             { type: 'judge', word: 'boat', says: 'bo at', ok: false, why: 'oa — «оу», a молчит: boat.', hint: 'Послушай середину слова.', review: true },
             { type: 'judge', word: 'meet', says: 'met', ok: false, why: 'ee — долгое «и»: meet.', hint: 'Послушай: звук был долгий?', review: true },
@@ -931,13 +931,13 @@ window.CONTENT = {
           intro: '{K} не замечает r и читает гласную как обычно. Послушай и скажи, {прав|права} ли {он|она}.',
           tasks: [
             { type: 'judge', word: 'car', says: 'car', ok: true, why: 'Верно: ar — долгое «а-а».' },
-            { type: 'judge', word: 'bird', says: 'bid', ok: false, why: 'ir — новый звук: bird.', hint: 'Послушай: {K} {сказал|сказала} короткое «и»?', review: true },
+            { type: 'judge', word: 'bird', says: 'bid', ok: false, why: 'ir — новый звук: bird.', hint: 'Послушай: я {сказал|сказала} короткое «и»?', review: true },
             { type: 'judge', word: 'short', says: 'shot', ok: false, why: 'or — долгое «о-о»: short.', hint: 'Послушай: звук был долгий?', review: true },
             { type: 'judge', word: 'her', says: 'her', ok: true, why: 'Правильно: er — как «ё» без «й».' },
             { type: 'judge', word: 'turn', says: 'tun', ok: false, why: 'ur — долгий новый звук: turn.', hint: 'Послушай середину слова.', review: true },
             { type: 'judge', word: 'farm', says: 'fam', ok: false, why: 'ar — «а-а»: farm.', hint: 'Послушай: там было «а-а»?', review: true },
             { type: 'judge', word: 'star', says: 'star', ok: true, why: 'Верно: ar — «а-а».' },
-            { type: 'judge', word: 'first', says: 'fist', ok: false, why: 'ir — новый звук: first.', hint: 'Послушай: {K} {сказал|сказала} короткое «и»?', review: true }
+            { type: 'judge', word: 'first', says: 'fist', ok: false, why: 'ir — новый звук: first.', hint: 'Послушай: я {сказал|сказала} короткое «и»?', review: true }
           ]
         }
       ]
@@ -1178,12 +1178,12 @@ window.CONTENT = {
           tasks: [
             { type: 'judge', word: 'look', says: 'luke', ok: false, why: 'Перед k у oo короткий голос: look.', hint: 'Послушай: звук был короткий?', review: true },
             { type: 'judge', word: 'moon', says: 'moon', ok: true, why: 'Верно: в moon у oo долгий голос.' },
-            { type: 'judge', word: 'now', says: 'know', ok: false, why: 'В now ow звучит «ау»: now, сейчас.', hint: 'Послушай: {K} {сказал|сказала} «ау» или «оу»?', review: true },
+            { type: 'judge', word: 'now', says: 'know', ok: false, why: 'В now ow звучит «ау»: now, сейчас.', hint: 'Послушай: я {сказал|сказала} «ау» или «оу»?', review: true },
             { type: 'judge', word: 'house', says: 'hose', ok: false, why: 'ou — «ау»: house.', hint: 'Послушай середину слова.', review: true },
             { type: 'judge', word: 'boy', says: 'boy', ok: true, why: 'Правильно: oy — «ой».' },
             { type: 'judge', word: 'cook', says: 'kook', ok: false, why: 'Перед k у oo короткий голос: cook.', hint: 'Послушай: звук был короткий?', review: true },
             { type: 'judge', word: 'food', says: 'food', ok: true, why: 'Верно: в food у oo долгий голос.' },
-            { type: 'judge', word: 'coin', says: 'cone', ok: false, why: 'oi — «ой»: coin.', hint: 'Послушай: {K} {сказал|сказала} «ой»?', review: true }
+            { type: 'judge', word: 'coin', says: 'cone', ok: false, why: 'oi — «ой»: coin.', hint: 'Послушай: я {сказал|сказала} «ой»?', review: true }
           ]
         }
       ]
@@ -1452,11 +1452,11 @@ window.CONTENT = {
           id: 'student',
           intro: '{K} так хорошо {выучил|выучила} секреты, что и нарушителей читает по правилам. Послушай и скажи, {прав|права} ли {он|она}.',
           tasks: [
-            { type: 'judge', word: 'said', says: 'sade', ok: false, why: 'said — нарушитель, звучит «сэд».', hint: 'Послушай: {K} {сказал|сказала} «сэд»?', review: true },
+            { type: 'judge', word: 'said', says: 'sade', ok: false, why: 'said — нарушитель, звучит «сэд».', hint: 'Послушай: я {сказал|сказала} «сэд»?', review: true },
             { type: 'judge', word: 'have', says: 'have', ok: true, why: 'Верно: «хэв».' },
             { type: 'judge', word: 'give', says: 'jive', ok: false, why: 'give — нарушитель: g звучит «г», i короткая.', hint: 'Послушай начало и середину слова.', review: true },
             { type: 'judge', word: 'come', says: 'comb', ok: false, why: 'come звучит «кам».', hint: 'Послушай середину слова.', review: true },
-            { type: 'judge', word: 'one', says: 'own', ok: false, why: 'one звучит «уан».', hint: 'Послушай: {K} {сказал|сказала} «уан»?', review: true },
+            { type: 'judge', word: 'one', says: 'own', ok: false, why: 'one звучит «уан».', hint: 'Послушай: я {сказал|сказала} «уан»?', review: true },
             { type: 'judge', word: 'the', says: 'the', ok: true, why: 'Правильно: язык между зубами.' },
             { type: 'judge', word: 'bread', says: 'breed', ok: false, why: 'В bread ea звучит «э»: «брэд».', hint: 'Послушай: «и» или «э»?', review: true },
             { type: 'judge', word: 'was', says: 'was', ok: true, why: 'Верно: «уоз».' }
