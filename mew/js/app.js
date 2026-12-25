@@ -496,6 +496,32 @@
   }
   /* что светится: лампа (её можно выключить нажатием), ночник, гирлянда-огоньки.
      y — где источник света на картинке вещи (в % сверху), size — размер свечения относительно ширины вещи */
+  /* позы котёнка: место считается от обычного (с учётом лежанки), по центру */
+  var roomKit = null, poseTimer = null;
+  function poseSlot(k, p) {
+    var c = k.l + k.w / 2;
+    return Object.assign({}, k, { l: c - p.w / 2, w: p.w, b: (k.b != null ? k.b : 17) + (p.db || 0) });
+  }
+  function slotCSS(sl) {
+    return { left: sl.l + '%', bottom: sl.b + '%', width: sl.w + '%' };
+  }
+  function setPose(room, name, ms) {
+    var el = $('.rkitten', room);
+    if (!el || !roomKit || !ROOM.poses) return;
+    var img = $('img', el);
+    var base = roomIsNight() ? 'sleep' : null;
+    var apply = function (nm) {
+      var p = nm && ROOM.poses[nm];
+      var sl = p ? poseSlot(roomKit, p) : roomKit;
+      var css = slotCSS(sl);
+      el.style.left = css.left; el.style.width = css.width; el.style.bottom = css.bottom; el.style.top = '';
+      img.src = p ? p.img : (ROOM.kitten || IMG.main);
+      el.classList.toggle('asleep', nm === 'sleep');
+    };
+    clearTimeout(poseTimer);
+    apply(name);
+    if (ms) poseTimer = setTimeout(function () { if (el.isConnected) apply(base); }, ms);
+  }
   function lightOf(it, v) {
     if (it.id === 'lamp') return { kind: 'lamp', glow: true, y: /ball/.test(v.img || '') ? 15 : 11, size: 3.4 };
     if (it.id === 'nightlight') return { kind: 'night', glow: true, y: 60, size: 3.2 };
@@ -530,7 +556,7 @@
     return c.d[(Math.min(c.h - 1, y) * c.w + Math.min(c.w - 1, x)) * 4 + 3] > 40;
   }
   /* уголок живой: нажми на вещь — котёнок скажет слово по-английски, вещь шевельнётся; лампа включается и выключается; котёнка можно погладить */
-  var ROOM_ACT = { toymouse: 'hop', yarn: 'roll', plant: 'sway', garland: 'swing', picture: 'tilt', kitten: 'purr', lamp: 'blink', nightlight: 'blink', mug: 'hop', books: 'hop', pillow: 'squish', bed: 'squish', blanket: 'squish', rug: 'squish', shelf: 'tilt' };
+  var ROOM_ACT = { bowls: 'hop', clock: 'tilt', basket: 'squish', scratcher: 'sway', aquarium: 'squish', toymouse: 'hop', yarn: 'roll', plant: 'sway', garland: 'swing', picture: 'tilt', kitten: 'purr', lamp: 'blink', nightlight: 'blink', mug: 'hop', books: 'hop', pillow: 'squish', bed: 'squish', blanket: 'squish', rug: 'squish', shelf: 'tilt' };
   var KITTEN_SAYS = ['Мур!', 'Мур-р-р!', 'Ещё!', 'Мяу!'];
   function bindRoomPlay(wrap) {
     if (!wrap) return;
@@ -565,11 +591,14 @@
         room = $('.room', wrap);
         Sfx.note(S.lampOff ? 520 : 880, 0, 0.08, 'sine', 0.05);
       }
+      if ((id === 'yarn' || id === 'toymouse') && !roomIsNight()) setPose(room, 'play', 1800);
       if (id === 'kitten') {
+        var sleepy = roomIsNight();
+        setPose(room, sleepy ? 'loaf' : 'happy', sleepy ? 2600 : 2200);
         Sfx.purr(); buzz([8, 30, 8]);
         for (var h = 0; h < 4; h++) (function (h) { setTimeout(function () { roomHeart(room, x + Math.random() * 40 - 20, y - 6); }, h * 110); })(h);
         word && Voice.tap(word);
-        roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(pick(KITTEN_SAYS)));
+        roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(sleepy ? pick(['Мур… я сплю', 'Мр-р… спокойной ночи', 'Зевает… мур']) : pick(KITTEN_SAYS)));
         return;
       }
       if (word) Voice.tap(word);
@@ -632,6 +661,9 @@
     };
     var night = roomIsNight();
     var lampOn = !S.lampOff;
+    roomKit = k;
+    var kitImg = ROOM.kitten || IMG.main, kitPos = pos(k);
+    if (night && ROOM.poses && ROOM.poses.sleep) { kitImg = ROOM.poses.sleep.img; kitPos = pos(poseSlot(k, ROOM.poses.sleep)); }
     return '<div class="room' + (ROOM.bg ? ' has-bg' : '') + (night ? ' night' : '') + '"' + bg + ' role="img" aria-label="' + esc(desc) + '">' +
       items.map(function (it) {
         var v = variantOf(it);
@@ -640,7 +672,7 @@
         return '<div class="rpiece' + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(it.slot, v.slot) + '">' + pieceHTML(it, v) +
           (lit && L.glow ? '<i class="rglow" style="top:' + L.y + '%;--gw:' + L.size + '"></i>' : '') + '</div>';
       }).join('') +
-      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + '" data-id="kitten" style="' + pos(k) + '"><img src="' + (ROOM.kitten || IMG.main) + '" alt=""></div>' +
+      '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (night ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
       '<div class="room-dark" aria-hidden="true"></div>' +
       (front ? '<div class="rpiece rbed-front" data-id="bed" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
       '</div>';
@@ -1027,6 +1059,7 @@
       '<div class="page-head"><h1>Уголок</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
       '<p class="page-lead">' + lead + '</p>' +
       '<div class="room-wrap play" id="scene">' + roomSceneHTML() + modeBtnHTML() + '</div>' +
+      '<div class="preload-poses" aria-hidden="true">' + Object.keys(ROOM.poses || {}).map(function (n) { return '<img src="' + ROOM.poses[n].img + '" alt="">'; }).join('') + '</div>' +
       (open.length ? '<p class="room-hint">Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
       '<p class="room-next">' + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
       '<div class="section-head"><h2>Вещи</h2><span class="meta">' + open.length + ' из ' + (ROOM.items.length + ROOM.bonus.length) + '</span></div>' +
