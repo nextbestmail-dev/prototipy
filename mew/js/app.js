@@ -689,7 +689,7 @@
   }
 
   function tabbar(active) {
-    return '<nav class="tabbar" aria-label="Разделы">' + sil(4, 'sil-peek') +
+    return '<nav class="tabbar" aria-label="Разделы">' +
       '<button class="tab" data-tab="home"' + (active === 'home' ? ' aria-current="page"' : '') + '>' + icon('key') + 'Секреты</button>' +
       '<button class="tab" data-tab="room"' + (active === 'room' ? ' aria-current="page"' : '') + '>' + icon('house') + 'Уголок' +
       (roomHasNew() && active !== 'room' ? '<span class="tab-dot" aria-label="Есть новая вещь"></span>' : '') + '</button>' +
