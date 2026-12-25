@@ -1,4 +1,4 @@
-/* MEW (My English Way, «Мяу — магия языковых удач») — сама игра: экраны, задания, звук, сохранение прогресса в телефоне. */
+/* MEW (My English Way, «Мяу! Английский с котёнком») — сама игра: экраны, задания, звук, сохранение прогресса в телефоне. */
 (function () {
   'use strict';
 
@@ -473,11 +473,11 @@
       '<div class="welcome-photo"><img src="' + IMG.main + '" alt="Котёнок сидит на пледе"></div>' +
       '<div class="welcome-body">' +
       '<h1 class="brand">MEW</h1>' +
-      '<p class="brand-sub"><span lang="en">My English Way</span><span>Мяу — магия языковых удач</span></p>' +
-      '<p class="lead">Котёнок нашёл в доме секреты английского — несколько простых правил. Поищем их вместе?</p>' +
+      '<p class="brand-sub"><span lang="en">My English Way</span><span>Мяу! Английский с котёнком</span></p>' +
+      '<p class="lead">В английском всего несколько секретов. Узнай их вместе с котёнком — и сможешь прочитать почти любое слово. А за звёзды котёнок получает вещи для своего уголка.</p>' +
       '<div class="facts"><span class="fact">по 3 минуты</span><span class="fact">без двоек</span><span class="fact">без таймеров</span></div>' +
       '<div class="spacer"></div>' +
-      '<button class="btn btn-primary" id="go">Начать</button></div>', 'welcome');
+      '<button class="btn btn-primary" id="go">Познакомиться с котёнком</button></div>', 'welcome');
     $('#go', el).onclick = function () { Sfx.tap(); renderName(true); };
   }
 
