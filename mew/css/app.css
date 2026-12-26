@@ -1842,3 +1842,30 @@ body::-webkit-scrollbar-track { background: transparent; }
 .room-wrap.editing .rpiece.held > img { animation: none; }
 .room-wrap.editing::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--verb-bg); pointer-events: none; z-index: 30; }
 @keyframes wiggle { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+/* задание из жизни: фото и «Покажи маме» */
+.life-photo { width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; box-shadow: var(--shadow-1); }
+.life-wait { padding: 12px 14px; border-radius: 16px; background: var(--gold-tint); color: var(--ink); font-size: 15.5px; line-height: 1.4; }
+.life-wait b { color: var(--gold-ink); }
+.life-card .btn-soft .icon { width: 20px; height: 20px; }
+/* мамин код */
+.pin-sheet { text-align: center; }
+.pin-dots { display: flex; justify-content: center; gap: 16px; margin: 18px 0 4px; }
+.pin-dots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-3); transition: background-color .15s ease; }
+.pin-dots i.on { background: var(--ink); box-shadow: none; }
+.pin-msg { min-height: 22px; font-size: 14.5px !important; color: var(--rose-ink) !important; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 280px; margin: 6px auto 0; }
+.pin-key { height: 58px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 24px; font-weight: 650; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+.pin-key:active { transform: scale(.96); background: var(--bg-deep); }
+.pin-key .icon { width: 22px; height: 22px; }
+/* раздел «Для мамы» */
+.mom-wait { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--gold-tint); margin: 6px 0 4px; }
+.mom-wait p { margin: 0; }
+.mom-sub { font-size: 16px; margin: 14px 0 8px; }
+.mom-album { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mom-shot { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); }
+.mom-shot img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.mom-big { width: 100%; border-radius: 16px; margin-bottom: 8px; }
+/* коробка с подарком в комнате */
+.rgift img { animation: gift-bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes gift-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4%) rotate(-2deg); } }

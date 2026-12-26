@@ -48,7 +48,8 @@
 
   function fresh() {
     return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
-      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false, roomHide: [], roomPos: {} };
+      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false, roomHide: [], roomPos: {},
+      lifeWait: false, lifePhoto: '', lifeAlbum: [], parentPin: '', pinResetAt: 0 };
   }
   function load() {
     try {
@@ -95,6 +96,7 @@
 
   var ICONS = {
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     move: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
     speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -706,7 +708,7 @@
       if (!roomEdit || d || (e.pointerType === 'mouse' && e.button !== 0)) return;
       if (e.target.closest('.room-mode, .room-pan')) return;
       var room = $('.room', wrap);
-      var hit = pieceAt(room, e.clientX, e.clientY, function (p) { return p.classList.contains('rkitten'); });
+      var hit = pieceAt(room, e.clientX, e.clientY, function (p) { return p.classList.contains('rkitten') || p.classList.contains('rgift'); });
       if (!hit) return;
       e.preventDefault();
       e.stopPropagation();
@@ -741,6 +743,13 @@
       var hit = pieceAt(room, e.clientX, e.clientY);
       if (!hit) return;
       var id = hit.dataset.id;
+      if (id === 'gift') {
+        var gb = room.getBoundingClientRect();
+        hit.classList.remove('act-hop'); void hit.offsetWidth; hit.classList.add('act-hop');
+        Sfx.note(880, 0, 0.08, 'sine', 0.05);
+        roomSay(room, e.clientX - gb.left, e.clientY - gb.top, 'Подарок! Откроется, когда мама подтвердит задание из жизни');
+        return;
+      }
       var it = id === 'kitten' ? null : ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
       var word = it ? (it.en || '') : (ROOM.kittenEn || 'kitten');
       var ru = it ? it.title.toLowerCase() : catName();
@@ -875,6 +884,14 @@
   }
 
   function roomHidden() { return Array.isArray(S.roomHide) ? S.roomHide : []; }
+  /* подарок за задание из жизни стоит в коробке, пока мама не подтвердит */
+  function giftWaiting() { return !!S.lifeWait && lifePending() && S.lifeDone < ROOM.bonus.length; }
+  var GIFT_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">' +
+    '<path d="M50 30c-8-16-28-18-26-6 1 7 14 8 26 6zM50 30c8-16 28-18 26-6-1 7-14 8-26 6z" fill="#E7AFA3" stroke="#C98C80" stroke-width="2"/>' +
+    '<rect x="14" y="44" width="72" height="48" rx="6" fill="#F3E7D6" stroke="#D9C4A8" stroke-width="2"/>' +
+    '<rect x="8" y="30" width="84" height="18" rx="5" fill="#FBF2E6" stroke="#D9C4A8" stroke-width="2"/>' +
+    '<rect x="44" y="30" width="12" height="62" fill="#E7AFA3"/>' +
+    '<path d="M14 58h72" stroke="#E9D9C2" stroke-width="2"/></svg>');
   /* вещи можно переставить: S.roomPos[id] = { l, b } (на полу) или { l, t } (на стене).
      Переставленная вещь на полу: чем ниже стоит, тем ближе к нам — выше слой. */
   function roomPosMap() { return S.roomPos && typeof S.roomPos === 'object' ? S.roomPos : (S.roomPos = {}); }
@@ -940,6 +957,7 @@
       }).join('') +
       '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (kitSleep ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
       (front ? '<div class="rpiece rbed-front" data-id="bed" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
+      (giftWaiting() ? '<div class="rpiece rgift shadow" data-id="gift" style="' + pos({ l: 136, b: 3, w: 12, z: 9 }) + '"><img src="' + GIFT_IMG + '" alt="Подарок ждёт маму"></div>' : '') +
       '<div class="room-dark" aria-hidden="true"></div>' +
       '</div></div>';
   }
@@ -1230,7 +1248,7 @@
       b.onclick = function () { Sfx.tap(); startStep(ruleById(b.dataset.r), +b.dataset.i); };
     });
     if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); renderRoom(); };
-    if ($('#lifeDone', el)) $('#lifeDone', el).onclick = function () { Sfx.tap(); doneLife(); };
+    bindLife(el);
     bindTabs(el);
   }
 
@@ -1271,17 +1289,136 @@
       '</div>' + icon('arrow') + '</button>';
   }
 
+  /* задание из жизни: дочка нажимает «Сделала!» (где надо — сначала фотографирует находку),
+     а подарок открывается только после маминого кода */
+  function lifeItem(i) { var x = ROOM.life[i]; return typeof x === 'string' ? { text: x } : (x || { text: '' }); }
   function lifeCardHTML() {
     if (!lifePending()) return '';
+    var L = lifeItem(S.lifeDone);
     var gift = S.lifeDone < ROOM.bonus.length;
+    var photo = S.lifePhoto ? '<img class="life-photo" src="' + S.lifePhoto + '" alt="Фото находки">' : '';
+    if (S.lifeWait) {
+      return '<div class="life-card wait"><div class="life-head">' + icon('gift') + '<span>Задание из жизни</span></div>' +
+        '<p>' + esc(L.text) + '</p>' + photo +
+        '<div class="life-wait"><b>Покажи маме!</b> ' + (gift ? 'Подарок уже ждёт в уголке, в коробке с бантиком.' : 'Мама подтвердит, что задание сделано.') + '</div>' +
+        '<button class="btn btn-primary" id="lifeMom">Мама: подтвердить</button>' +
+        '<button class="btn btn-text" id="lifeBack">Ещё не сделала</button>' +
+        '<p class="note">Если мамы нет рядом, она подтвердит позже в настройках, в разделе «Для мамы».</p></div>';
+    }
+    var needPhoto = L.photo && !S.lifePhoto;
     return '<div class="life-card"><div class="life-head">' + icon('gift') + '<span>Задание из жизни</span></div>' +
-      '<p>' + esc(ROOM.life[S.lifeDone]) + '</p>' +
-      '<button class="btn btn-primary" id="lifeDone">Сделала!</button>' +
-      (gift ? '<p class="note">За это ' + esc(catName()) + ' получит подарок в уголок.</p>' : '') + '</div>';
+      '<p>' + esc(L.text) + '</p>' +
+      (L.photo ? (photo || '<p class="note">Сфотографируй, что нашла: мама потом посмотрит.</p>') +
+        '<button class="btn btn-soft" id="lifeShot">' + icon('camera') + (S.lifePhoto ? 'Переснять' : 'Сфотографировать') + '</button>' +
+        '<input type="file" id="lifeFile" accept="image/*" capture="environment" hidden>' : '') +
+      '<button class="btn btn-primary" id="lifeDone"' + (needPhoto ? ' disabled' : '') + '>' + (needPhoto ? 'Сначала сфотографируй' : 'Сделала!') + '</button>' +
+      (gift ? '<p class="note">Когда мама подтвердит, ' + esc(catName()) + ' получит подарок в уголок.</p>' : '') + '</div>';
+  }
+  function bindLife(el) {
+    var re = function () { var y = window.scrollY; renderHome(); window.scrollTo(0, y); };
+    if ($('#lifeShot', el)) $('#lifeShot', el).onclick = function () { Sfx.tap(); $('#lifeFile', el).click(); };
+    if ($('#lifeFile', el)) $('#lifeFile', el).onchange = function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (!f) return;
+      shrinkPhoto(f, function (url) {
+        if (!url) { toast('Не получилось открыть фото. Попробуй ещё раз'); return; }
+        S.lifePhoto = url; save(); re();
+      });
+    };
+    if ($('#lifeDone', el)) $('#lifeDone', el).onclick = function () {
+      Sfx.tap();
+      S.lifeWait = true; save();
+      Sfx.note(780, 0, 0.1, 'sine', 0.05);
+      re();
+    };
+    if ($('#lifeBack', el)) $('#lifeBack', el).onclick = function () { Sfx.tap(); S.lifeWait = false; save(); re(); };
+    if ($('#lifeMom', el)) $('#lifeMom', el).onclick = function () { Sfx.tap(); askPin(doneLife); };
+  }
+  /* фото уменьшаем, чтобы влезло в память телефона рядом с прогрессом */
+  function shrinkPhoto(file, cb) {
+    var rd = new FileReader();
+    rd.onerror = function () { cb(''); };
+    rd.onload = function () {
+      var im = new Image();
+      im.onerror = function () { cb(''); };
+      im.onload = function () {
+        var max = 420, k = Math.min(1, max / Math.max(im.width, im.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        try { cb(cv.toDataURL('image/jpeg', 0.62)); } catch (e) { cb(''); }
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  /* мамин код: 4 цифры. Хранится не цифрами, а «отпечатком», чтобы его не было видно в файле прогресса */
+  function pinHash(p) { var h = 5381; p = 'mew:' + p; for (var i = 0; i < p.length; i++) h = ((h << 5) + h + p.charCodeAt(i)) >>> 0; return 'h' + h.toString(36); }
+  function askPin(onOk, mode) {
+    mode = mode || (S.parentPin ? 'check' : 'create');
+    closeSheet();
+    var scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    var sh = document.createElement('div');
+    sh.className = 'sheet pin-sheet';
+    sh.setAttribute('role', 'dialog');
+    sh.setAttribute('aria-label', 'Мамин код');
+    var first = '', val = '';
+    var title = function () {
+      if (mode === 'create') return first ? 'Повторите код' : 'Мама, придумайте код';
+      return 'Мамин код';
+    };
+    var lead = function () {
+      if (mode === 'create') return first ? 'Ещё раз те же 4 цифры.' : '4 цифры, которые знаете только вы. Дочке не показывайте. Код понадобится, чтобы подтверждать задания из жизни.';
+      return 'Мама вводит свой код, и подарок открывается.';
+    };
+    var draw = function (msg) {
+      sh.innerHTML = '<h3>' + esc(title()) + '</h3><p>' + esc(lead()) + '</p>' +
+        '<div class="pin-dots" aria-live="polite">' + [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < val.length ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+        '<p class="pin-msg">' + esc(msg || '') + '</p>' +
+        '<div class="pin-pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(function (k) {
+          if (!k) return '<span></span>';
+          return '<button class="pin-key" data-k="' + k + '" aria-label="' + (k === 'del' ? 'Стереть' : k) + '">' + (k === 'del' ? icon('back') : k) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="sheet-actions"><button class="btn btn-text" id="pin-no">Отмена</button></div>';
+      $('#pin-no', sh).onclick = closeSheet;
+    };
+    var full = function () {
+      if (mode === 'create') {
+        if (!first) { first = val; val = ''; draw(); return; }
+        if (val !== first) { first = ''; val = ''; draw('Коды не совпали. Придумайте ещё раз'); shake($('.pin-dots', sh)); return; }
+        S.parentPin = pinHash(val); save();
+        closeSheet(); toast('Код сохранён'); onOk && onOk();
+        return;
+      }
+      if (pinHash(val) === S.parentPin) { closeSheet(); onOk && onOk(); return; }
+      val = ''; draw('Код неверный. Попроси маму ввести ещё раз'); shake($('.pin-dots', sh)); buzz([30, 40, 30]);
+    };
+    sh.addEventListener('click', function (e) {
+      var b = e.target.closest('.pin-key');
+      if (!b) return;
+      Sfx.tap();
+      var k = b.dataset.k;
+      if (k === 'del') val = val.slice(0, -1);
+      else if (val.length < 4) val += k;
+      draw();
+      if (val.length === 4) setTimeout(full, 160);
+    });
+    draw();
+    document.body.appendChild(scrim);
+    document.body.appendChild(sh);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('show'); }); });
+    scrim.onclick = closeSheet;
   }
 
   function doneLife() {
     var gift = S.lifeDone < ROOM.bonus.length ? ROOM.bonus[S.lifeDone] : null;
+    var album = Array.isArray(S.lifeAlbum) ? S.lifeAlbum : [];
+    album.unshift({ text: lifeItem(S.lifeDone).text, photo: S.lifePhoto || '', at: Date.now() });
+    S.lifeAlbum = album.slice(0, 24);
+    S.lifeWait = false;
+    S.lifePhoto = '';
     S.lifeDone++;
     save();
     Sfx.win();
@@ -1317,7 +1454,8 @@
           }).join('') + '</div>'
           : '<p class="note">' + (bonus ? 'Подарок за задание из жизни' : 'Уже в уголке') + '</p>';
       } else {
-        body = '<p class="note">' + icon('lock') + (bonus ? 'Подарок за задание из жизни' : 'Откроется на ' + it.need + ' ' + starsWord(it.need) + ' · у тебя ' + st) + '</p>';
+        var waitHere = bonus && giftWaiting() && ROOM.bonus.indexOf(it) === S.lifeDone;
+        body = '<p class="note">' + icon(waitHere ? 'gift' : 'lock') + (waitHere ? 'Ждёт, когда мама подтвердит задание' : bonus ? 'Подарок за задание из жизни' : 'Откроется на ' + it.need + ' ' + starsWord(it.need) + ' · у тебя ' + st) + '</p>';
       }
       var hidden = roomHidden().indexOf(it.id) > -1;
       var tog = isOpen ? '<button class="rtoggle" data-hide="' + it.id + '" aria-pressed="' + !hidden + '">' + (hidden ? 'Поставить' : 'Убрать') + '</button>' : '';
@@ -1453,6 +1591,7 @@
       '<div class="page-head"><button class="round-btn" id="back" aria-label="Назад">' + icon('back') + '</button><h1>Настройки</h1></div>' +
       '<div class="set-group"><h2>Котёнок</h2><p>Сейчас котёнка зовут ' + esc(catName()) + '.</p><button class="btn btn-soft" id="rename">Поменять имя</button></div>' +
       (S.kidName ? '<div class="set-group"><h2>' + gk('Друг', 'Подруга') + ' котёнка</h2><p>Сейчас ' + gk('друга', 'подругу') + ' зовут ' + esc(kidName()) + '.</p><button class="btn btn-soft" id="rekid">Поменять имя ' + gk('друга', 'подруги') + '</button></div>' : '') +
+      momHTML() +
       '<div class="set-group"><h2>Звук</h2><p>Английские слова произносит голос телефона. Если ничего не слышно, проверь, не включён ли беззвучный режим.</p>' +
       '<button class="btn btn-soft" id="test">' + icon('speaker') + 'Проверить голос</button>' +
       '<button class="btn btn-soft" id="mute">Звуки ответов: ' + (S.mute ? 'выключены' : 'включены') + '</button>' +
@@ -1466,6 +1605,7 @@
       '<div class="set-group"><h2>Начать заново</h2><p>Сотрёт звёзды, секреты и оценки на этом телефоне.</p>' +
       '<button class="btn btn-text danger" id="reset">Стереть прогресс</button></div>' + sil(3, 'sil-end'), 'settings');
     $('#back', el).onclick = function () { Sfx.tap(); renderHome(); };
+    bindMom(el);
     $('#rename', el).onclick = function () { Sfx.tap(); renderName(false); };
     if (S.kidName) $('#rekid', el).onclick = function () { Sfx.tap(); renderKid(renderSettings, renderSettings); };
     $('#test', el).onclick = function () { Voice.speak('Hello! I am ' + catName() + '.', $('#test', el)); };
@@ -1481,6 +1621,59 @@
         renderWelcome();
       });
     };
+  }
+
+  /* раздел «Для мамы»: подтвердить задание, мамин код, альбом находок */
+  function momHTML() {
+    var h = '<div class="set-group mom"><h2>Для мамы</h2>' +
+      '<p>Подарок за задание из жизни открывается только после маминого кода.</p>';
+    if (S.lifeWait && lifePending()) {
+      var L = lifeItem(S.lifeDone);
+      h += '<div class="mom-wait"><b>Ждёт проверки:</b><p>' + esc(L.text) + '</p>' +
+        (S.lifePhoto ? '<img class="life-photo" src="' + S.lifePhoto + '" alt="Фото находки">' : '') +
+        '<button class="btn btn-primary" id="momOk">Подтвердить задание</button></div>';
+    }
+    h += S.parentPin
+      ? '<button class="btn btn-soft" id="momPin">Сменить код</button><button class="btn btn-text" id="momForgot">Забыла код</button>'
+      : '<p class="note">Код ещё не задан. Игра попросит придумать его при первой проверке.</p><button class="btn btn-soft" id="momPin">Задать код</button>';
+    if (S.pinResetAt) h += '<p class="note">Код сбрасывали ' + new Date(S.pinResetAt).toLocaleDateString('ru-RU') + '.</p>';
+    var album = (Array.isArray(S.lifeAlbum) ? S.lifeAlbum : []).filter(function (a) { return a.photo; });
+    if (album.length) {
+      h += '<h3 class="mom-sub">Альбом находок</h3><div class="mom-album">' + album.map(function (a, i) {
+        return '<button class="mom-shot" data-a="' + i + '"><img src="' + a.photo + '" alt=""><span>' + new Date(a.at).toLocaleDateString('ru-RU') + '</span></button>';
+      }).join('') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function bindMom(el) {
+    var y = function () { var s = window.scrollY; renderSettings(); window.scrollTo(0, s); };
+    if ($('#momOk', el)) $('#momOk', el).onclick = function () { Sfx.tap(); askPin(doneLife); };
+    if ($('#momPin', el)) $('#momPin', el).onclick = function () {
+      Sfx.tap();
+      if (!S.parentPin) askPin(y, 'create');
+      else askPin(function () { setTimeout(function () { askPin(y, 'create'); }, 60); }, 'check');
+    };
+    if ($('#momForgot', el)) $('#momForgot', el).onclick = function () {
+      Sfx.tap();
+      askConfirm('Сбросить мамин код?', 'Код сотрётся, при следующей проверке игра попросит придумать новый. В этом разделе останется отметка, что код сбрасывали.', 'Сбросить', function () {
+        S.parentPin = ''; S.pinResetAt = Date.now(); save(); y();
+      });
+    };
+    var album = (Array.isArray(S.lifeAlbum) ? S.lifeAlbum : []).filter(function (a) { return a.photo; });
+    $$('.mom-shot', el).forEach(function (b) {
+      b.onclick = function () {
+        var a = album[+b.dataset.a];
+        if (!a) return;
+        closeSheet();
+        var scrim = document.createElement('div'); scrim.className = 'scrim';
+        var sh = document.createElement('div'); sh.className = 'sheet';
+        sh.innerHTML = '<img class="mom-big" src="' + a.photo + '" alt="Фото находки"><p>' + esc(a.text) + '</p><p class="note">' + new Date(a.at).toLocaleDateString('ru-RU') + '</p>' +
+          '<div class="sheet-actions"><button class="btn btn-primary" id="mb-ok">Закрыть</button></div>';
+        document.body.appendChild(scrim); document.body.appendChild(sh);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('show'); }); });
+        $('#mb-ok', sh).onclick = closeSheet; scrim.onclick = closeSheet;
+      };
+    });
   }
 
   /* ---------- прогресс в файл и из файла ---------- */
