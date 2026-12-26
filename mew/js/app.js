@@ -2386,39 +2386,59 @@
     },
 
     /* инструмент чинит предложение: «?», «не» или смена героя.
+       На экране «Было», понятная кнопка, потом «Стало» — изменённое подсвечено, на месте сломанного пустое окошко.
        before — как было, after — как стало (broken — номер сломанного блока), options — чем починить */
     fix: function (t, body, api) {
       var tool = t.tool || {};
-      var key = tool.label
-        ? '<span class="key" lang="en">' + esc(tool.label) + '</span>' + esc(tool.text || '')
-        : '<span class="key" lang="en">' + esc(t.before[0][0]) + '</span>' + icon('arrow') + '<span class="key" lang="en">' + esc(t.after[0][0]) + '</span>';
-      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt || 'Нажми на инструмент и почини предложение.') + '</p>' +
-        '<div id="st">' + sentenceRow(t.before) + '</div>' +
-        '<div class="center"><button class="tool" id="tl">' + key + '</button></div><div id="q"></div>');
+      var swap = !tool.label;
+      var from = t.before[0][0], to = t.after[0][0];
+      var btnHTML = swap
+        ? '<span class="fix-btn-text">' + esc(tool.text || 'Поменять «кто»') + '</span><span class="fix-keys"><span class="key" lang="en">' + esc(from) + '</span>' + icon('arrow') + '<span class="key" lang="en">' + esc(to) + '</span></span>'
+        : '<span class="key big" lang="en">' + esc(tool.label) + '</span><span class="fix-btn-text">' + esc(tool.text || '') + '</span>';
+      var prompt = t.prompt || (swap ? 'Нажми на кнопку: поменяем, кто в предложении.' : tool.label === '?' ? 'Нажми на кнопку: сделаем из фразы вопрос.' : 'Нажми на кнопку: скажем «не».');
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(prompt) + '</p>' +
+        '<div class="fix-line"><span class="fix-tag">Было</span>' + sentenceRow(t.before) + '</div>' +
+        '<div class="center" id="tlw"><button class="fix-btn" id="tl">' + btnHTML + '</button></div><div id="st"></div><div id="q"></div>');
       api.foot('');
       var end = t.end || '.';
-      var words = function (fixed) {
-        return t.after.map(function (b, i) { return i === t.broken ? (fixed ? t.answer : '') : b[0]; });
+      var low = function (x) { return String(x).toLowerCase(); };
+      /* что поменялось по сравнению с «Было»: новое слово, изменённое (новые буквы подсвечены) или то же */
+      var mark = function (b) {
+        var same = t.before.filter(function (x) { return x[1] === b[1]; })[0];
+        if (!same) return { cls: 'changed', html: esc(b[0]) };
+        var o = low(same[0]), n = low(b[0]);
+        if (o === n) return { cls: '', html: esc(b[0]) };
+        if (n.indexOf(o) === 0) return { cls: 'changed', html: esc(b[0].slice(0, o.length)) + '<mark>' + esc(b[0].slice(o.length)) + '</mark>' };
+        return { cls: 'changed', html: esc(b[0]) };
       };
       var row = function (fixed) {
         return '<div class="en-line"><div class="sentence">' + t.after.map(function (b, i) {
-          if (i !== t.broken) return blkHTML(b[0], b[1], 'in');
-          return fixed ? blkHTML(t.answer, b[1], 'fixed') : '<span class="blk broken" id="br">?<small>' + (C.roles[b[1]] || '') + '</small></span>';
-        }).join('') + '<span class="end-mark">' + esc(end === '.' ? '' : end) + '</span></div></div>';
+          var label = C.roles[b[1]] || '';
+          if (i === t.broken) {
+            return fixed ? blkHTML(t.answer, b[1], 'fixed')
+              : '<span class="blk empty ' + b[1] + '" id="br"><span class="slot"></span><small>' + label + '</small></span>';
+          }
+          var m = mark(b);
+          return '<span class="blk ' + b[1] + (m.cls ? ' ' + m.cls : '') + ' in" lang="en"><span>' + m.html + '</span>' + (label ? '<small>' + label + '</small>' : '') + '</span>';
+        }).join('') + (end !== '.' ? '<span class="end-mark">' + esc(end) + '</span>' : '') + '</div></div>';
       };
+      var brokenRole = t.after[t.broken][1];
+      var question = t.question || (brokenRole === 'help' ? 'Какой помощник нужен?'
+        : swap ? 'Теперь «кто» — ' + to + '. Какое действие нужно?' : 'Какое теперь действие?');
       $('#tl', body).onclick = function () {
         Sfx.tap();
-        this.disabled = true;
-        $('#st', body).innerHTML = row(false);
+        $('#tlw', body).remove();
+        $('#st', body).innerHTML = '<div class="fix-line now"><span class="fix-tag">Стало</span>' + row(false) + '</div>';
         var q = $('#q', body);
-        q.innerHTML = '<p class="prompt" style="margin-bottom:12px">' + esc(t.question || 'Что-то сломалось. Как теперь правильно?') + '</p>' +
+        q.innerHTML = '<p class="prompt" style="margin-bottom:12px">' + esc(question) + '</p>' +
           optsHTML(t.options.map(function (x) { return { text: x }; }), true);
         var opts = t.options.map(function (x) {
           return x === t.answer ? { ok: true, why: t.why } : { why: t.hint || R.r.hint || 'Попробуй другой вариант.' };
         });
         bindOptions(q, opts, api, function (o) {
-          $('#st', body).innerHTML = row(true);
-          var sentence = capFirst(words(true).join(' ').replace(/\s+/g, ' ').trim()) + end;
+          $('#st', body).innerHTML = '<div class="fix-line now"><span class="fix-tag">Стало</span>' + row(true) + '</div>';
+          var words = t.after.map(function (b, i) { return i === t.broken ? t.answer : b[0]; });
+          var sentence = capFirst(words.join(' ').replace(/\s+/g, ' ').trim()) + end;
           return { answer: sentence, text: o.why, say: sentence };
         });
         q.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

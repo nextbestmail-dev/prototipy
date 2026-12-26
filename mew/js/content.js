@@ -1575,11 +1575,11 @@ window.CONTENT = {
         },
         {
           id: 'workshop',
-          intro: 'Твой инструмент — смена героя. Меняешь «кто», и действие ломается. Почини его.',
+          intro: 'Твой инструмент — смена героя. Нажимаешь кнопку, «кто» меняется, и действие ломается. Почини его.',
           tasks: [
             { type: 'fix', before: [['I', 'who'], ['like', 'verb'], ['milk', 'obj']], after: [['She', 'who'], ['like', 'verb'], ['milk', 'obj']], broken: 1, options: ['like', 'likes'], answer: 'likes', why: 'she — одна, значит хвостик: likes.', review: true },
             { type: 'fix', before: [['She', 'who'], ['eats', 'verb'], ['fish', 'obj']], after: [['We', 'who'], ['eats', 'verb'], ['fish', 'obj']], broken: 1, options: ['eat', 'eats'], answer: 'eat', why: 'we — это много, хвостик отваливается: eat.', review: true },
-            { type: 'fix', before: [['The cat', 'who'], ['drinks', 'verb'], ['milk', 'obj']], after: [['The cats', 'who'], ['drinks', 'verb'], ['milk', 'obj']], broken: 1, options: ['drink', 'drinks'], answer: 'drink', why: 'cats — много котов. Хвостик s теперь у котов, а у действия его нет.', review: true },
+            { type: 'fix', before: [['The cat', 'who'], ['drinks', 'verb'], ['milk', 'obj']], tool: { text: 'Сделать котов много' }, question: 'Котов стало много. Какое теперь действие?', after: [['The cats', 'who'], ['drinks', 'verb'], ['milk', 'obj']], broken: 1, options: ['drink', 'drinks'], answer: 'drink', why: 'cats — много котов. Хвостик s теперь у котов, а у действия его нет.', review: true },
             { type: 'fix', before: [['We', 'who'], ['cook', 'verb'], ['soup', 'obj']], after: [['Mom', 'who'], ['cook', 'verb'], ['soup', 'obj']], broken: 1, options: ['cook', 'cooks'], answer: 'cooks', why: 'Мама одна, как she: cooks.', review: true },
             { type: 'fix', before: [['You', 'who'], ['make', 'verb'], ['tea', 'obj']], after: [['He', 'who'], ['make', 'verb'], ['tea', 'obj']], broken: 1, options: ['make', 'makes'], answer: 'makes', why: 'he — один, значит makes.', review: true },
             {
