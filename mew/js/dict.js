@@ -4,6 +4,8 @@
 window.DICT = {
   like: 'любить', likes: 'любит', eat: 'есть', drink: 'пить', cooks: 'готовит', soup: 'суп', cheese: 'сыр',
   tea: 'чай', make: 'делать', makes: 'делает', mom: 'мама', dad: 'папа', kitchen: 'кухня',
+  cups: 'чашки', plate: 'тарелка', plates: 'тарелки', spoon: 'ложка', spoons: 'ложки', dish: 'миска', dishes: 'миски', glass: 'стакан', glasses: 'стаканы',
+  knives: 'ножи', two: 'два', four: 'четыре', sees: 'видит', apple: 'яблоко', apples: 'яблоки', swim: 'плавать', washes: 'моет', on: 'на',
   action: 'действие', baby: 'малыш', back: 'назад', bay: 'залив', bead: 'бусина', beat: 'бить',
   bet: 'спорить', bid: 'ставка', bird: 'птица', bit: 'кусочек', bite: 'кусать', boat: 'лодка',
   bone: 'кость', book: 'книга', boot: 'ботинок', box: 'коробка', boxes: 'коробки', boy: 'мальчик',

@@ -1920,3 +1920,6 @@ body::-webkit-scrollbar-track { background: transparent; }
   20% { opacity: .9; }
   100% { transform: translate(6px, -46px) scale(2.2); opacity: 0; }
 }
+.blk.num { background: #F5E1D2; color: #7A4A26; }
+/* хвостик внутри слова (cups, boxes) — без отступов, прямо в слове */
+.hl.suf { padding: 0 1px; margin: 0; border-radius: 3px; }

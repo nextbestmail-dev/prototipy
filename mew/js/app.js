@@ -2217,7 +2217,8 @@
         '<p class="tg-hint" style="margin-top:0">Нажми, чтобы послушать ещё раз</p>' +
         optsHTML(t.options.map(function (w) { return { text: w }; }), true));
       var opts = t.options.map(function (w) {
-        if (t.why) return w === a ? { ok: true, why: t.why } : { why: t.hint || 'Послушай ещё раз и вспомни секрет.' };
+        /* ru — на слух варианты одинаковые, выбирают по смыслу: как это слово пишется по-настоящему */
+        if (t.why) return w === a ? { ok: true, why: t.why } : { why: t.hint || (t.ru ? 'Звучит так же, но «' + t.ru + '» так не пишут. Вспомни секрет.' : 'Послушай ещё раз и вспомни секрет.') };
         if (w === a) {
           return { ok: true, why: longA ? a + ': на конце волшебная e, гласная звучит «по имени».' : a + ': на конце нет e, гласная короткая.' };
         }
@@ -2602,7 +2603,7 @@
       body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div class="groups">' +
         t.groups.map(function (g) {
           return '<div class="group">' + g.map(function (s) {
-            var html = esc(s).replace(new RegExp(t.hl || '\\b(am|is|are)\\b'), '<span class="hl">$1</span>');
+            var html = esc(s).replace(new RegExp(t.hl || '\\b(am|is|are)\\b'), '<span class="hl' + (t.suffix ? ' suf' : '') + '">$1</span>');
             return sayBtn(s, html, 'small');
           }).join('') + '</div>';
         }).join('') + '</div>');

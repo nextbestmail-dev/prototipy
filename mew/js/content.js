@@ -17,7 +17,8 @@ window.CONTENT = {
     what: 'какой',
     where: 'где',
     when: 'когда',
-    help: 'помощник'
+    help: 'помощник',
+    num: 'сколько'
   },
 
   steps: {
@@ -462,8 +463,8 @@ window.CONTENT = {
             { type: 'toggle', parts: ['s', 'ort'], key: 'h', target: 'short', why: 'sh — «ш»: short, короткий.', hint: 'Послушай: в начале «с» или «ш»?', review: true },
             { type: 'toggle', parts: ['c', 'op'], key: 'h', on: true, target: 'cop', why: 'Без h c звучит «к»: cop.', hint: 'В нужном слове в начале «к».' },
             { type: 'toggle', parts: ['s', 'ake'], key: 'h', target: 'shake', why: 'sh — «ш», а волшебная e делает a «эй»: shake.', hint: 'Послушай начало нужного слова.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'duck', options: ['duk', 'duck'], answer: 'duck', why: 'После короткой гласной звук «к» в конце пишут ck: duck, back, sock.', hint: 'Вспомни секрет: «к» после короткой гласной пишут двумя буквами.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'phone', options: ['fone', 'phone'], answer: 'phone', why: 'В phone звук «ф» пишут ph. Так же в photo и dolphin.', hint: 'Вспомни команду, которая звучит «ф».', review: true }
+            { type: 'listen', ru: 'утка', prompt: 'Это слово значит «утка». Как оно пишется по-настоящему?', say: 'duck', options: ['duk', 'duck'], answer: 'duck', why: 'После короткой гласной звук «к» в конце пишут ck: duck, back, sock.', hint: 'Вспомни секрет: «к» после короткой гласной пишут двумя буквами.', review: true },
+            { type: 'listen', ru: 'телефон', prompt: 'Это слово значит «телефон». Как оно пишется по-настоящему?', say: 'phone', options: ['fone', 'phone'], answer: 'phone', why: 'В phone звук «ф» пишут ph. Так же в photo и dolphin.', hint: 'Вспомни команду, которая звучит «ф».', review: true }
           ]
         },
         {
@@ -701,8 +702,8 @@ window.CONTENT = {
             { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'night', silent: [2, 3], why: 'gh молчит, а i звучит «ай»: night — «найт».', hint: 'Подсказка: немые буквы стоят рядом, в середине слова.', review: true },
             { type: 'tapletter', word: 'walk', silent: [2], why: 'В walk и talk буква l молчит.', hint: 'Послушай: «уок». Какой буквы не слышно?' },
             { type: 'rule' },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'knee', options: ['nee', 'knee'], answer: 'knee', why: 'knee: в начале немая k.', hint: 'Вспомни: перед n в начале часто прячется немая k.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'climb', options: ['clime', 'climb'], answer: 'climb', why: 'climb: b на конце после m молчит.', hint: 'Вспомни сочетание mb на конце.', review: true }
+            { type: 'listen', ru: 'колено', prompt: 'Это слово значит «колено». Как оно пишется по-настоящему?', say: 'knee', options: ['nee', 'knee'], answer: 'knee', why: 'knee: в начале немая k.', hint: 'Вспомни: перед n в начале часто прячется немая k.', review: true },
+            { type: 'listen', ru: 'карабкаться', prompt: 'Это слово значит «карабкаться». Как оно пишется по-настоящему?', say: 'climb', options: ['clime', 'climb'], answer: 'climb', why: 'climb: b на конце после m молчит.', hint: 'Вспомни сочетание mb на конце.', review: true }
           ]
         },
         {
@@ -715,8 +716,8 @@ window.CONTENT = {
             { type: 'tapletter', word: 'hour', silent: [0], why: 'В hour h молчит, слово звучит как our.', hint: 'Послушай: в начале есть «х»?', review: true },
             { type: 'tapletter', word: 'listen', silent: [3], why: 'В listen t молчит: «лисн».', review: true },
             { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'knock', silent: [0], why: 'k в начале молчит, а ck на конце — один звук «к». Так что здесь немая только первая k.', hint: 'Подсказка: ck на конце — это команда, она звучит «к».' },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'light', options: ['lite', 'light'], answer: 'light', why: 'Звук «ай» перед t часто пишут igh: light, night, right.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'knock', options: ['nock', 'knock'], answer: 'knock', why: 'knock: немая k в начале и команда ck на конце.', review: true }
+            { type: 'listen', ru: 'свет', prompt: 'Это слово значит «свет». Как оно пишется по-настоящему?', say: 'light', options: ['lite', 'light'], answer: 'light', why: 'Звук «ай» перед t часто пишут igh: light, night, right.', review: true },
+            { type: 'listen', ru: 'стучать', prompt: 'Это слово значит «стучать». Как оно пишется по-настоящему?', say: 'knock', options: ['nock', 'knock'], answer: 'knock', why: 'knock: немая k в начале и команда ck на конце.', review: true }
           ]
         },
         {
@@ -814,7 +815,7 @@ window.CONTENT = {
             { type: 'toggle', parts: ['go', 't'], key: 'a', on: true, target: 'got', why: 'Без a o звучит коротко: got.', hint: 'В нужном слове o звучит коротко.', review: true },
             { type: 'toggle', parts: ['be', 't'], key: 'a', target: 'beat', why: 'ea — «и»: beat, бить.', hint: 'В нужном слове долгое «и».', review: true },
             { type: 'toggle', parts: ['fe', 'd'], key: 'e', on: true, target: 'fed', why: 'Одна e — короткий звук: fed.', hint: 'В нужном слове звук короткий.' },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'day', options: ['dai', 'day'], answer: 'day', why: 'На конце слова «эй» пишут ay: day, play, say. В середине — ai: rain.', hint: 'Вспомни: ai живёт в середине слова, а на конце кто?', review: true },
+            { type: 'listen', ru: 'день', prompt: 'Это слово значит «день». Как оно пишется по-настоящему?', say: 'day', options: ['dai', 'day'], answer: 'day', why: 'На конце слова «эй» пишут ay: day, play, say. В середине — ai: rain.', hint: 'Вспомни: ai живёт в середине слова, а на конце кто?', review: true },
             { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'tree', options: ['tre', 'tree'], answer: 'tree', why: 'Долгое «и» на конце часто пишут ee: tree, see, bee.', hint: 'Одна e на конце обычно молчит. А тут звук долгий.', review: true }
           ]
         },
@@ -924,7 +925,7 @@ window.CONTENT = {
             { type: 'toggle', parts: ['sho', 't'], key: 'r', target: 'short', why: 'or — «о-о»: short, короткий.', hint: 'В нужном слове долгое «о-о».', review: true },
             { type: 'toggle', parts: ['bu', 'n'], key: 'r', target: 'burn', why: 'ur — как «ё» без «й»: burn, гореть.', hint: 'Послушай нужное слово ещё раз.' },
             { type: 'listen', prompt: 'Какое слово ты слышишь?', say: 'park', options: ['pack', 'park'], answer: 'park', why: 'park: ar — долгое «а-а».', hint: 'Послушай: «э» или «а-а»?', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'girl', options: ['gerl', 'girl'], answer: 'girl', why: 'er, ir и ur звучат одинаково, поэтому написание приходится запоминать: girl, bird, first.', hint: 'Вспомни слово bird: там та же буква.', review: true }
+            { type: 'listen', ru: 'девочка', prompt: 'Это слово значит «девочка». Как оно пишется по-настоящему?', say: 'girl', options: ['gerl', 'girl'], answer: 'girl', why: 'er, ir и ur звучат одинаково, поэтому написание приходится запоминать: girl, bird, first.', hint: 'Вспомни слово bird: там та же буква.', review: true }
           ]
         },
         {
@@ -1046,8 +1047,8 @@ window.CONTENT = {
             { type: 'toggle', parts: ['stag', ''], key: 'e', target: 'stage', why: 'g перед e — «дж»: stage, сцена.', hint: 'Послушай конец нужного слова.', review: true },
             { type: 'toggle', parts: ['rac', ''], key: 'e', target: 'race', why: 'c перед e — «с»: race, гонка.', hint: 'В нужном слове на конце «с».' },
             { type: 'toggle', parts: ['cag', ''], key: 'e', target: 'cage', why: 'В cage сразу два хамелеона: c перед a — «к», g перед e — «дж». cage, клетка.', hint: 'Послушай конец нужного слова.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'city', options: ['sity', 'city'], answer: 'city', why: 'Звук «с» перед i часто пишут c: city, circle.', hint: 'Вспомни хамелеона, который перед i звучит «с».', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'happy', options: ['happi', 'happy'], answer: 'happy', why: '«и» на конце длинного слова обычно пишут y: happy, funny, baby.', hint: 'Вспомни, какая буква на конце длинного слова звучит «и».', review: true }
+            { type: 'listen', ru: 'город', prompt: 'Это слово значит «город». Как оно пишется по-настоящему?', say: 'city', options: ['sity', 'city'], answer: 'city', why: 'Звук «с» перед i часто пишут c: city, circle.', hint: 'Вспомни хамелеона, который перед i звучит «с».', review: true },
+            { type: 'listen', ru: 'счастливый', prompt: 'Это слово значит «счастливый». Как оно пишется по-настоящему?', say: 'happy', options: ['happi', 'happy'], answer: 'happy', why: '«и» на конце длинного слова обычно пишут y: happy, funny, baby.', hint: 'Вспомни, какая буква на конце длинного слова звучит «и».', review: true }
           ]
         },
         {
@@ -1298,7 +1299,7 @@ window.CONTENT = {
             { type: 'toggle', parts: ['read', ''], key: 'ing', target: 'reading', why: 'reading: хвост -ing, «инг».', hint: 'В нужном слове на конце «инг».' },
             { type: 'toggle', parts: ['clean', ''], key: 'ed', target: 'cleaned', why: 'cleaned, убрал: тут -ed звучит просто «д».', hint: 'Послушай конец нужного слова.', review: true },
             { type: 'tapletter', word: 'little', silent: [5], why: 'В хвосте -le буква e молчит: little — «литл».', hint: 'Послушай конец слова.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'station', options: ['stashun', 'station'], answer: 'station', why: 'Звук «шн» на конце пишут -tion: station, action, nation.', hint: 'Вспомни хвост, который звучит «шн».', review: true }
+            { type: 'listen', ru: 'станция', prompt: 'Это слово значит «станция». Как оно пишется по-настоящему?', say: 'station', options: ['stashun', 'station'], answer: 'station', why: 'Звук «шн» на конце пишут -tion: station, action, nation.', hint: 'Вспомни хвост, который звучит «шн».', review: true }
           ]
         },
         {
@@ -1401,8 +1402,8 @@ window.CONTENT = {
               ]
             },
             { type: 'rule' },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'said', options: ['sed', 'said'], answer: 'said', why: 'Звучит «сэд», а пишется said. Нарушитель!', hint: 'Вспомни нарушителя с ai.', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'does', options: ['duz', 'does'], answer: 'does', why: 'Звучит «даз», а пишется does.', hint: 'Это слово начинается с do.', review: true }
+            { type: 'listen', ru: 'сказал', prompt: 'Это слово значит «сказал». Как оно пишется по-настоящему?', say: 'said', options: ['sed', 'said'], answer: 'said', why: 'Звучит «сэд», а пишется said. Нарушитель!', hint: 'Вспомни нарушителя с ai.', review: true },
+            { type: 'listen', ru: 'делает', prompt: 'Это слово значит «делает». Как оно пишется по-настоящему?', say: 'does', options: ['duz', 'does'], answer: 'does', why: 'Звучит «даз», а пишется does.', hint: 'Это слово начинается с do.', review: true }
           ]
         },
         {
@@ -1432,7 +1433,7 @@ window.CONTENT = {
               ],
               review: true
             },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'was', options: ['woz', 'was'], answer: 'was', why: 'Звучит «уоз», а пишется was.', review: true },
+            { type: 'listen', ru: 'был', prompt: 'Это слово значит «был». Как оно пишется по-настоящему?', say: 'was', options: ['woz', 'was'], answer: 'was', why: 'Звучит «уоз», а пишется was.', review: true },
             {
               type: 'choice',
               prompt: 'Какое слово читается не по правилам? Прочитай про себя.',
@@ -1444,9 +1445,9 @@ window.CONTENT = {
               ],
               review: true
             },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'head', options: ['hed', 'head'], answer: 'head', why: 'Звучит «хэд», а пишется head, как bread.', review: true },
+            { type: 'listen', ru: 'голова', prompt: 'Это слово значит «голова». Как оно пишется по-настоящему?', say: 'head', options: ['hed', 'head'], answer: 'head', why: 'Звучит «хэд», а пишется head, как bread.', review: true },
             { type: 'tapletter', word: 'some', silent: [3], why: 'e в some молчит, но o не делает «оу»: «сам».', review: true },
-            { type: 'listen', prompt: 'Как пишется слово, которое ты слышишь?', say: 'one', options: ['wun', 'one'], answer: 'one', why: 'Звучит «уан», а пишется one. Главный нарушитель!', review: true }
+            { type: 'listen', ru: 'один', prompt: 'Это слово значит «один». Как оно пишется по-настоящему?', say: 'one', options: ['wun', 'one'], answer: 'one', why: 'Звучит «уан», а пишется one. Главный нарушитель!', review: true }
           ]
         },
         {
@@ -1833,7 +1834,187 @@ window.CONTENT = {
     },
 
     /* ---------- Скоро. Кухня ---------- */
-    { id: 'plural', track: 'gram', room: 'kitchen', title: 'Один и много', sub: 'cup → cups', soon: true },
+    /* ---------- Предложения. Кухня: один и много ---------- */
+    {
+      id: 'plural',
+      track: 'gram',
+      room: 'kitchen',
+      title: 'Один и много',
+      sub: 'cup → cups',
+      unlock: { rule: 'do', step: 'clues' },
+      hint: 'Вспомни: почти всегда + s. После s, x, sh, ch — es. f на конце → ves. А хулиганы меняются целиком.',
+      card: {
+        title: 'Один и много',
+        text: 'Чтобы из одной вещи сделать много, к слову прирастает -s. Если слово кончается на s, x, sh, ch, добавляется -es, иначе не выговорить. А несколько слов-хулиганов меняются по-своему.',
+        rows: [
+          ['cup → cups', 'Почти всегда + s', 'two cups'],
+          ['box → boxes', 'После s, x, sh, ch: + es', 'two boxes'],
+          ['knife → knives', 'f → ves', 'two knives'],
+          ['mouse → mice', 'Хулиган: новое слово', 'two mice'],
+          ['fish → fish', 'Хулиган: не меняется', 'two fish']
+        ],
+        examples: ['I see two cups.', 'We have three boxes.', 'The cat likes mice.']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Котёнок пересчитывает посуду на кухне: одна чашка, две чашки… Как английский говорит «много»?',
+          tasks: [
+            {
+              type: 'pairs',
+              prompt: 'Слева одна вещь, справа много. Нажимай на слова, чтобы послушать.',
+              pairs: [['cup', 'cups', 's'], ['plate', 'plates', 's'], ['spoon', 'spoons', 's']],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Что меняется, когда вещей много?',
+              options: [
+                { text: 'На конце появляется s', ok: true, why: 'Да! Это хвостик «много». cup — одна чашка, cups — несколько.' },
+                { text: 'Слово меняется целиком', why: 'Посмотри: cup и cups почти одинаковые. Отличается только конец.' },
+                { text: 'Ничего не меняется', why: 'Послушай ещё раз: в cups на конце слышно s.' }
+              ]
+            },
+            {
+              type: 'pairs',
+              prompt: 'А тут хвостик длиннее. Послушай.',
+              pairs: [['box', 'boxes', 'es'], ['dish', 'dishes', 'es'], ['glass', 'glasses', 'es']],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Почему у box не просто s, а es?',
+              options: [
+                { text: 'boxs не выговорить, нужна гласная', ok: true, why: 'Точно! После s, x, sh, ch добавляем es, и появляется лишний слог: box-es.' },
+                { text: 'Потому что box — длинное слово', why: 'box короткое. Дело в последней букве: x.' },
+                { text: 'Просто так', why: 'Причина есть: попробуй сказать boxs — язык спотыкается.' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Посмотри, где хвостик s, а где es.',
+              hl: '((?<=x|sh|ss)es|s)\\b', suffix: true,
+              groups: [
+                ['two cups', 'three plates', 'four spoons'],
+                ['two boxes', 'three dishes', 'four glasses']
+              ]
+            },
+            {
+              type: 'pairs',
+              prompt: 'А это слова-хулиганы. Послушай, что с ними происходит.',
+              pairs: [['knife', 'knives', 'ves'], ['mouse', 'mice', 'ice'], ['fish', 'fish', ' ']],
+              need: 2
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Две чашки — как сказать?',
+              sentence: 'two ___',
+              row: true,
+              options: [
+                { text: 'cup', why: 'Чашек две — нужен хвостик.' },
+                { text: 'cups', ok: true, why: 'Две чашки — cups.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Три коробки?',
+              sentence: 'three ___',
+              row: true,
+              options: [
+                { text: 'boxs', why: 'boxs не выговорить. После x нужно es.' },
+                { text: 'boxes', ok: true, why: 'После x добавляем es: boxes.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Две мышки?',
+              sentence: 'two ___',
+              row: true,
+              options: [
+                { text: 'mouses', why: 'mouse — хулиган, он меняется целиком.' },
+                { text: 'mice', ok: true, why: 'Хулиган: mouse → mice.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — «Сделать много». Нажимаешь кнопку, вещей становится больше, а слово ломается. Почини его.',
+          tasks: [
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['cup', 'obj']], tool: { text: 'Сделать две' }, question: 'Чашек стало две. Как теперь сказать?', after: [['two', 'num'], ['cup', 'obj']], broken: 1, options: ['cup', 'cups'], answer: 'cups', why: 'Почти всегда просто + s: cups.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['plate', 'obj']], tool: { text: 'Сделать четыре' }, question: 'Тарелок стало четыре. Как теперь сказать?', after: [['four', 'num'], ['plate', 'obj']], broken: 1, options: ['plate', 'plates'], answer: 'plates', why: 'Просто + s: plates.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['box', 'obj']], tool: { text: 'Сделать три' }, question: 'Коробок стало три. Как теперь сказать?', after: [['three', 'num'], ['box', 'obj']], broken: 1, options: ['boxs', 'boxes'], answer: 'boxes', why: 'После x добавляем es: boxes.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['knife', 'obj']], tool: { text: 'Сделать два' }, question: 'Ножей стало два. Как теперь сказать?', after: [['two', 'num'], ['knife', 'obj']], broken: 1, options: ['knifes', 'knives'], answer: 'knives', why: 'f на конце превращается в ves: knives.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['mouse', 'obj']], tool: { text: 'Сделать две' }, question: 'Мышек стало две. Как теперь сказать?', after: [['two', 'num'], ['mouse', 'obj']], broken: 1, options: ['mouses', 'mice'], answer: 'mice', why: 'Хулиган: mouse → mice.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['fish', 'obj']], tool: { text: 'Сделать пять' }, question: 'Рыбок стало пять. Как теперь сказать?', after: [['five', 'num'], ['fish', 'obj']], broken: 1, options: ['fish', 'fishs'], answer: 'fish', why: 'Хулиган: fish не меняется. One fish, five fish.', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Я вижу две чашки',
+              blocks: [['two cup', 'obj'], ['see', 'verb'], ['I', 'who'], ['two cups', 'obj']],
+              answer: ['I', 'see', 'two cups'],
+              why: 'Чашек две — хвостик s на месте.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'У нас есть три коробки',
+              blocks: [['have', 'verb'], ['three boxs', 'obj'], ['We', 'who'], ['three boxes', 'obj']],
+              answer: ['We', 'have', 'three boxes'],
+              why: 'После x — es: boxes.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Кот любит мышей',
+              blocks: [['mice', 'obj'], ['The cat', 'who'], ['mouses', 'obj'], ['likes', 'verb']],
+              answer: ['The cat', 'likes', 'mice'],
+              why: 'Два хвостика: likes — потому что кот один, а mice — много мышей.',
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} считает посуду, но путает хвостики. Найди {его|её} ошибки.',
+          tasks: [
+            { type: 'taperr', ru: 'Две чашки стоят на столе', tokens: ['Two', 'cup', 'are', 'on', 'the', 'table.'], bad: 1, fix: 'cups', options: ['cup', 'cups'], why: 'Чашек две — нужен хвостик: cups.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'I have three boxs.', ru: 'У меня три коробки' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'I have three boxes.', ok: true, why: 'После x нужно es: boxes.' },
+                { text: 'I have three box.', why: 'Коробок три — хвостик нужен.' },
+                { text: 'I have threes boxes.', why: 'Хвостик нужен вещам, а не числу.' }
+              ],
+              review: true
+            },
+            { type: 'judge', ru: 'Кот видит двух мышей', wrote: 'The cat sees two mice.', ok: true, why: 'Всё верно: mice — много мышей, а у sees хвостик, потому что кот один.' },
+            { type: 'judge', ru: 'Мама моет две тарелки', wrote: 'Mom washes two plate.', ok: false, why: 'Тарелок две — нужен хвостик: two plates.', review: true },
+            { type: 'taperr', ru: 'Три ножа лежат в коробке', tokens: ['Three', 'knifes', 'are', 'in', 'the', 'box.'], bad: 1, fix: 'knives', options: ['knifes', 'knives'], why: 'f на конце превращается в ves: knives.', review: true },
+            {
+              type: 'choice',
+              prompt: 'В какой фразе s значит «много»?',
+              options: [
+                { text: 'I like cats.', ok: true, why: 'cats — много котов. А в likes хвостик у действия: так бывает, когда «кто» один.' },
+                { text: 'She likes milk.', why: 'Тут s у действия likes: она одна. «Много» тут нет.' }
+              ],
+              review: true
+            },
+            { type: 'judge', ru: 'Две рыбки плавают', wrote: 'Two fishs swim.', ok: false, why: 'fish — хулиган, не меняется: two fish.', review: true },
+            { type: 'judge', ru: 'Я люблю яблоки', wrote: 'I like apples.', ok: true, why: 'Всё верно: яблок много — apples.' }
+          ]
+        }
+      ]
+    },
+
     { id: 'there', track: 'gram', room: 'kitchen', title: 'Есть ли там…', sub: 'There is milk', soon: true },
     { id: 'now', track: 'gram', room: 'kitchen', title: 'Прямо сейчас', sub: 'The kettle is boiling', soon: true },
     { id: 'articles', track: 'gram', room: 'kitchen', title: 'a и the', sub: 'a cup, the cup', soon: true },
