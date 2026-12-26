@@ -1944,3 +1944,12 @@ body::-webkit-scrollbar-track { background: transparent; }
 .tray-note { margin: 8px 4px 12px; text-align: center; color: var(--ink-3); font-size: 14px; line-height: 1.35; }
 .bank .blk.used { pointer-events: auto; cursor: pointer; }
 .blk.art { background: #F2E6C9; color: #6E5520; }
+
+/* конец уровня: не все звёзды — предложение пройти ещё раз */
+.again-card {
+  margin: 4px 0 14px; padding: 14px 16px; border-radius: var(--r-md);
+  background: rgba(250, 238, 214, .75); box-shadow: inset 0 0 0 1.5px rgba(201, 162, 124, .45);
+  text-align: center;
+}
+.again-card p { margin: 0 0 10px; color: var(--ink); line-height: 1.4; }
+.again-card .btn { width: 100%; }

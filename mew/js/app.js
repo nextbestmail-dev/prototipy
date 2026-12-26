@@ -1489,7 +1489,7 @@
     var needPhoto = L.photo && !S.lifePhoto;
     return '<div class="life-card"><div class="life-head">' + icon('gift') + '<span>Задание из жизни</span></div>' +
       '<p>' + esc(L.text) + '</p>' +
-      (L.photo ? (photo || '<p class="note">Сфотографируй, что нашла: мама потом посмотрит.</p>') +
+      (L.photo ? (photo || '<p class="note">Сфотографируй, что получилось: мама потом посмотрит.</p>') +
         '<button class="btn btn-soft" id="lifeShot">' + icon('camera') + (S.lifePhoto ? 'Переснять' : 'Сфотографировать') + '</button>' +
         '<input type="file" id="lifeFile" accept="image/*" capture="environment" hidden>' : '') +
       '<button class="btn btn-primary" id="lifeDone"' + (needPhoto ? ' disabled' : '') + '>' + (needPhoto ? 'Сначала сфотографируй' : 'Сделала!') + '</button>' +
@@ -2353,7 +2353,7 @@
       Sfx.win();
       buzz([20, 40, 20]);
       body.insertAdjacentHTML('beforeend', '<p class="prompt">Секрет найден!</p>' + ruleCardHTML(R.r, true) +
-        '<p class="note">Он записан в тетради секретов. Дальше попробуешь его сама.</p>');
+        '<p class="note">Он записан в тетради секретов. Дальше — твоя очередь попробовать.</p>');
       nextButton(api);
     },
 
@@ -2815,6 +2815,13 @@
       if (!stepDone(R.r.id, R.r.steps[si].id) && stepOpen(R.r, si)) { nx = { r: R.r, i: si }; break; }
     }
     var sameRule = !!nx;
+    /* не все звёзды — заметно предлагаем пройти этот же шаг ещё раз (засчитывается лучший результат) */
+    var best = S.steps[k].stars;
+    var againCard = best < 3
+      ? '<div class="again-card"><p><b>Можно получить ' + (best === 2 ? 'ещё звезду' : 'ещё звёзды') + '!</b> ' +
+        (best === 2 ? 'Пройди этот шаг ещё раз без ошибок, и будет 3 из 3.' : 'Пройди этот шаг ещё раз: с 1–2 ошибками будет 2 звезды, без ошибок — 3.') + '</p>' +
+        '<button class="btn btn-soft" id="again2">' + icon('arrow') + 'Пройти ещё раз</button></div>'
+      : '';
     var el = show(
       '<div class="end-top"><img src="' + IMG.proud + '" alt="">' +
       '<div class="stars" role="img" aria-label="Звёзд: ' + stars + ' из 3">' + [1, 2, 3].map(function (n) { return star(n <= stars); }).join('') + '</div>' +
@@ -2822,6 +2829,7 @@
       '<p>' + (R.errors === 0 ? 'Без единой ошибки' : 'Ошибок: ' + R.errors) + '</p>' +
       (newRule ? '<p class="fact" style="margin-top:4px">Открылся новый секрет: ' + esc(newRule.title) + '</p>' : '') +
       '</div>' +
+      againCard +
       '<ul class="perks">' + perks.join('') + '</ul>' +
       '<div class="rate"><h2>Как тебе этот уровень?</h2><div class="rate-opts">' + RATES.map(function (q) {
         return '<button class="rate-opt" aria-pressed="false" data-m="' + q[0] + '"><span class="emo">' + q[1] + '</span>' + q[2] + '</button>';
@@ -2829,7 +2837,7 @@
       '<div class="end-foot">' +
       (sameRule
         ? '<button class="btn btn-primary" id="next"><span>Дальше</span><span class="sub">' + stepTitle(nx.r.steps[nx.i]) + '</span></button><button class="btn btn-text" id="home">К делам</button>'
-        : '<button class="btn btn-primary" id="home">К делам</button><button class="btn btn-text" id="again">Пройти ещё раз</button>') +
+        : '<button class="btn btn-primary" id="home">К делам</button>' + (best < 3 ? '' : '<button class="btn btn-text" id="again">Пройти ещё раз</button>')) +
       (goHouse ? '<button class="btn btn-soft" id="toroom">' + icon('house') + (newItems.length ? (goHouse === 'kitchen' ? 'Поставить на кухню' : 'Поставить в уголок') : 'Заглянуть на кухню') + '</button>' : '') +
       '</div>', 'end');
     if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); S.house = goHouse; renderRoom(); };
@@ -2846,7 +2854,7 @@
     var r = R.r, i = R.i;
     $('#home', el).onclick = function () { Sfx.tap(); renderHome(); };
     if ($('#next', el)) $('#next', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
-    if ($('#again', el)) $('#again', el).onclick = function () { Sfx.tap(); if (rvL) runReview(rvL); else runLevel(r, i); };
+    $$('#again, #again2', el).forEach(function (b) { b.onclick = function () { Sfx.tap(); if (rvL) runReview(rvL); else runLevel(r, i); }; });
   }
 
   /* кнопка «назад» на андроиде возвращает к делам, а не закрывает игру */

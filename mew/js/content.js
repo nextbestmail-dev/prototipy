@@ -1576,7 +1576,7 @@ window.CONTENT = {
             },
             {
               type: 'choice',
-              prompt: 'Мама — это he, she или they?',
+              prompt: 'Мама — это she. Какое действие нужно?',
               sentence: 'My mom ___ coffee.',
               row: true,
               options: [
