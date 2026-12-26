@@ -1,5 +1,6 @@
 /* MEW — уголок котёнка и задания из жизни.
    Вещи открываются за звёзды (need — сколько звёзд всего нужно). Звёзды не тратятся.
+   Цены — примерно 85% от идеального прохождения: на каждый секрет есть запас около одной звезды на ошибки.
    У вещи 2–3 варианта, девочка выбирает сама и может поменять в любой момент.
    slot — где вещь стоит в комнате, в процентах: l — слева, t — сверху (для вещей на стене), b — снизу (для вещей на полу),
    w — ширина, z — что поверх чего, shadow: 1 — мягкая тень на полу под вещью.
@@ -40,53 +41,53 @@ window.ROOM = {
       { name: 'Круглый пушистый', c: ['#EFE6D8', '#DCCDB7'], img: 'img/room/rug-fluffy.webp' },
       { name: 'Клетчатый', c: ['#BDA684', '#EADFCB'], img: 'img/room/rug-check.webp' }
     ] },
-    { id: 'bed', en: 'bed', title: 'Лежанка', need: 4, slot: { l: 96, b: 9, w: 52, z: 4, shadow: 1 }, variants: [
+    { id: 'bed', en: 'bed', title: 'Лежанка', need: 3, slot: { l: 96, b: 9, w: 52, z: 4, shadow: 1 }, variants: [
       { name: 'Мягкая с подушкой', c: ['#B98D5A', '#EADCC6'], img: 'img/room/bed-boucle.webp', front: 'img/room/bed-boucle-front.webp', kitten: { b: 16.2 } },
       { name: 'Пушистый пончик', c: ['#D9CDBF', '#F4EDE3'], img: 'img/room/bed-donut.webp', front: 'img/room/bed-donut-front.webp', kitten: { b: 18.3 } },
       { name: 'Бархатная', c: ['#9C8B7D', '#E9DFD3'], img: 'img/room/bed-velvet.webp', front: 'img/room/bed-velvet-front.webp', kitten: { b: 13.4 } }
     ] },
-    { id: 'lamp', en: 'lamp', title: 'Лампа', need: 8, slot: { l: 226, b: 22, w: 15, z: 2, shadow: 1 }, variants: [
+    { id: 'lamp', en: 'lamp', title: 'Лампа', need: 7, slot: { l: 226, b: 22, w: 15, z: 2, shadow: 1 }, variants: [
       { name: 'Торшер с абажуром', c: ['#8D7A68', '#F3E3C2'], img: 'img/room/lamp-classic.webp' },
       { name: 'Шар-светильник', c: ['#A8957F', '#FFF1D6'], img: 'img/room/lamp-ball.webp' }
     ] },
-    { id: 'plant', en: 'plant', title: 'Растение', need: 13, slot: { l: 4, b: 22, w: 22, z: 2, shadow: 1 }, variants: [
+    { id: 'plant', en: 'plant', title: 'Растение', need: 11, slot: { l: 4, b: 22, w: 22, z: 2, shadow: 1 }, variants: [
       { name: 'Монстера', c: ['#C9B59A', '#7E9B73'], img: 'img/room/plant-monstera.webp' },
       { name: 'Кошачья травка', c: ['#D8C8B0', '#9DB585'], img: 'img/room/plant-grass.webp', slot: { l: 5, w: 15 } }
     ] },
-    { id: 'blanket', en: 'blanket', title: 'Плед', need: 19, slot: { l: 180, b: 1, w: 30, z: 7 }, variants: [
+    { id: 'blanket', en: 'blanket', title: 'Плед', need: 16, slot: { l: 180, b: 1, w: 30, z: 7 }, variants: [
       { name: 'Вязаный', c: ['#E6D9C6', '#CDBBA0'], img: 'img/room/blanket-knit.webp' },
       { name: 'В клетку', c: ['#C7AE8C', '#EFE4D2'], img: 'img/room/blanket-check.webp' },
       { name: 'Пушистый серый', c: ['#BFB6AD', '#DCD5CD'], img: 'img/room/blanket-fluffy.webp' }
     ] },
-    { id: 'picture', en: 'picture', title: 'Картина', need: 26, slot: { l: 168, t: 22, w: 28, z: 1 }, variants: [
+    { id: 'picture', en: 'picture', title: 'Картина', need: 22, slot: { l: 168, t: 22, w: 28, z: 1 }, variants: [
       { name: 'Горы', c: ['#9E8A74', '#DCE3E2'], img: 'img/room/picture-mountains.webp' },
       { name: 'Рыбка', c: ['#B79C78', '#E8DDCB'], img: 'img/room/picture-fish.webp', slot: { w: 25 } }
     ] },
-    { id: 'shelf', en: 'shelf', title: 'Полка с книгами', need: 34, slot: { l: 103, t: 19, w: 38, z: 1 }, variants: [
+    { id: 'shelf', en: 'shelf', title: 'Полка с книгами', need: 29, slot: { l: 103, t: 19, w: 38, z: 1 }, variants: [
       { name: 'Деревянная', c: ['#A9865F', '#D6C2A4'], img: 'img/room/shelf-wood.webp' },
       { name: 'Белая', c: ['#EEE8DF', '#C9B597'], img: 'img/room/shelf-white.webp' }
     ] },
-    { id: 'garland', en: 'garland', title: 'Гирлянда', need: 43, slot: { l: 76, t: 3, w: 94, z: 1 }, variants: [
+    { id: 'garland', en: 'garland', title: 'Гирлянда', need: 37, slot: { l: 76, t: 3, w: 94, z: 1 }, variants: [
       { name: 'Флажки', c: ['#8D7A68', '#E2C7B2'], img: 'img/room/garland-flags.webp' },
       { name: 'Тёплые огоньки', c: ['#8D7A68', '#F5D58F'], img: 'img/room/garland-lights.webp' }
     ] },
-    { id: 'bowls', en: 'bowls', title: 'Миски', need: 50, slot: { l: 152, b: 3, w: 17, z: 8, shadow: 1 }, variants: [
+    { id: 'bowls', en: 'bowls', title: 'Миски', need: 43, slot: { l: 152, b: 3, w: 17, z: 8, shadow: 1 }, variants: [
       { name: 'Керамические', c: ['#E9DFD0', '#C9A27C'], img: 'img/room/bowls-ceramic.webp' },
       { name: 'С ушками', c: ['#E7C3C0', '#C9A27C'], img: 'img/room/bowls-ears.webp' }
     ] },
-    { id: 'clock', en: 'clock', title: 'Часы', need: 60, slot: { l: 207, t: 18, w: 13, z: 1 }, variants: [
+    { id: 'clock', en: 'clock', title: 'Часы', need: 51, slot: { l: 207, t: 18, w: 13, z: 1 }, variants: [
       { name: 'Деревянные', c: ['#C9A27C', '#F4EDE3'], img: 'img/room/clock-wood.webp' },
       { name: 'Котик', c: ['#E9E1D6', '#8D7A68'], img: 'img/room/clock-cat.webp' }
     ] },
-    { id: 'basket', en: 'basket', title: 'Корзинка с игрушками', need: 70, slot: { l: 10, b: 5, w: 14, z: 7, shadow: 1 }, variants: [
+    { id: 'basket', en: 'basket', title: 'Корзинка с игрушками', need: 60, slot: { l: 10, b: 5, w: 14, z: 7, shadow: 1 }, variants: [
       { name: 'Плетёная', c: ['#C9A27C', '#E9D3BA'], img: 'img/room/basket-wicker.webp' },
       { name: 'Вязаная', c: ['#F1E8DA', '#D9CDBF'], img: 'img/room/basket-knit.webp' }
     ] },
-    { id: 'scratcher', en: 'scratching post', title: 'Когтеточка', need: 82, slot: { l: 26, b: 24, w: 12, z: 2, shadow: 1 }, variants: [
+    { id: 'scratcher', en: 'scratching post', title: 'Когтеточка', need: 70, slot: { l: 26, b: 24, w: 12, z: 2, shadow: 1 }, variants: [
       { name: 'Столбик', c: ['#C9A27C', '#EFE6D8'], img: 'img/room/scratcher-post.webp' },
       { name: 'Кактус', c: ['#9DB585', '#EFE6D8'], img: 'img/room/scratcher-cactus.webp' }
     ] },
-    { id: 'aquarium', en: 'fish tank', title: 'Аквариум с рыбкой', need: 95, slot: { l: 56, b: 25, w: 13, z: 2, shadow: 1 }, variants: [
+    { id: 'aquarium', en: 'fish tank', title: 'Аквариум с рыбкой', need: 81, slot: { l: 56, b: 25, w: 13, z: 2, shadow: 1 }, variants: [
       { name: 'Шар', c: ['#DCE8EA', '#E8A15A'], img: 'img/room/aquarium-round.webp' },
       { name: 'С огоньком', c: ['#DCE8EA', '#E8A15A'], img: 'img/room/aquarium-rect.webp', slot: { w: 14 } }
     ] }

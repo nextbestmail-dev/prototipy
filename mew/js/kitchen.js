@@ -38,50 +38,50 @@ window.KITCHEN = {
       { name: 'Круглый деревянный', c: ['#C9A27C', '#E9D3BA'], img: 'img/kitchen/table-round.webp' },
       { name: 'Белый', c: ['#F3EEE6', '#DCD3C6'], img: 'img/kitchen/table-white.webp', slot: { w: 46 } }
     ] },
-    { id: 'chairs', en: 'chairs', read: 'команда ch', title: 'Стулья', need: 4, slot: { l: 86, b: 14, w: 38, z: 3, shadow: 1 },
+    { id: 'chairs', en: 'chairs', read: 'команда ch', title: 'Стулья', need: 3, slot: { l: 86, b: 14, w: 38, z: 3, shadow: 1 },
       talk: [{ after: 'there', en: 'There are four chairs!', ru: 'Здесь четыре стула!' }], variants: [
       { name: 'Деревянные', c: ['#C9A27C', '#E9D3BA'], img: 'img/kitchen/chairs-wood.webp' },
       { name: 'Белые с подушками', c: ['#F3EEE6', '#A9BFA0'], img: 'img/kitchen/chairs-white.webp', slot: { w: 36, l: 87 } }
     ] },
-    { id: 'fish', en: 'fish', read: 'команда sh', title: 'Миска с рыбкой', need: 8, slot: { l: 148, b: 2, w: 13, z: 8, shadow: 1 },
+    { id: 'fish', en: 'fish', read: 'команда sh', title: 'Миска с рыбкой', need: 7, slot: { l: 148, b: 2, w: 13, z: 8, shadow: 1 },
       talk: [{ after: 's', en: 'The kitten eats fish.', ru: 'Котёнок ест рыбку' }, { after: 'now', en: 'The kitten is eating fish!', ru: 'Котёнок ест рыбку прямо сейчас!' }], variants: [
       { name: 'Тарелка-котик', c: ['#F1E8DA', '#E59A6E'], img: 'img/kitchen/fish-plate.webp' },
       { name: 'Миска-рыбка', c: ['#8FA9BE', '#8B5E3C'], img: 'img/kitchen/fish-bowl.webp', slot: { w: 14 } }
     ] },
-    { id: 'kettle', en: 'kettle', read: 'хвост -le', title: 'Чайник', need: 12, slot: { l: 121.5, b: 59.5, w: 10.5, z: 2, wall: 1 },
+    { id: 'kettle', en: 'kettle', read: 'хвост -le', title: 'Чайник', need: 10, slot: { l: 121.5, b: 59.5, w: 10.5, z: 2, wall: 1 },
       talk: [{ after: 'now', en: 'The kettle is boiling!', ru: 'Чайник закипает!' }], variants: [
       { name: 'Кремовый', c: ['#F1EADF', '#C9A27C'], img: 'img/kitchen/kettle-cream.webp' },
       { name: 'Розовый', c: ['#E3B5B5', '#F1EADF'], img: 'img/kitchen/kettle-pink.webp' }
     ] },
-    { id: 'cups', en: 'cups', read: 'один и много', title: 'Чашки на полке', need: 16, slot: { l: 87, t: 7, w: 26, z: 1 },
+    { id: 'cups', en: 'cups', read: 'один и много', title: 'Чашки на полке', need: 14, slot: { l: 87, t: 7, w: 26, z: 1 },
       talk: [{ after: 'plural', en: 'One cup, two cups!', ru: 'Одна чашка, две чашки!' }, { after: 'articles', en: 'I want a cup of tea!', ru: 'Хочу чашку чая!' }], variants: [
       { name: 'Полка с крючками', c: ['#C9A27C', '#F1EADF'], img: 'img/kitchen/cups-shelf.webp' },
       { name: 'Пастельные чашки', c: ['#F3EEE6', '#E3B5B5'], img: 'img/kitchen/cups-cats.webp', slot: { t: 13, w: 28 } }
     ] },
-    { id: 'fridge', en: 'fridge', read: 'dge звучит «дж»', title: 'Холодильник', need: 20, slot: { l: 192, b: 31, w: 30, z: 2, shadow: 1 },
+    { id: 'fridge', en: 'fridge', read: 'dge звучит «дж»', title: 'Холодильник', need: 17, slot: { l: 192, b: 31, w: 30, z: 2, shadow: 1 },
       talk: [{ after: 'there', en: 'There is milk in the fridge!', ru: 'В холодильнике есть молоко!' }], variants: [
       { name: 'Кремовый', c: ['#F1EADF', '#D9CDBF'], img: 'img/kitchen/fridge-cream.webp', open: 'img/kitchen/fridge-cream-open.webp', openK: 1.48 },
       { name: 'Мятный', c: ['#BFD8C7', '#F1EADF'], img: 'img/kitchen/fridge-mint.webp', open: 'img/kitchen/fridge-mint-open.webp', openK: 1.477, slot: { w: 29 } }
     ] },
-    { id: 'plates', en: 'plates', read: 'волшебная e', title: 'Тарелки', need: 25, slot: { l: 152, b: 59.5, w: 14, z: 2, wall: 1 },
+    { id: 'plates', en: 'plates', read: 'волшебная e', title: 'Тарелки', need: 21, slot: { l: 152, b: 59.5, w: 14, z: 2, wall: 1 },
       talk: [{ after: 'plural', en: 'One plate, four plates!', ru: 'Одна тарелка, четыре тарелки!' }, { after: 'now', en: 'Mom is washing the plates.', ru: 'Мама моет тарелки' }], variants: [
       { name: 'В сушилке', c: ['#F1EADF', '#C9A27C'], img: 'img/kitchen/plates-rack.webp' },
       { name: 'Стопкой', c: ['#E3B5B5', '#A9BFA0'], img: 'img/kitchen/plates-stack.webp', slot: { w: 12, l: 153 } }
     ] },
-    { id: 'cheese', en: 'cheese', read: 'ee звучит «и»', title: 'Сыр', need: 30, slot: { l: 167.5, b: 59.5, w: 10, z: 2, wall: 1 },
+    { id: 'cheese', en: 'cheese', read: 'ee звучит «и»', title: 'Сыр', need: 26, slot: { l: 167.5, b: 59.5, w: 10, z: 2, wall: 1 },
       talk: [{ after: 's', en: 'The kitten likes cheese.', ru: 'Котёнок любит сыр' }], variants: [
       { name: 'С дырками', c: ['#F5D58F', '#C9A27C'], img: 'img/kitchen/cheese-wedge.webp' },
       { name: 'Под колпаком', c: ['#F1EADF', '#F5D58F'], img: 'img/kitchen/cheese-dome.webp' }
     ] },
-    { id: 'spoons', en: 'spoons', read: 'oo звучит «у»', title: 'Ложки', need: 35, slot: { l: 101, b: 59.5, w: 6.5, z: 2, wall: 1 }, variants: [
+    { id: 'spoons', en: 'spoons', read: 'oo звучит «у»', title: 'Ложки', need: 30, slot: { l: 101, b: 59.5, w: 6.5, z: 2, wall: 1 }, variants: [
       { name: 'В банке', c: ['#F1EADF', '#C9A27C'], img: 'img/kitchen/spoons-jar.webp' },
       { name: 'На крючках', c: ['#C9A27C', '#F1EADF'], img: 'img/kitchen/spoons-hooks.webp', slot: { b: null, t: 24, l: 86, w: 20, wall: 0 } }
     ] },
-    { id: 'knives', en: 'knives', read: 'немая k', title: 'Ножи', need: 41, slot: { l: 144, b: 59.5, w: 5.5, z: 2, wall: 1 }, variants: [
+    { id: 'knives', en: 'knives', read: 'немая k', title: 'Ножи', need: 35, slot: { l: 144, b: 59.5, w: 5.5, z: 2, wall: 1 }, variants: [
       { name: 'В подставке', c: ['#C9A27C', '#D9D9D9'], img: 'img/kitchen/knives-block.webp' },
       { name: 'На магните', c: ['#C9A27C', '#D9D9D9'], img: 'img/kitchen/knives-strip.webp', slot: { b: null, t: 25, l: 139, w: 15, wall: 0 } }
     ] },
-    { id: 'cookies', en: 'cookies', read: 'oo звучит «у»', title: 'Банка с печеньем', need: 48, slot: { l: 91, b: 59.5, w: 7, z: 2, wall: 1 },
+    { id: 'cookies', en: 'cookies', read: 'oo звучит «у»', title: 'Банка с печеньем', need: 41, slot: { l: 91, b: 59.5, w: 7, z: 2, wall: 1 },
       talk: [{ after: 'do', en: 'Do you like cookies?', ru: 'Ты любишь печенье?' }, { after: 'articles', en: 'Take a cookie!', ru: 'Возьми печенье!' }], variants: [
       { name: 'Стеклянная', c: ['#E9E1D6', '#D9A55E'], img: 'img/kitchen/cookies-glass.webp' },
       { name: 'Котик', c: ['#F1EADF', '#8D7A68'], img: 'img/kitchen/cookies-cat.webp', slot: { w: 7.5 } }
