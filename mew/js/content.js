@@ -3,7 +3,7 @@
    Секреты в двух ветках: track 'read' — чтение, track 'gram' — предложения.
    Порядок в списке задаёт, какой секрет кнопка «Играть» предложит следующим (ветки чередуются).
    Роли слов: who — кто, verb — действие, bridge — мостик am/is/are,
-   obj — кого/что, what — какой, where — где, when — когда, help — помощник do, num — сколько, there — начало There. */
+   obj — кого/что, what — какой, where — где, when — когда, help — помощник do, num — сколько, there — начало There, art — словечки a / an / the. */
 
 window.CONTENT = {
   kittenName: 'Рыжик', // имя друга по умолчанию; дочка даёт своё при первой встрече.
@@ -19,7 +19,8 @@ window.CONTENT = {
     when: 'когда',
     help: 'помощник',
     num: 'сколько',
-    there: 'начало'
+    there: 'начало',
+    art: 'a / the'
   },
 
   /* остановки «Повторение» между секретами: открываются, когда все секреты остановки пройдены целиком.
@@ -2223,8 +2224,398 @@ window.CONTENT = {
         }
       ]
     },
-    { id: 'now', track: 'gram', room: 'kitchen', title: 'Прямо сейчас', sub: 'The kettle is boiling', soon: true },
-    { id: 'articles', track: 'gram', room: 'kitchen', title: 'a и the', sub: 'a cup, the cup', soon: true },
+    /* ---------- Предложения. Прямо сейчас (кухня) ---------- */
+    {
+      id: 'now',
+      track: 'gram',
+      room: 'kitchen',
+      title: 'Прямо сейчас',
+      sub: 'The kettle is boiling',
+      unlock: { rule: 'there', step: 'clues' },
+      hint: 'Вспомни: для «прямо сейчас» нужны мостик am / is / are и хвостик -ing у действия.',
+      card: {
+        title: 'Прямо сейчас',
+        text: 'По-русски «Чайник кипит» — одно слово. По-английски, когда что-то происходит в эту минуту, нужно два: мостик am / is / are и действие с хвостиком -ing. Если на конце действия немая e, она уходит: make → making.',
+        formula: [['кто', 'who'], ['am / is / are', 'bridge'], ['действие + ing', 'verb']],
+        bridges: [
+          ['I', 'am cooking'],
+          ['he, she, it — один кто-то', 'is cooking'],
+          ['you, we, they — много', 'are cooking']
+        ],
+        examples: ['The kettle is boiling.', 'Mom is cooking soup.', 'The cats are sleeping.']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'На кухне всё происходит прямо сейчас: чайник кипит, мама готовит, коты спят. Послушаем, как английский говорит «сейчас».',
+          tasks: [
+            {
+              type: 'compare',
+              prompt: 'Сравни. Нажимай на английские фразы, чтобы послушать.',
+              rows: [
+                { ru: 'Чайник кипит', en: [['The kettle', 'who'], ['is', 'bridge'], ['boiling', 'verb']] },
+                { ru: 'Мама готовит суп', en: [['Mom', 'who'], ['is', 'bridge'], ['cooking', 'verb'], ['soup', 'obj']] },
+                { ru: 'Коты спят', en: [['The cats', 'who'], ['are', 'bridge'], ['sleeping', 'verb']] }
+              ],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Что есть в английских фразах, чего нет в русских?',
+              options: [
+                { text: 'Мостик is / are и хвостик -ing', ok: true, why: 'Да! Мостик стоит перед действием, а у действия на конце -ing.' },
+                { text: 'Только хвостик -ing', why: 'Посмотри ещё раз: перед действием стоит мостик is или are.' },
+                { text: 'Ничего, всё как в русском', why: 'Посчитай слова: в «Чайник кипит» два слова, а в The kettle is boiling — четыре.' }
+              ]
+            },
+            {
+              type: 'pairs',
+              prompt: 'Послушай, как действие получает хвостик -ing.',
+              pairs: [['cook', 'cooking', 'ing'], ['eat', 'eating', 'ing'], ['sleep', 'sleeping', 'ing']],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Чем отличаются Mom cooks soup и Mom is cooking soup?',
+              options: [
+                { text: 'cooks — обычно, часто. is cooking — прямо сейчас', ok: true, why: 'Точно! Mom cooks soup — мама вообще варит суп, часто. Mom is cooking soup — она у плиты прямо сейчас.' },
+                { text: 'Ничем, это одно и то же', why: 'Разница есть: is cooking — это прямо сейчас, в эту минуту.' },
+                { text: 'is cooking — это вчера', why: 'Вчера — другое время, до него мы ещё дойдём. is cooking — прямо сейчас.' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Посмотри: мостик выбираем так же, как раньше.',
+              groups: [
+                ['I am eating.'],
+                ['She is eating.', 'The kettle is boiling.'],
+                ['We are eating.', 'The cats are sleeping.']
+              ]
+            },
+            {
+              type: 'pairs',
+              prompt: 'А у этих слов на конце немая e. Послушай, что с ней случается.',
+              pairs: [['make', 'making', 'ing'], ['bake', 'baking', 'ing'], ['dance', 'dancing', 'ing']],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Куда делась e в making?',
+              options: [
+                { text: 'Ушла: перед -ing немая e не нужна', ok: true, why: 'Верно! Немая e уходит, а на её место встаёт -ing: make → making.' },
+                { text: 'Её забыли написать', why: 'Не забыли: так и надо. Немая e уходит перед -ing.' },
+                { text: 'Она спряталась в ing', why: 'В ing её нет. Немая e просто уходит: make → making.' }
+              ]
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Какой мостик нужен?',
+              sentence: 'The kettle ___ boiling.',
+              row: true,
+              options: [
+                { text: 'am', why: 'am — только для I.' },
+                { text: 'is', ok: true, why: 'Чайник один — is.' },
+                { text: 'are', why: 'Чайник один. are — для многих.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут?',
+              sentence: 'The cats ___ sleeping.',
+              row: true,
+              options: [
+                { text: 'am', why: 'am — только для I.' },
+                { text: 'is', why: 'cats — много котов. Посмотри на s на конце.' },
+                { text: 'are', ok: true, why: 'Котов много — are.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как сказать «Я пью чай» прямо сейчас?',
+              options: [
+                { text: 'I am drinking tea.', ok: true, why: 'Мостик am и хвостик -ing — всё на месте.' },
+                { text: 'I drinking tea.', why: 'Без мостика нельзя: I am drinking.' },
+                { text: 'I am drink tea.', why: 'У действия нужен хвостик -ing: drinking.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — «Прямо сейчас». Нажимаешь, и действие происходит в эту минуту, а фраза ломается. Почини её.',
+          tasks: [
+            { type: 'fix', prompt: 'Нажми на кнопку: это случится прямо сейчас.', before: [['She', 'who'], ['cooks', 'verb'], ['soup', 'obj']], tool: { text: 'Прямо сейчас' }, question: 'Появился хвостик -ing. Какой нужен мостик?', after: [['She', 'who'], ['', 'bridge'], ['cooking', 'verb'], ['soup', 'obj']], broken: 1, options: ['am', 'is', 'are'], answer: 'is', why: 'she — одна, мостик is: She is cooking soup.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: это случится прямо сейчас.', before: [['I', 'who'], ['drink', 'verb'], ['tea', 'obj']], tool: { text: 'Прямо сейчас' }, question: 'Мостик встал. Какое теперь действие?', after: [['I', 'who'], ['am', 'bridge'], ['', 'verb'], ['tea', 'obj']], broken: 2, options: ['drink', 'drinking'], answer: 'drinking', why: 'После мостика у действия хвостик -ing: I am drinking tea.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: это случится прямо сейчас.', before: [['The cats', 'who'], ['eat', 'verb'], ['fish', 'obj']], tool: { text: 'Прямо сейчас' }, question: 'Появился хвостик -ing. Какой нужен мостик?', after: [['The cats', 'who'], ['', 'bridge'], ['eating', 'verb'], ['fish', 'obj']], broken: 1, options: ['am', 'is', 'are'], answer: 'are', why: 'Котов много — are: The cats are eating fish.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: это случится прямо сейчас.', before: [['Mom', 'who'], ['makes', 'verb'], ['tea', 'obj']], tool: { text: 'Прямо сейчас' }, question: 'Мостик встал. Какое теперь действие?', after: [['Mom', 'who'], ['is', 'bridge'], ['', 'verb'], ['tea', 'obj']], broken: 2, options: ['makeing', 'making'], answer: 'making', why: 'Немая e уходит перед -ing: making.', review: true },
+            { type: 'subj', before: [['I', 'who'], ['am', 'bridge'], ['cooking', 'verb']], who: 'She', answer: 'is', review: true },
+            { type: 'subj', before: [['The kitten', 'who'], ['is', 'bridge'], ['sleeping', 'verb']], who: 'The kittens', answer: 'are', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'Чайник кипит',
+              blocks: [['boiling', 'verb'], ['The kettle', 'who'], ['boils', 'verb'], ['is', 'bridge']],
+              answer: ['The kettle', 'is', 'boiling'],
+              why: 'Прямо сейчас: мостик is и boiling.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'Мы едим печенье',
+              blocks: [['cookies', 'obj'], ['are', 'bridge'], ['We', 'who'], ['eating', 'verb'], ['is', 'bridge']],
+              answer: ['We', 'are', 'eating', 'cookies'],
+              why: 'we — много, мостик are. И хвостик -ing: eating.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'Я пью молоко',
+              blocks: [['drinking', 'verb'], ['I', 'who'], ['milk', 'obj'], ['am', 'bridge'], ['drink', 'verb']],
+              answer: ['I', 'am', 'drinking', 'milk'],
+              why: 'I am drinking milk — прямо сейчас.',
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} рассказывает, что происходит на кухне прямо сейчас, но то забывает мостик, то хвостик. Найди {его|её} ошибки.',
+          tasks: [
+            {
+              type: 'choice',
+              kitten: { wrote: 'She cooking soup.', ru: 'Она варит суп (прямо сейчас)' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'She is cooking soup.', ok: true, why: 'Я {забыл|забыла} мостик. По-русски его нет, а по-английски без is нельзя.' },
+                { text: 'She are cooking soup.', why: 'she — одна, значит is.' },
+                { text: 'She is cook soup.', why: 'У действия нужен хвостик -ing: cooking.' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Кот сейчас спит', tokens: ['The', 'cat', 'is', 'sleep', 'now.'], bad: 3, fix: 'sleeping', options: ['sleep', 'sleeping'], why: 'После мостика у действия хвостик -ing: is sleeping.', review: true },
+            { type: 'judge', ru: 'Чайник кипит', wrote: 'The kettle is boiling.', ok: true, why: 'Всё верно: чайник один — is, и хвостик -ing на месте.' },
+            { type: 'taperr', ru: 'Мы печём печенье', tokens: ['We', 'is', 'baking', 'cookies.'], bad: 1, fix: 'are', options: ['am', 'is', 'are'], why: 'we — много, значит are.', review: true },
+            { type: 'judge', ru: 'Я завариваю чай', wrote: 'I am makeing tea.', ok: false, why: 'Немая e уходит перед -ing: making.', review: true },
+            { type: 'taperr', ru: 'Мама моет тарелки', tokens: ['Mom', 'are', 'washing', 'the', 'plates.'], bad: 1, fix: 'is', options: ['am', 'is', 'are'], why: 'Мама одна — is.', review: true },
+            { type: 'judge', ru: 'Котята пьют молоко', wrote: 'The kittens are drinking milk.', ok: true, why: 'Всё верно: котят много — are, и хвостик -ing на месте.' },
+            {
+              type: 'choice',
+              prompt: 'Какая фраза про «прямо сейчас»?',
+              options: [
+                { text: 'Look! The cat is eating fish.', ok: true, why: 'Look! — «Смотри!»: это происходит сейчас, поэтому is eating.' },
+                { text: 'The cat eats fish every day.', why: 'every day — «каждый день». Это про «обычно», а не про сейчас.' }
+              ],
+              review: true
+            }
+          ]
+        }
+      ]
+    },
+    /* ---------- Предложения. a и the (кухня) ---------- */
+    {
+      id: 'articles',
+      track: 'gram',
+      room: 'kitchen',
+      title: 'a и the',
+      sub: 'a cup, the cup',
+      unlock: { rule: 'now', step: 'clues' },
+      hint: 'Вспомни: a — «какой-то один», вещь появилась впервые. the — «тот самый» или единственный. Перед гласной — an. Если вещей много, a не нужно.',
+      card: {
+        title: 'a и the',
+        text: 'В русском таких слов нет, а в английском они стоят перед вещью. a значит «какой-то один»: вещь появилась впервые. the значит «тот самый»: уже понятно, о какой речь, или такая вещь одна.',
+        rows: [
+          ['a cup', 'какая-то чашка, одна из многих', 'I see a cup.'],
+          ['the cup', 'та самая чашка, про неё уже говорили', 'The cup is hot.'],
+          ['the fridge', 'холодильник на кухне один — все знают какой', 'Open the fridge.'],
+          ['an apple', 'перед a, e, i, o, u: an — так легче сказать', 'I have an apple.'],
+          ['cups, milk', 'много или не считают по штукам — без a', 'I like milk.']
+        ],
+        examples: ['I see a cat. The cat is hungry.', 'There is an egg on the table.']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Котёнок замечает на кухне маленькие словечки, которых нет в русском. Найдём их.',
+          tasks: [
+            {
+              type: 'compare',
+              prompt: 'Сравни. Нажимай на английские фразы, чтобы послушать.',
+              rows: [
+                { ru: 'Я вижу кота', en: [['I', 'who'], ['see', 'verb'], ['a', 'art'], ['cat', 'obj']] },
+                { ru: 'Кот голодный', en: [['The', 'art'], ['cat', 'who'], ['is', 'bridge'], ['hungry', 'what']] },
+                { ru: 'Открой холодильник', en: [['Open', 'verb'], ['the', 'art'], ['fridge', 'obj']] }
+              ],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Каких слов нет в русских фразах?',
+              options: [
+                { text: 'a и the', ok: true, why: 'Да! По-русски их не говорят, а в английском они стоят перед вещью.' },
+                { text: 'see и open', why: 'Они есть и в русском: «вижу», «открой».' },
+                { text: 'cat и fridge', why: 'Это «кот» и «холодильник» — они есть и в русском.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Сначала котёнок говорит a cat, а потом the cat. Почему?',
+              options: [
+                { text: 'Сначала кот новый, «какой-то», потом уже «тот самый»', ok: true, why: 'Точно! Когда вещь появляется впервые — a. Когда уже понятно, о какой речь, — the.' },
+                { text: 'Это два разных кота', why: 'Кот тот же самый. Поэтому во второй раз — the.' },
+                { text: 'Просто так', why: 'Причина есть: в первый раз кот «какой-то», а потом уже знакомый.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Почему Open the fridge, а не Open a fridge?',
+              options: [
+                { text: 'Холодильник на кухне один, все знают какой', ok: true, why: 'Верно! Если вещь одна и всем понятно, какая, — the: the fridge, the sun.' },
+                { text: 'Потому что холодильник большой', why: 'Размер не важен. Важно, что холодильник на кухне один.' },
+                { text: 'Потому что там слово open', why: 'Дело не в open. Холодильник один — все знают какой, поэтому the.' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Послушай: перед гласной буквой a превращается в an.',
+              hl: '\\b(an?)\\b',
+              groups: [
+                ['a cup', 'a cat', 'a table'],
+                ['an apple', 'an egg', 'an orange']
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Почему an apple, а не a apple?',
+              options: [
+                { text: 'apple начинается с гласной: a apple трудно сказать', ok: true, why: 'Да! Два гласных звука подряд спотыкаются, поэтому добавляем n: an apple, an egg.' },
+                { text: 'Потому что apple — длинное слово', why: 'Дело в первой букве: apple начинается с a.' },
+                { text: 'Потому что яблок много', why: 'Яблоко одно. Дело в первой букве: она гласная.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Как сказать «Я люблю котов»?',
+              row: true,
+              options: [
+                { text: 'I like cats.', ok: true, why: 'a значит «один». Котов много — a не нужно.' },
+                { text: 'I like a cats.', why: 'a — это «один», а котов много.' }
+              ]
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Какое слово нужно?',
+              sentence: 'I have ___ apple.',
+              row: true,
+              options: [
+                { text: 'a', why: 'apple начинается с гласной. Попробуй сказать a apple — спотыкается.' },
+                { text: 'an', ok: true, why: 'Перед гласной — an: an apple.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут?',
+              sentence: 'I see a dog. ___ dog is big.',
+              row: true,
+              options: [
+                { text: 'A', why: 'Про собаку уже сказали. Это та самая собака.' },
+                { text: 'The', ok: true, why: 'Собака уже знакомая — the.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут?',
+              sentence: 'There is ___ cup on the table.',
+              row: true,
+              options: [
+                { text: 'a', ok: true, why: 'There is рассказывает о вещи впервые, поэтому a.' },
+                { text: 'the', why: 'Мы только узнали, что на столе есть чашка. Она пока «какая-то» — a.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — «Рассказать дальше». Котёнок продолжает рассказ, и словечко ломается. Почини его.',
+          tasks: [
+            { type: 'fix', prompt: 'Нажми на кнопку: котёнок расскажет дальше.', before: [['I', 'who'], ['see', 'verb'], ['a', 'art'], ['cat', 'obj']], tool: { text: 'Рассказать дальше' }, question: 'Кот уже знакомый. Какое слово нужно?', after: [['', 'art'], ['cat', 'who'], ['is', 'bridge'], ['hungry', 'what']], broken: 0, options: ['A', 'The'], answer: 'The', why: 'Про кота уже сказали — теперь он «тот самый»: The cat is hungry.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: котёнок расскажет дальше.', before: [['There', 'there'], ['is', 'bridge'], ['a', 'art'], ['cake', 'obj'], ['on the table', 'where']], tool: { text: 'Рассказать дальше' }, question: 'Торт уже знакомый. Какое слово нужно?', after: [['', 'art'], ['cake', 'who'], ['is', 'bridge'], ['sweet', 'what']], broken: 0, options: ['A', 'The'], answer: 'The', why: 'Это тот самый торт со стола: The cake is sweet.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещь поменяется.', before: [['I', 'who'], ['eat', 'verb'], ['a', 'art'], ['banana', 'obj']], tool: { text: 'Взять яблоко' }, question: 'Теперь яблоко. Какое слово нужно?', after: [['I', 'who'], ['eat', 'verb'], ['', 'art'], ['apple', 'obj']], broken: 2, options: ['a', 'an'], answer: 'an', why: 'apple начинается с гласной — an apple.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещь поменяется.', before: [['There', 'there'], ['is', 'bridge'], ['an', 'art'], ['egg', 'obj'], ['in the box', 'where']], tool: { text: 'Положить чашку' }, question: 'Теперь чашка. Какое слово нужно?', after: [['There', 'there'], ['is', 'bridge'], ['', 'art'], ['cup', 'obj'], ['in the box', 'where']], broken: 2, options: ['a', 'an'], answer: 'a', why: 'cup начинается с согласной — просто a.', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'Открой холодильник',
+              blocks: [['fridge', 'obj'], ['Open', 'verb'], ['a', 'art'], ['the', 'art']],
+              answer: ['Open', 'the', 'fridge'],
+              why: 'Холодильник на кухне один — the fridge.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'У меня есть яблоко',
+              blocks: [['apple', 'obj'], ['I', 'who'], ['a', 'art'], ['have', 'verb'], ['an', 'art']],
+              answer: ['I', 'have', 'an', 'apple'],
+              why: 'Перед гласной — an apple.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'На столе есть торт',
+              blocks: [['There', 'there'], ['the', 'art'], ['cake', 'obj'], ['is', 'bridge'], ['a', 'art'], ['on the table', 'where']],
+              answer: ['There', 'is', 'a', 'cake', 'on the table'],
+              why: 'There is рассказывает о торте впервые — a cake.',
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} говорит по-английски, как по-русски, и забывает a и the. Найди {его|её} ошибки.',
+          tasks: [
+            {
+              type: 'choice',
+              kitten: { wrote: 'Give me cup, please.', ru: 'Дай мне чашку, пожалуйста' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'Give me a cup, please.', ok: true, why: 'Я {забыл|забыла} a. По-русски таких слов нет, вот я и {пропустил|пропустила}.' },
+                { text: 'Give me an cup, please.', why: 'cup начинается с согласной — просто a.' },
+                { text: 'Give me cups, please.', why: 'Чашка нужна одна.' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Я ем яблоко', tokens: ['I', 'eat', 'a', 'apple.'], bad: 2, fix: 'an', options: ['a', 'an'], why: 'apple начинается с гласной — an apple.', review: true },
+            { type: 'judge', ru: 'Я вижу собаку. Собака большая.', wrote: 'I see a dog. The dog is big.', ok: true, why: 'Всё верно: сначала a — собака новая, потом the — та самая.' },
+            { type: 'taperr', ru: 'Закрой холодильник, пожалуйста', tokens: ['Close', 'a', 'fridge,', 'please.'], bad: 1, fix: 'the', options: ['a', 'the'], why: 'Холодильник на кухне один — the fridge.', review: true },
+            { type: 'judge', ru: 'Я люблю котят', wrote: 'I like a kittens.', ok: false, why: 'a — это «один», а котят много: I like kittens.', review: true },
+            { type: 'taperr', ru: 'На столе есть яйцо', tokens: ['There', 'is', 'a', 'egg', 'on', 'the', 'table.'], bad: 2, fix: 'an', options: ['a', 'an'], why: 'egg начинается с гласной — an egg.', review: true },
+            { type: 'judge', ru: 'У кота есть миска', wrote: 'The cat has a bowl.', ok: true, why: 'Всё верно: кот знакомый — the, миска какая-то — a.' },
+            {
+              type: 'choice',
+              kitten: { wrote: 'I see a cat. A cat is hungry.', ru: 'Я вижу кошку. Кошка голодная' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'I see a cat. The cat is hungry.', ok: true, why: 'Во второй раз кошка уже та самая — the.' },
+                { text: 'I see the cat. A cat is hungry.', why: 'Наоборот: сначала a, потом the.' },
+                { text: 'I see cat. Cat is hungry.', why: 'Без a и the по-английски нельзя.' }
+              ],
+              review: true
+            }
+          ]
+        }
+      ]
+    },
     /* ---------- Скоро. Следующая комната ---------- */
     { id: 'past', track: 'gram', title: 'Вчера', sub: 'I played', soon: true },
     { id: 'future', track: 'gram', title: 'Завтра', sub: 'I will play', soon: true }

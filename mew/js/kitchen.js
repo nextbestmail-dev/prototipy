@@ -44,7 +44,7 @@ window.KITCHEN = {
       { name: 'Белые с подушками', c: ['#F3EEE6', '#A9BFA0'], img: 'img/kitchen/chairs-white.webp', slot: { w: 36, l: 87 } }
     ] },
     { id: 'fish', en: 'fish', read: 'команда sh', title: 'Миска с рыбкой', need: 8, slot: { l: 148, b: 2, w: 13, z: 8, shadow: 1 },
-      talk: [{ after: 's', en: 'The kitten eats fish.', ru: 'Котёнок ест рыбку' }], variants: [
+      talk: [{ after: 's', en: 'The kitten eats fish.', ru: 'Котёнок ест рыбку' }, { after: 'now', en: 'The kitten is eating fish!', ru: 'Котёнок ест рыбку прямо сейчас!' }], variants: [
       { name: 'Тарелка-котик', c: ['#F1E8DA', '#E59A6E'], img: 'img/kitchen/fish-plate.webp' },
       { name: 'Миска-рыбка', c: ['#8FA9BE', '#8B5E3C'], img: 'img/kitchen/fish-bowl.webp', slot: { w: 14 } }
     ] },
@@ -54,7 +54,7 @@ window.KITCHEN = {
       { name: 'Розовый', c: ['#E3B5B5', '#F1EADF'], img: 'img/kitchen/kettle-pink.webp' }
     ] },
     { id: 'cups', en: 'cups', read: 'один и много', title: 'Чашки на полке', need: 16, slot: { l: 87, t: 7, w: 26, z: 1 },
-      talk: [{ after: 'plural', en: 'One cup, two cups!', ru: 'Одна чашка, две чашки!' }], variants: [
+      talk: [{ after: 'plural', en: 'One cup, two cups!', ru: 'Одна чашка, две чашки!' }, { after: 'articles', en: 'I want a cup of tea!', ru: 'Хочу чашку чая!' }], variants: [
       { name: 'Полка с крючками', c: ['#C9A27C', '#F1EADF'], img: 'img/kitchen/cups-shelf.webp' },
       { name: 'Пастельные чашки', c: ['#F3EEE6', '#E3B5B5'], img: 'img/kitchen/cups-cats.webp', slot: { t: 13, w: 28 } }
     ] },
@@ -64,7 +64,7 @@ window.KITCHEN = {
       { name: 'Мятный', c: ['#BFD8C7', '#F1EADF'], img: 'img/kitchen/fridge-mint.webp', open: 'img/kitchen/fridge-mint-open.webp', openK: 1.477, slot: { w: 29 } }
     ] },
     { id: 'plates', en: 'plates', read: 'волшебная e', title: 'Тарелки', need: 25, slot: { l: 152, b: 59.5, w: 14, z: 2, wall: 1 },
-      talk: [{ after: 'plural', en: 'One plate, four plates!', ru: 'Одна тарелка, четыре тарелки!' }], variants: [
+      talk: [{ after: 'plural', en: 'One plate, four plates!', ru: 'Одна тарелка, четыре тарелки!' }, { after: 'now', en: 'Mom is washing the plates.', ru: 'Мама моет тарелки' }], variants: [
       { name: 'В сушилке', c: ['#F1EADF', '#C9A27C'], img: 'img/kitchen/plates-rack.webp' },
       { name: 'Стопкой', c: ['#E3B5B5', '#A9BFA0'], img: 'img/kitchen/plates-stack.webp', slot: { w: 12, l: 153 } }
     ] },
@@ -82,7 +82,7 @@ window.KITCHEN = {
       { name: 'На магните', c: ['#C9A27C', '#D9D9D9'], img: 'img/kitchen/knives-strip.webp', slot: { b: null, t: 25, l: 139, w: 15, wall: 0 } }
     ] },
     { id: 'cookies', en: 'cookies', read: 'oo звучит «у»', title: 'Банка с печеньем', need: 48, slot: { l: 91, b: 59.5, w: 7, z: 2, wall: 1 },
-      talk: [{ after: 'do', en: 'Do you like cookies?', ru: 'Ты любишь печенье?' }], variants: [
+      talk: [{ after: 'do', en: 'Do you like cookies?', ru: 'Ты любишь печенье?' }, { after: 'articles', en: 'Take a cookie!', ru: 'Возьми печенье!' }], variants: [
       { name: 'Стеклянная', c: ['#E9E1D6', '#D9A55E'], img: 'img/kitchen/cookies-glass.webp' },
       { name: 'Котик', c: ['#F1EADF', '#8D7A68'], img: 'img/kitchen/cookies-cat.webp', slot: { w: 7.5 } }
     ] }
@@ -94,7 +94,7 @@ window.KITCHEN = {
       talk: [{ after: 'do', en: 'Do you like milk?', ru: 'Ты любишь молоко?' }], variants: [{ name: 'Кружка молока', c: ['#F1EADF', '#FFFFFF'], img: 'img/kitchen/milk.webp' }] },
     { id: 'toaster', en: 'toaster', title: 'Тостер', slot: { l: 79.5, b: 59.5, w: 9.5, z: 2, wall: 1 }, variants: [{ name: 'Тостер', c: ['#F1EADF', '#D9A55E'], img: 'img/kitchen/toaster.webp' }] },
     { id: 'apples', en: 'apples', title: 'Яблоки', slot: { l: 91, b: 31.5, w: 9, z: 6 },
-      talk: [{ after: 'there', en: 'There are apples on the table!', ru: 'На столе есть яблоки!' }], variants: [{ name: 'Яблоки', c: ['#D9534F', '#9DB585'], img: 'img/kitchen/apples.webp' }] },
+      talk: [{ after: 'there', en: 'There are apples on the table!', ru: 'На столе есть яблоки!' }, { after: 'articles', en: 'Can I have an apple?', ru: 'Можно мне яблоко?' }], variants: [{ name: 'Яблоки', c: ['#D9534F', '#9DB585'], img: 'img/kitchen/apples.webp' }] },
     { id: 'apron', en: 'apron', title: 'Фартук', slot: { l: 229, t: 20, w: 11, z: 1 }, variants: [{ name: 'Фартук', c: ['#F1EADF', '#E3B5B5'], img: 'img/kitchen/apron.webp' }] },
     { id: 'mitt', en: 'oven mitt', title: 'Прихватка-лапка', slot: { l: 178, t: 26, w: 6.5, z: 1 }, variants: [{ name: 'Прихватка', c: ['#F1EADF', '#E3B5B5'], img: 'img/kitchen/mitt.webp' }] },
     { id: 'magnets', en: 'magnets', title: 'Магнитики', slot: { l: 197, t: 33, w: 13, z: 3 }, variants: [{ name: 'Магнитики', c: ['#F1EADF', '#E3B5B5'], img: 'img/kitchen/magnets.webp' }] }

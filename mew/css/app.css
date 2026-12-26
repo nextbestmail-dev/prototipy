@@ -1943,3 +1943,4 @@ body::-webkit-scrollbar-track { background: transparent; }
 .tray .end-mark { align-self: flex-end; font-size: 22px; font-weight: 700; margin-left: -4px; }
 .tray-note { margin: 8px 4px 12px; text-align: center; color: var(--ink-3); font-size: 14px; line-height: 1.35; }
 .bank .blk.used { pointer-events: auto; cursor: pointer; }
+.blk.art { background: #F2E6C9; color: #6E5520; }
