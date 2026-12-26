@@ -2389,36 +2389,47 @@
       if (t.kitten) h += kittenHTML('<div class="wrote" lang="en">' + esc(t.kitten.wrote) + '</div>', t.kitten.means);
       h += '<p class="prompt">' + esc(t.kitten && isKidStep() ? 'Я ' + gk('написал', 'написала') + ' вот так, а надо по-другому. Собери правильно!' : t.prompt) + '</p>' +
         '<div class="ru-line"><small>По-русски</small>' + esc(t.ru) + '</div>' +
-        '<div class="tray" id="tray" data-empty="Нажимай на слова снизу" aria-label="Твоё предложение"></div>' +
+        '<div class="tray slots" id="tray" aria-label="Твоё предложение"></div>' +
+        '<p class="tray-note" id="tnote">Нажимай на слова снизу по порядку. Чтобы убрать слово, нажми на него в строке.</p>' +
         '<div class="bank" id="bank">' + t.blocks.map(function (b, i) {
           return '<button class="blk ' + b[1] + '" data-i="' + i + '" lang="en">' + esc(b[0]) + '<small>' + C.roles[b[1]] + '</small></button>';
         }).join('') + '</div>';
       body.insertAdjacentHTML('beforeend', h);
       var tray = $('#tray', body);
       var bank = $('#bank', body);
+      var need = t.answer.length;
       var chosen = [];
       var btn = api.foot('<button class="btn btn-primary" disabled>Проверить</button>');
-      var sync = function () { btn.disabled = chosen.length === 0; };
+      /* строка ответа: пронумерованные места по числу нужных слов; слова встают в них по порядку */
+      var draw = function (fresh) {
+        var hh = '';
+        for (var k = 0; k < need; k++) {
+          var i = chosen[k];
+          hh += i === undefined
+            ? '<span class="tslot' + (k === chosen.length ? ' next' : '') + '" aria-hidden="true">' + (k + 1) + '</span>'
+            : '<button class="blk ' + t.blocks[i][1] + (fresh === i ? ' in' : '') + '" data-i="' + i + '" lang="en" aria-label="' + esc(t.blocks[i][0]) + ': убрать">' +
+              esc(t.blocks[i][0]) + '<small>' + C.roles[t.blocks[i][1]] + '</small></button>';
+        }
+        tray.innerHTML = hh + (chosen.length === need ? '<span class="end-mark">' + esc(t.end || '.') + '</span>' : '');
+        $$('.blk', bank).forEach(function (b) { b.classList.toggle('used', chosen.indexOf(+b.dataset.i) > -1); });
+        btn.disabled = chosen.length < need;
+        btn.textContent = chosen.length < need ? 'Осталось мест: ' + (need - chosen.length) : 'Проверить';
+      };
+      var takeBack = function (i) { chosen.splice(chosen.indexOf(i), 1); Sfx.tap(); draw(); };
       bank.onclick = function (e) {
         var b = e.target.closest('.blk');
-        if (!b || b.classList.contains('used')) return;
-        Sfx.tap();
+        if (!b) return;
         var i = +b.dataset.i;
+        /* пустая рамка внизу — след взятого слова: нажатие возвращает его */
+        if (chosen.indexOf(i) > -1) { takeBack(i); return; }
+        if (chosen.length >= need) { shake(tray); toast('Все места заняты. Нажми на слово в строке, чтобы убрать его.'); return; }
+        Sfx.tap();
         chosen.push(i);
-        b.classList.add('used');
-        tray.insertAdjacentHTML('beforeend', '<button class="blk ' + t.blocks[i][1] + ' in" data-i="' + i + '" lang="en">' +
-          esc(t.blocks[i][0]) + '<small>' + C.roles[t.blocks[i][1]] + '</small></button>');
-        sync();
+        draw(i);
       };
       tray.onclick = function (e) {
         var b = e.target.closest('.blk');
-        if (!b) return;
-        Sfx.tap();
-        var i = +b.dataset.i;
-        chosen.splice(chosen.indexOf(i), 1);
-        b.remove();
-        $('[data-i="' + i + '"]', bank).classList.remove('used');
-        sync();
+        if (b) takeBack(+b.dataset.i);
       };
       btn.onclick = function () {
         var words = chosen.map(function (i) { return t.blocks[i][0]; });
@@ -2431,9 +2442,16 @@
           api.ok({ answer: capFirst(sentence), text: t.why || 'Порядок как надо: ' + chain + '.', say: sentence });
         } else {
           shake(tray);
-          api.fail({ text: buildHint(t, words) });
+          var hint = buildHint(t, words);
+          /* верное начало остаётся, неверные слова сами возвращаются вниз */
+          var k = 0;
+          while (k < words.length && words[k] === t.answer[k]) k++;
+          chosen = chosen.slice(0, k);
+          draw();
+          api.fail({ text: hint + (k ? ' Верное начало осталось, остальные слова вернулись вниз.' : ' Слова вернулись вниз, попробуй ещё раз.') });
         }
       };
+      draw();
     },
 
     toggle: function (t, body, api) {
@@ -2735,7 +2753,14 @@
 
   function buildHint(t, words) {
     var extra = words.filter(function (w) { return t.answer.indexOf(w) < 0; })[0];
-    if (extra) return 'Слово «' + extra + '» здесь лишнее.';
+    if (extra) {
+      /* неверный вариант нужного слова (three boxs вместо three boxes, is вместо are) — так и говорим */
+      var role = roleOf(t, extra);
+      var twin = t.answer.filter(function (w) { return roleOf(t, w) === role && words.indexOf(w) < 0; })[0];
+      return twin
+        ? '«' + extra + '» не подходит. Внизу есть похожее слово — выбери правильное.'
+        : 'Слово «' + extra + '» здесь не нужно.';
+    }
     for (var k = 0; k < t.answer.length; k++) {
       if (words[k] !== t.answer[k]) {
         if (words[k] === undefined) return 'Не хватает слов. Что ещё нужно поставить?';

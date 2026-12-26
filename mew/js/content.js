@@ -3,7 +3,7 @@
    Секреты в двух ветках: track 'read' — чтение, track 'gram' — предложения.
    Порядок в списке задаёт, какой секрет кнопка «Играть» предложит следующим (ветки чередуются).
    Роли слов: who — кто, verb — действие, bridge — мостик am/is/are,
-   obj — кого/что, what — какой, where — где, when — когда. */
+   obj — кого/что, what — какой, where — где, when — когда, help — помощник do, num — сколько, there — начало There. */
 
 window.CONTENT = {
   kittenName: 'Рыжик', // имя друга по умолчанию; дочка даёт своё при первой встрече.
@@ -18,7 +18,8 @@ window.CONTENT = {
     where: 'где',
     when: 'когда',
     help: 'помощник',
-    num: 'сколько'
+    num: 'сколько',
+    there: 'начало'
   },
 
   /* остановки «Повторение» между секретами: открываются, когда все секреты остановки пройдены целиком.
@@ -28,7 +29,8 @@ window.CONTENT = {
     { id: 'read2', track: 'read', rules: ['vowels', 'r', 'chameleons'] },
     { id: 'read3', track: 'read', rules: ['twovoices', 'tails', 'rebels'] },
     { id: 'gram1', track: 'gram', rules: ['order', 'be'] },
-    { id: 'gram2', track: 'gram', rules: ['s', 'do', 'plural'], room: 'kitchen' }
+    { id: 'gram2', track: 'gram', rules: ['s', 'do', 'plural'], room: 'kitchen' },
+    { id: 'gram3', track: 'gram', rules: ['there', 'now', 'articles'], room: 'kitchen' }
   ],
 
   steps: {
@@ -614,7 +616,7 @@ window.CONTENT = {
             { type: 'subj', before: [['It', 'who'], ['is', 'bridge'], ['cold', 'what']], who: 'The cats', answer: 'are', review: true },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Мы дома',
               blocks: [['is', 'bridge'], ['at home', 'where'], ['We', 'who'], ['are', 'bridge']],
               answer: ['We', 'are', 'at home'],
@@ -622,7 +624,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Кот голодный',
               blocks: [['hungry', 'what'], ['are', 'bridge'], ['The cat', 'who'], ['is', 'bridge']],
               answer: ['The cat', 'is', 'hungry'],
@@ -1595,7 +1597,7 @@ window.CONTENT = {
             { type: 'fix', before: [['You', 'who'], ['make', 'verb'], ['tea', 'obj']], after: [['He', 'who'], ['make', 'verb'], ['tea', 'obj']], broken: 1, options: ['make', 'makes'], answer: 'makes', why: 'he — один, значит makes.', review: true },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Кот любит сыр',
               blocks: [['like', 'verb'], ['cheese', 'obj'], ['The cat', 'who'], ['likes', 'verb']],
               answer: ['The cat', 'likes', 'cheese'],
@@ -1604,7 +1606,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Мы едим хлеб',
               blocks: [['eats', 'verb'], ['bread', 'obj'], ['We', 'who'], ['eat', 'verb']],
               answer: ['We', 'eat', 'bread'],
@@ -1613,7 +1615,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Мама пьёт чай на кухне',
               blocks: [['in the kitchen', 'where'], ['drink', 'verb'], ['Mom', 'who'], ['tea', 'obj'], ['drinks', 'verb']],
               answer: ['Mom', 'drinks', 'tea', 'in the kitchen'],
@@ -1777,7 +1779,7 @@ window.CONTENT = {
             { type: 'fix', before: [['Mom', 'who'], ['cooks', 'verb'], ['soup', 'obj']], tool: { label: '?', text: 'Сделать вопрос' }, after: [['Does', 'help'], ['mom', 'who'], ['', 'verb'], ['soup', 'obj']], broken: 2, end: '?', options: ['cook', 'cooks'], answer: 'cook', question: 'Помощник встал. А какое теперь действие?', why: 'Хвостик забрал does, cook остаётся без него.', review: true },
             {
               type: 'build',
-              prompt: 'Собери вопрос. Одно слово лишнее',
+              prompt: 'Собери вопрос. Одно слово не подходит',
               ru: 'Ты любишь сыр?',
               blocks: [['like', 'verb'], ['Do', 'help'], ['cheese', 'obj'], ['you', 'who'], ['Does', 'help']],
               answer: ['Do', 'you', 'like', 'cheese'],
@@ -1787,7 +1789,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Она не ест рыбу',
               blocks: [["doesn't", 'help'], ['She', 'who'], ['fish', 'obj'], ['eats', 'verb'], ['eat', 'verb']],
               answer: ['She', "doesn't", 'eat', 'fish'],
@@ -1796,7 +1798,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери вопрос. Одно слово лишнее',
+              prompt: 'Собери вопрос. Одно слово не подходит',
               ru: 'Котёнок любит молоко?',
               blocks: [['the kitten', 'who'], ['likes', 'verb'], ['Does', 'help'], ['milk', 'obj'], ['like', 'verb']],
               answer: ['Does', 'the kitten', 'like', 'milk'],
@@ -1852,14 +1854,14 @@ window.CONTENT = {
       title: 'Один и много',
       sub: 'cup → cups',
       unlock: { rule: 'do', step: 'clues' },
-      hint: 'Вспомни: почти всегда + s. После s, x, sh, ch — es. f на конце → ves. А хулиганы меняются целиком.',
+      hint: 'Вспомни: почти всегда + s. После s, x, sh, ch — es. f на конце становится v: knife → knives. А хулиганы меняются целиком.',
       card: {
         title: 'Один и много',
-        text: 'Чтобы из одной вещи сделать много, к слову прирастает -s. Если слово кончается на s, x, sh, ch, добавляется -es, иначе не выговорить. А несколько слов-хулиганов меняются по-своему.',
+        text: 'Чтобы из одной вещи сделать много, к слову прирастает -s. Если слово кончается на s, x, sh, ch, добавляется -es, иначе не выговорить. Если на конце f, она превращается в v: knife → knives. Так легче сказать — как у нас «нож» звучит с «ш», а «ножи» уже с «ж». А несколько слов-хулиганов меняются по-своему.',
         rows: [
           ['cup → cups', 'Почти всегда + s', 'two cups'],
           ['box → boxes', 'После s, x, sh, ch: + es', 'two boxes'],
-          ['knife → knives', 'f → ves', 'two knives'],
+          ['knife → knives', 'f → v + s: так легче сказать', 'two knives'],
           ['mouse → mice', 'Хулиган: новое слово', 'two mice'],
           ['fish → fish', 'Хулиган: не меняется', 'two fish']
         ],
@@ -1911,8 +1913,23 @@ window.CONTENT = {
             },
             {
               type: 'pairs',
+              prompt: 'У этих слов на конце f. Послушай, что с ней случается.',
+              pairs: [['knife', 'knives', 'ves'], ['leaf', 'leaves', 'ves'], ['wolf', 'wolves', 'ves']],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Почему knife → knives, а не knifes?',
+              options: [
+                { text: 'f стала звонкой v: так легче сказать', ok: true, why: 'Да! Когда прирастает хвостик, f превращается в v: knife → knives, leaf → leaves. Так бывает и в русском: в слове «нож» на конце слышно «ш», а в «ножи» уже «ж».' },
+                { text: 'Потому что ножей много', why: 'Ножей много — поэтому есть хвостик s. А v вместо f появилась, чтобы легче было сказать.' },
+                { text: 'Это ошибка, надо knifes', why: 'knifes так не пишут. Послушай ещё раз: в knives слышно «в».' }
+              ]
+            },
+            {
+              type: 'pairs',
               prompt: 'А это слова-хулиганы. Послушай, что с ними происходит.',
-              pairs: [['knife', 'knives', 'ves'], ['mouse', 'mice', 'ice'], ['fish', 'fish', ' ']],
+              pairs: [['mouse', 'mice', 'ice'], ['fish', 'fish', ' '], ['child', 'children', 'ren']],
               need: 2
             },
             { type: 'rule' },
@@ -1958,12 +1975,12 @@ window.CONTENT = {
             { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['cup', 'obj']], tool: { text: 'Сделать две' }, question: 'Чашек стало две. Как теперь сказать?', after: [['two', 'num'], ['cup', 'obj']], broken: 1, options: ['cup', 'cups'], answer: 'cups', why: 'Почти всегда просто + s: cups.', review: true },
             { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['plate', 'obj']], tool: { text: 'Сделать четыре' }, question: 'Тарелок стало четыре. Как теперь сказать?', after: [['four', 'num'], ['plate', 'obj']], broken: 1, options: ['plate', 'plates'], answer: 'plates', why: 'Просто + s: plates.', review: true },
             { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['box', 'obj']], tool: { text: 'Сделать три' }, question: 'Коробок стало три. Как теперь сказать?', after: [['three', 'num'], ['box', 'obj']], broken: 1, options: ['boxs', 'boxes'], answer: 'boxes', why: 'После x добавляем es: boxes.', review: true },
-            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['knife', 'obj']], tool: { text: 'Сделать два' }, question: 'Ножей стало два. Как теперь сказать?', after: [['two', 'num'], ['knife', 'obj']], broken: 1, options: ['knifes', 'knives'], answer: 'knives', why: 'f на конце превращается в ves: knives.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['knife', 'obj']], tool: { text: 'Сделать два' }, question: 'Ножей стало два. Как теперь сказать?', after: [['two', 'num'], ['knife', 'obj']], broken: 1, options: ['knifes', 'knives'], answer: 'knives', why: 'f на конце превращается в v, и + s: knives. Как «нож — ножи»: звук становится звонким.', review: true },
             { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['mouse', 'obj']], tool: { text: 'Сделать две' }, question: 'Мышек стало две. Как теперь сказать?', after: [['two', 'num'], ['mouse', 'obj']], broken: 1, options: ['mouses', 'mice'], answer: 'mice', why: 'Хулиган: mouse → mice.', review: true },
             { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['one', 'num'], ['fish', 'obj']], tool: { text: 'Сделать пять' }, question: 'Рыбок стало пять. Как теперь сказать?', after: [['five', 'num'], ['fish', 'obj']], broken: 1, options: ['fish', 'fishs'], answer: 'fish', why: 'Хулиган: fish не меняется. One fish, five fish.', review: true },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Я вижу две чашки',
               blocks: [['two cup', 'obj'], ['see', 'verb'], ['I', 'who'], ['two cups', 'obj']],
               answer: ['I', 'see', 'two cups'],
@@ -1972,7 +1989,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'У нас есть три коробки',
               blocks: [['have', 'verb'], ['three boxs', 'obj'], ['We', 'who'], ['three boxes', 'obj']],
               answer: ['We', 'have', 'three boxes'],
@@ -1981,7 +1998,7 @@ window.CONTENT = {
             },
             {
               type: 'build',
-              prompt: 'Собери. Одно слово лишнее',
+              prompt: 'Собери. Одно слово не подходит',
               ru: 'Кот любит мышей',
               blocks: [['mice', 'obj'], ['The cat', 'who'], ['mouses', 'obj'], ['likes', 'verb']],
               answer: ['The cat', 'likes', 'mice'],
@@ -2008,7 +2025,7 @@ window.CONTENT = {
             },
             { type: 'judge', ru: 'Кот видит двух мышей', wrote: 'The cat sees two mice.', ok: true, why: 'Всё верно: mice — много мышей, а у sees хвостик, потому что кот один.' },
             { type: 'judge', ru: 'Мама моет две тарелки', wrote: 'Mom washes two plate.', ok: false, why: 'Тарелок две — нужен хвостик: two plates.', review: true },
-            { type: 'taperr', ru: 'Три ножа лежат в коробке', tokens: ['Three', 'knifes', 'are', 'in', 'the', 'box.'], bad: 1, fix: 'knives', options: ['knifes', 'knives'], why: 'f на конце превращается в ves: knives.', review: true },
+            { type: 'taperr', ru: 'Три ножа лежат в коробке', tokens: ['Three', 'knifes', 'are', 'in', 'the', 'box.'], bad: 1, fix: 'knives', options: ['knifes', 'knives'], why: 'f на конце превращается в v, и + s: knives. Как «нож — ножи»: звук становится звонким.', review: true },
             {
               type: 'choice',
               prompt: 'В какой фразе s значит «много»?',
@@ -2025,7 +2042,187 @@ window.CONTENT = {
       ]
     },
 
-    { id: 'there', track: 'gram', room: 'kitchen', title: 'Есть ли там…', sub: 'There is milk', soon: true },
+    /* ---------- Предложения. Есть ли там… (кухня) ---------- */
+    {
+      id: 'there',
+      track: 'gram',
+      room: 'kitchen',
+      title: 'Есть ли там…',
+      sub: 'There is milk',
+      unlock: { rule: 'plural', step: 'clues' },
+      hint: 'Вспомни: сначала There is или There are, а место — в конце. Одна вещь — is, много — are.',
+      card: {
+        title: 'Есть ли там…',
+        text: 'По-русски мы начинаем с места: «На столе чашка». По-английски сначала говорим, что что-то есть, — There is или There are, а место ставим в конец.',
+        formula: [['There', 'there'], ['is / are', 'bridge'], ['что', 'obj'], ['где', 'where']],
+        bridges: [
+          ['одна вещь, молоко, сыр', 'There is'],
+          ['много вещей', 'There are'],
+          ['вопрос «есть ли?»', 'Is there / Are there']
+        ],
+        examples: ['There is milk in the fridge.', 'There are two cups on the table.', 'Is there a cat in the kitchen?']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Котёнок заглядывает в холодильник и на полки и рассказывает, что там есть. Послушаем, как он это говорит.',
+          tasks: [
+            {
+              type: 'compare',
+              prompt: 'Сравни. Нажимай на английские фразы, чтобы послушать.',
+              rows: [
+                { ru: 'В холодильнике молоко', en: [['There', 'there'], ['is', 'bridge'], ['milk', 'obj'], ['in the fridge', 'where']] },
+                { ru: 'На столе чашка', en: [['There', 'there'], ['is', 'bridge'], ['a cup', 'obj'], ['on the table', 'where']] },
+                { ru: 'На полке две тарелки', en: [['There', 'there'], ['are', 'bridge'], ['two plates', 'obj'], ['on the shelf', 'where']] }
+              ],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'С чего начинаются английские фразы?',
+              options: [
+                { text: 'С There is или There are', ok: true, why: 'Да! Сначала говорим «есть», а потом — что и где.' },
+                { text: 'С места: in the fridge', why: 'Посмотри ещё раз: in the fridge стоит в самом конце.' },
+                { text: 'С вещи: milk, a cup', why: 'Вещь стоит в середине. А первым идёт There.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'А где в английской фразе место — «в холодильнике», «на столе»?',
+              row: true,
+              options: [
+                { text: 'В начале', why: 'Это по-русски место в начале. По-английски оно уходит в конец.' },
+                { text: 'В конце', ok: true, why: 'Точно! По-русски место в начале, а по-английски — в конце.' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Посмотри, когда is, а когда are.',
+              groups: [
+                ['There is a cup.', 'There is a cat.', 'There is milk.'],
+                ['There are two cups.', 'There are three cats.', 'There are cookies.']
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Почему There is milk, а не There are milk?',
+              options: [
+                { text: 'Молоко не считают по штукам: оно как одна вещь', ok: true, why: 'Верно! «Два молока» не говорят. Такие слова — milk, cheese, tea — дружат с is.' },
+                { text: 'Потому что молока много', why: 'Если бы было много, был бы are. Но молоко нельзя пересчитать по штукам — значит is.' },
+                { text: 'Просто так', why: 'Причина есть: молоко не считают по штукам, оно как одна вещь.' }
+              ]
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Какой мостик нужен?',
+              sentence: 'There ___ a cat in the kitchen.',
+              row: true,
+              options: [
+                { text: 'is', ok: true, why: 'Кот один — There is.' },
+                { text: 'are', why: 'Кот один. are — когда вещей много.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут?',
+              sentence: 'There ___ two cups on the table.',
+              row: true,
+              options: [
+                { text: 'is', why: 'Чашек две — это много. Посмотри на s в cups.' },
+                { text: 'are', ok: true, why: 'Чашек две — There are.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как сказать «На столе сыр»?',
+              options: [
+                { text: 'There is cheese on the table.', ok: true, why: 'Сначала There is, место в конце.' },
+                { text: 'On the table is cheese.', why: 'Так строят по-русски. По-английски начинаем с There is.' },
+                { text: 'There are cheese on the table.', why: 'Сыр не считают по штукам — нужен is.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — «Сделать много». Вещей становится больше или меньше, и мостик ломается. Почини его. А потом научимся спрашивать.',
+          tasks: [
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['There', 'there'], ['is', 'bridge'], ['a cup', 'obj'], ['on the table', 'where']], tool: { text: 'Сделать две' }, question: 'Чашек стало две. Какой теперь мостик?', after: [['There', 'there'], ['', 'bridge'], ['two cups', 'obj'], ['on the table', 'where']], broken: 1, options: ['is', 'are'], answer: 'are', why: 'Чашек много — There are.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещей станет больше.', before: [['There', 'there'], ['is', 'bridge'], ['a plate', 'obj'], ['on the shelf', 'where']], tool: { text: 'Сделать четыре' }, question: 'Тарелок стало четыре. Какой теперь мостик?', after: [['There', 'there'], ['', 'bridge'], ['four plates', 'obj'], ['on the shelf', 'where']], broken: 1, options: ['is', 'are'], answer: 'are', why: 'Тарелок много — There are.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещь останется одна.', before: [['There', 'there'], ['are', 'bridge'], ['three apples', 'obj'], ['on the table', 'where']], tool: { text: 'Оставить одно' }, question: 'Яблоко осталось одно. Какой теперь мостик?', after: [['There', 'there'], ['', 'bridge'], ['an apple', 'obj'], ['on the table', 'where']], broken: 1, options: ['is', 'are'], answer: 'is', why: 'Яблоко одно — There is.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: вещь останется одна.', before: [['There', 'there'], ['are', 'bridge'], ['two cats', 'obj'], ['in the kitchen', 'where']], tool: { text: 'Оставить одного' }, question: 'Кот остался один. Какой теперь мостик?', after: [['There', 'there'], ['', 'bridge'], ['a cat', 'obj'], ['in the kitchen', 'where']], broken: 1, options: ['is', 'are'], answer: 'is', why: 'Кот один — There is.', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: фраза станет вопросом.', before: [['There', 'there'], ['is', 'bridge'], ['milk', 'obj'], ['in the fridge', 'where']], tool: { label: '?', text: 'Сделать вопрос' }, question: 'Мостик прыгнул вперёд. Какой он?', after: [['', 'bridge'], ['there', 'there'], ['milk', 'obj'], ['in the fridge', 'where']], broken: 0, end: '?', options: ['Is', 'Are'], answer: 'Is', why: 'В вопросе мостик встаёт первым: Is there milk in the fridge?', review: true },
+            { type: 'fix', prompt: 'Нажми на кнопку: фраза станет вопросом.', before: [['There', 'there'], ['are', 'bridge'], ['cookies', 'obj'], ['in the jar', 'where']], tool: { label: '?', text: 'Сделать вопрос' }, question: 'Мостик прыгнул вперёд. Какой он?', after: [['', 'bridge'], ['there', 'there'], ['cookies', 'obj'], ['in the jar', 'where']], broken: 0, end: '?', options: ['Is', 'Are'], answer: 'Are', why: 'Печенек много — Are there cookies in the jar?', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'В холодильнике есть сыр',
+              blocks: [['in the fridge', 'where'], ['There', 'there'], ['cheese', 'obj'], ['are', 'bridge'], ['is', 'bridge']],
+              answer: ['There', 'is', 'cheese', 'in the fridge'],
+              why: 'Сыр — как одна вещь: There is. Место в конце.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово не подходит',
+              ru: 'На столе четыре ложки',
+              blocks: [['four spoons', 'obj'], ['is', 'bridge'], ['on the table', 'where'], ['There', 'there'], ['are', 'bridge']],
+              answer: ['There', 'are', 'four spoons', 'on the table'],
+              why: 'Ложек много — There are.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери вопрос. Одно слово не подходит',
+              ru: 'На кухне есть кот?',
+              blocks: [['there', 'there'], ['a cat', 'obj'], ['Are', 'bridge'], ['in the kitchen', 'where'], ['Is', 'bridge']],
+              answer: ['Is', 'there', 'a cat', 'in the kitchen'],
+              end: '?',
+              why: 'Кот один — Is. В вопросе мостик стоит первым.',
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} рассказывает, что есть на кухне, но строит фразы по-русски. Найди {его|её} ошибки.',
+          tasks: [
+            { type: 'taperr', ru: 'На столе две чашки', tokens: ['There', 'is', 'two', 'cups', 'on', 'the', 'table.'], bad: 1, fix: 'are', options: ['is', 'are'], why: 'Чашек две — There are.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'On the table is a cake.', ru: 'На столе торт' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'There is a cake on the table.', ok: true, why: 'Я {начал|начала} с места, как по-русски. А по-английски сначала There is, место в конце.' },
+                { text: 'There are a cake on the table.', why: 'Торт один — is.' },
+                { text: 'A cake on the table.', why: 'Тут нет ни There, ни мостика.' }
+              ],
+              review: true
+            },
+            { type: 'judge', ru: 'В холодильнике есть молоко', wrote: 'There is milk in the fridge.', ok: true, why: 'Всё верно: молоко — как одна вещь, There is, место в конце.' },
+            { type: 'taperr', ru: 'В коробке три котёнка', tokens: ['They', 'are', 'three', 'kittens', 'in', 'the', 'box.'], bad: 0, fix: 'There', options: ['They', 'There'], why: 'They — это «они». А чтобы сказать «есть», нужно There.', review: true },
+            { type: 'judge', ru: 'На полке две тарелки', wrote: 'There are two plate on the shelf.', ok: false, why: 'Мостик are правильный, но тарелок две — нужен хвостик: two plates.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'Is there cookies in the jar?', ru: 'В банке есть печенье?' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'Are there cookies in the jar?', ok: true, why: 'cookies — много печенек, значит Are.' },
+                { text: 'There are cookies in the jar?', why: 'Это не вопрос: в вопросе мостик прыгает вперёд.' },
+                { text: 'Are there cookie in the jar?', why: 'Печенек много — нужен хвостик: cookies.' }
+              ],
+              review: true
+            },
+            { type: 'judge', ru: 'На кухне есть кот?', wrote: 'Is there a cat in the kitchen?', ok: true, why: 'Всё верно: кот один — Is, и мостик впереди, потому что это вопрос.' },
+            { type: 'taperr', ru: 'На тарелке сыр', tokens: ['There', 'are', 'cheese', 'on', 'the', 'plate.'], bad: 1, fix: 'is', options: ['is', 'are'], why: 'Сыр не считают по штукам — There is.', review: true }
+          ]
+        }
+      ]
+    },
     { id: 'now', track: 'gram', room: 'kitchen', title: 'Прямо сейчас', sub: 'The kettle is boiling', soon: true },
     { id: 'articles', track: 'gram', room: 'kitchen', title: 'a и the', sub: 'a cup, the cup', soon: true },
     /* ---------- Скоро. Следующая комната ---------- */

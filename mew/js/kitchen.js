@@ -38,7 +38,8 @@ window.KITCHEN = {
       { name: 'Круглый деревянный', c: ['#C9A27C', '#E9D3BA'], img: 'img/kitchen/table-round.webp' },
       { name: 'Белый', c: ['#F3EEE6', '#DCD3C6'], img: 'img/kitchen/table-white.webp', slot: { w: 46 } }
     ] },
-    { id: 'chairs', en: 'chairs', read: 'команда ch', title: 'Стулья', need: 4, slot: { l: 86, b: 14, w: 38, z: 3, shadow: 1 }, variants: [
+    { id: 'chairs', en: 'chairs', read: 'команда ch', title: 'Стулья', need: 4, slot: { l: 86, b: 14, w: 38, z: 3, shadow: 1 },
+      talk: [{ after: 'there', en: 'There are four chairs!', ru: 'Здесь четыре стула!' }], variants: [
       { name: 'Деревянные', c: ['#C9A27C', '#E9D3BA'], img: 'img/kitchen/chairs-wood.webp' },
       { name: 'Белые с подушками', c: ['#F3EEE6', '#A9BFA0'], img: 'img/kitchen/chairs-white.webp', slot: { w: 36, l: 87 } }
     ] },
@@ -92,7 +93,8 @@ window.KITCHEN = {
     { id: 'milk', en: 'milk', title: 'Кружка молока', slot: { l: 117, b: 31.5, w: 5, z: 6 },
       talk: [{ after: 'do', en: 'Do you like milk?', ru: 'Ты любишь молоко?' }], variants: [{ name: 'Кружка молока', c: ['#F1EADF', '#FFFFFF'], img: 'img/kitchen/milk.webp' }] },
     { id: 'toaster', en: 'toaster', title: 'Тостер', slot: { l: 79.5, b: 59.5, w: 9.5, z: 2, wall: 1 }, variants: [{ name: 'Тостер', c: ['#F1EADF', '#D9A55E'], img: 'img/kitchen/toaster.webp' }] },
-    { id: 'apples', en: 'apples', title: 'Яблоки', slot: { l: 91, b: 31.5, w: 9, z: 6 }, variants: [{ name: 'Яблоки', c: ['#D9534F', '#9DB585'], img: 'img/kitchen/apples.webp' }] },
+    { id: 'apples', en: 'apples', title: 'Яблоки', slot: { l: 91, b: 31.5, w: 9, z: 6 },
+      talk: [{ after: 'there', en: 'There are apples on the table!', ru: 'На столе есть яблоки!' }], variants: [{ name: 'Яблоки', c: ['#D9534F', '#9DB585'], img: 'img/kitchen/apples.webp' }] },
     { id: 'apron', en: 'apron', title: 'Фартук', slot: { l: 229, t: 20, w: 11, z: 1 }, variants: [{ name: 'Фартук', c: ['#F1EADF', '#E3B5B5'], img: 'img/kitchen/apron.webp' }] },
     { id: 'mitt', en: 'oven mitt', title: 'Прихватка-лапка', slot: { l: 178, t: 26, w: 6.5, z: 1 }, variants: [{ name: 'Прихватка', c: ['#F1EADF', '#E3B5B5'], img: 'img/kitchen/mitt.webp' }] },
     { id: 'magnets', en: 'magnets', title: 'Магнитики', slot: { l: 197, t: 33, w: 13, z: 3 }, variants: [{ name: 'Магнитики', c: ['#F1EADF', '#E3B5B5'], img: 'img/kitchen/magnets.webp' }] }
