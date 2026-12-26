@@ -147,11 +147,12 @@
        или если ребёнок сам нажал на то же слово ещё раз (второе, третье… нажатие подряд — медленно).
        Чтение котёнком в начале задания нажатием не считается. */
     RATE: 0.82, SLOW: 0.45, GAP: 750, SLOW_GAP: 1200,
-    tapText: '', tapAt: 0, seq: 0,
+    tapText: '', tapAt: 0, seq: 0, started: false, cur: null,
     tap: function (text, el) {
       text = String(text);
       var now = Date.now();
-      var again = text === this.tapText && now - this.tapAt < 12000;
+      /* повтор считается, только если прошлое слово правда прозвучало: иначе это не «ещё раз», а «не услышала» */
+      var again = text === this.tapText && now - this.tapAt < 12000 && this.started;
       this.tapText = text; this.tapAt = now;
       if (again && !S.slow) toast('Читаю медленно');
       this.speak(text, el, again);
@@ -164,34 +165,71 @@
       var parts = text.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
       var self = this;
       var my = ++this.seq;
+      this.started = false;
+      if (!this.voice) this.pick();
       try {
         var synth = window.speechSynthesis;
+        /* если голос ещё говорил, после cancel() нужна короткая пауза: иначе новое слово телефон проглатывает */
+        var busy = synth.speaking || synth.pending;
         synth.cancel();
         if (el) el.classList.add('speaking');
         var off = function () { if (el) el.classList.remove('speaking'); };
-        var guard = setTimeout(off, 3500 * parts.length * (slow ? 1.6 : 1));
+        var guard = setTimeout(off, 3500 * parts.length * (slow ? 1.6 : 1) + 1500);
+        var retried = false, retryT = 0;
         var say = function (k) {
           if (my !== self.seq) return;
           var u = new SpeechSynthesisUtterance(parts[k]);
+          self.cur = u; /* держим ссылку: иначе браузер может «потерять» фразу посреди чтения */
           u.lang = (self.voice && self.voice.lang) || 'en-US';
           if (self.voice) u.voice = self.voice;
           u.rate = slow ? self.SLOW : self.RATE;
           var next = function () {
+            if (my !== self.seq) return;
             if (k + 1 < parts.length) setTimeout(function () { say(k + 1); }, slow ? self.SLOW_GAP : self.GAP);
             else { clearTimeout(guard); off(); }
           };
-          u.onend = next;
-          u.onerror = function () { clearTimeout(guard); off(); };
+          var t0 = Date.now();
+          u.onstart = function () { if (my === self.seq) { self.started = true; clearTimeout(retryT); } };
+          /* некоторые телефоны не сообщают о начале чтения: если фраза длилась заметное время, значит прозвучала */
+          u.onend = function () { if (my === self.seq && Date.now() - t0 > 400) { self.started = true; clearTimeout(retryT); } next(); };
+          u.onerror = function (ev) {
+            if (my !== self.seq || (ev && (ev.error === 'interrupted' || ev.error === 'canceled'))) return;
+            clearTimeout(guard); off();
+          };
           synth.speak(u);
           if (synth.paused) synth.resume();
+          /* голос не заговорил — пробуем ещё раз сами, чтобы ребёнку не пришлось нажимать снова */
+          if (k === 0 && !retried) {
+            retryT = setTimeout(function () {
+              if (my !== self.seq || self.started) return;
+              retried = true;
+              synth.cancel();
+              setTimeout(function () { say(0); }, 90);
+            }, 1300);
+          }
         };
-        say(0);
+        if (busy) setTimeout(function () { say(0); }, 90); else say(0);
       } catch (e) { /* голос недоступен */ }
     }
   };
   if ('speechSynthesis' in window) {
     Voice.pick();
     window.speechSynthesis.onvoiceschanged = function () { Voice.pick(); };
+    /* первое касание экрана «будит» голос (беззвучной фразой) и звук:
+       на айфоне без этого котёнок не может заговорить сам в начале задания */
+    var wake = function () {
+      document.removeEventListener('pointerdown', wake, true);
+      try {
+        var synth = window.speechSynthesis;
+        if (!synth.speaking && !synth.pending) {
+          var u = new SpeechSynthesisUtterance(' ');
+          u.volume = 0; u.lang = 'en-US';
+          synth.speak(u);
+        }
+      } catch (e) { /* не страшно */ }
+      try { Sfx.get(); } catch (e) { /* не страшно */ }
+    };
+    document.addEventListener('pointerdown', wake, true);
   }
 
   /* ---------- звуки и вибрация ---------- */
