@@ -49,7 +49,7 @@
   function fresh() {
     return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
       days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false, roomHide: [], roomPos: {},
-      lifeWait: false, lifePhoto: '', lifeAlbum: [], parentPin: '', pinResetAt: 0 };
+      lifeWait: false, lifePhoto: '', lifeAlbum: [], parentPin: '', pinResetAt: 0, mist: {} };
   }
   function load() {
     try {
@@ -125,6 +125,7 @@
     });
   }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffled(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   function isLatin(s) { return /^[A-Za-z]/.test(s); }
 
   /* ---------- голос ---------- */
@@ -411,6 +412,40 @@
   function ruleStars(r) {
     return r.steps.reduce(function (n, s) { return n + ((S.steps[stepKey(r, s)] || {}).stars || 0); }, 0);
   }
+  /* ---------- остановки «Повторение» между секретами и работа над ошибками ----------
+     Остановка открывается, когда все её секреты пройдены целиком. Внутри — задания из этих секретов вперемешку,
+     сначала те, где ребёнок ошибался. Ошибки: S.mist['секрет:шаг:номер'] = 1; стирается верным ответом в другой раз (не сразу при «Ещё разок»). */
+  var REVIEWS = (C.reviews || []).filter(function (rv) { return rv.rules.every(function (id) { var r = ruleById(id); return r && !r.soon; }); });
+  function rvRules(rv) { return rv.rules.map(ruleById); }
+  function rvKey(rv) { return 'rv:' + rv.id; }
+  function rvOpen(rv) { return rvRules(rv).every(function (r) { return r.steps.every(function (s) { return stepDone(r.id, s.id); }); }); }
+  function rvStars(rv) { return (S.steps[rvKey(rv)] || {}).stars || 0; }
+  function rvDone(rv) { var x = S.steps[rvKey(rv)]; return !!(x && x.done); }
+  function rvById(id) { return REVIEWS.filter(function (rv) { return rv.id === id; })[0]; }
+  function rvRange(rv) { var n = rvRules(rv).map(caseNo); return n.length > 1 ? 'Секреты ' + n[0] + '–' + n[n.length - 1] : 'Секрет ' + n[0]; }
+  function yarnIco() { return '<img class="yarn-ico" src="' + IMG.yarn + '" alt="">'; }
+  function mistMap() { return S.mist && typeof S.mist === 'object' ? S.mist : (S.mist = {}); }
+  var NO_ANSWER = { rule: 1, compare: 1, pairs: 1, letters: 1, groups: 1 };
+  function rvPool(rv) {
+    var m = mistMap(), pool = [];
+    rvRules(rv).forEach(function (r) {
+      r.steps.forEach(function (s) {
+        if (!stepDone(r.id, s.id)) return;
+        s.tasks.forEach(function (t, k) {
+          if (NO_ANSWER[t.type]) return;
+          var key = r.id + ':' + s.id + ':' + k, n = m[key] || 0;
+          if (!t.review && !n) return;
+          pool.push({ t: t, k: k, r: r, s: s, key: key, n: n });
+        });
+      });
+    });
+    return pool;
+  }
+  function rvMistakes(rv) { return rvPool(rv).filter(function (x) { return x.n > 0; }).length; }
+  function mistakesWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'задание' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'задания' : 'заданий'; }
+  /* первая открытая и ещё не пройденная остановка — её котёнок предлагает на главном */
+  function nextReview() { return REVIEWS.filter(function (rv) { return rvOpen(rv) && !rvDone(rv); })[0] || null; }
+
   function nextStep() {
     for (var a = 0; a < REAL.length; a++) {
       var r = REAL[a];
@@ -518,7 +553,10 @@
   }
   function houses() { return kitchenOpen() ? ['room', 'kitchen'] : ['room']; }
   function bonusStart() { return ROOM === HOUSE.room ? 0 : HOUSE.room.bonus.length; }
-  function totalStars() { return REAL.filter(function (r) { return !ROOM.only || r.room === ROOM.only; }).reduce(function (n, r) { return n + ruleStars(r); }, 0); }
+  function totalStars() {
+    return REAL.filter(function (r) { return !ROOM.only || r.room === ROOM.only; }).reduce(function (n, r) { return n + ruleStars(r); }, 0) +
+      REVIEWS.filter(function (rv) { return !ROOM.only || rv.room === ROOM.only; }).reduce(function (n, rv) { return n + rvStars(rv); }, 0);
+  }
   function ruleComplete(r) { return r.steps.every(function (s) { return stepDone(r.id, s.id); }); }
   function lifeGiven() { return Math.min(REAL.filter(ruleComplete).length, LIFE.length); }
   function lifePending() { return S.lifeDone < lifeGiven(); }
@@ -1256,6 +1294,21 @@
       '<div class="case-steps">' + pills + '</div>' + lock + '</li>';
   }
 
+  function reviewRow(rv, nrv) {
+    var open = rvOpen(rv), miss = open ? rvMistakes(rv) : 0;
+    var head = '<span class="case-num rv"><img src="' + IMG.yarn + '" alt=""></span><div><div class="case-title">Повторение</div>' +
+      '<div class="case-sub">' + rvRange(rv) + (miss ? ' · <b>ошибок: ' + miss + '</b>' : '') + '</div></div>';
+    if (!open) {
+      return '<li class="case rv-stop locked">' + head + '<span class="soon-tag">' + icon('lock') + '</span>' +
+        '<p class="case-sub" style="grid-column:1/4">Откроется, когда пройдёшь ' + (rv.rules.length > 1 ? 'эти секреты' : 'этот секрет') + ' целиком</p></li>';
+    }
+    var st = rvStars(rv);
+    return '<li class="case rv-stop' + (st ? ' started' : '') + '">' + head +
+      '<span class="case-stars" aria-label="Звёзд: ' + st + ' из 3">' + star(false) + st + '<span style="color:var(--ink-3);font-weight:500">/3</span></span>' +
+      '<div class="case-steps"><button class="step-pill' + (rvDone(rv) ? ' done' : nrv === rv ? ' next' : '') + '" data-rv="' + rv.id + '">' +
+      icon(rvDone(rv) ? 'check' : 'arrow') + (miss ? 'Исправить ошибки' : rvDone(rv) ? 'Ещё раз' : 'Повторить') + '</button></div></li>';
+  }
+
   /* главный котёнок: тап или поглаживание пальцем — жмурится от удовольствия, мурлычет,
      от пальца разлетаются лучики и сердечки; через 2 секунды без ласки снова обычный */
   var PET_LINES = ['Мур-р-р!', 'Ещё, пожалуйста!', 'Как приятно!', 'Мур! Ты лучше всех!', 'Почеши за ушком!', 'Мур-мур-мур…'];
@@ -1333,9 +1386,12 @@
     var line = !started
       ? 'Привет! Я ' + catName() + '. Найдём первый секрет?'
       : nx ? 'С возвращением! Следующий секрет ждёт.' : 'Все секреты найдены! Скоро появятся новые.';
-    var got = REAL.reduce(function (n, r) { return n + ruleStars(r); }, 0);
-    var total = REAL.reduce(function (n, r) { return n + r.steps.length * 3; }, 0);
-    var cta = nx
+    var got = REAL.reduce(function (n, r) { return n + ruleStars(r); }, 0) + REVIEWS.reduce(function (n, rv) { return n + rvStars(rv); }, 0);
+    var total = REAL.reduce(function (n, r) { return n + r.steps.length * 3; }, 0) + REVIEWS.length * 3;
+    var nrv = nextReview();
+    var cta = nrv
+      ? '<button class="btn btn-primary" id="play"><span>Играть</span><span class="sub">Повторение · ' + trackName(nrv.track) + ', ' + rvRange(nrv).toLowerCase() + '</span></button>'
+      : nx
       ? '<button class="btn btn-primary" id="play"><span>Играть</span><span class="sub">' + esc(nx.r.title) + ' · ' + stepTitle(nx.r.steps[nx.i]) + '</span></button>'
       : '<button class="btn btn-soft" id="tobook">' + icon('book') + 'Открыть тетрадь секретов</button>';
     var el = show(
@@ -1350,11 +1406,15 @@
       '<div class="section-head"><h2>Секреты</h2><span class="meta">' + star(false).replace('class="icon fill"', 'class="icon fill" style="width:16px;height:16px;color:var(--gold);vertical-align:-2px"') + ' ' + got + ' из ' + total + '</span></div>' +
       TRACKS.map(function (tr) {
         return '<div class="track"><h3 class="track-title">' + tr[1] + '</h3><p class="track-sub">' + tr[2] + '</p>' +
-          '<ul class="cases">' + C.rules.filter(function (r) { return r.track === tr[0]; }).map(function (r) { return caseRow(r, nx); }).join('') + '</ul></div>';
+          '<ul class="cases">' + C.rules.filter(function (r) { return r.track === tr[0]; }).map(function (r) {
+            return caseRow(r, nx) + REVIEWS.filter(function (rv) { return rv.rules[rv.rules.length - 1] === r.id; }).map(function (rv) { return reviewRow(rv, nrv); }).join('');
+          }).join('') + '</ul></div>';
       }).join('') +
       sil(2, 'sil-end') + tabbar('home'), 'home');
-    if (nx) $('#play', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
+    if (nrv) $('#play', el).onclick = function () { Sfx.tap(); startReview(nrv); };
+    else if (nx) $('#play', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
     else $('#tobook', el).onclick = function () { Sfx.tap(); renderBook(); };
+    $$('[data-rv]', el).forEach(function (b) { b.onclick = function () { Sfx.tap(); startReview(rvById(b.dataset.rv)); }; });
     $('#set', el).onclick = function () { Sfx.tap(); renderSettings(); };
     bindPet($('#pet', el), line);
     $$('.step-pill[data-r]', el).forEach(function (b) {
@@ -1722,6 +1782,7 @@
     return '<ul class="ratings">' + S.ratings.slice(0, 40).map(function (x) {
       var parts = x.k.split(':');
       var r = ruleById(parts[0]);
+      if (parts[0] === 'rv') { var rvx = rvById(parts[1]); r = { title: 'Повторение' + (rvx ? ' · ' + trackName(rvx.track) + ', ' + rvRange(rvx).toLowerCase() : '') }; parts[1] = ''; }
       var rate = RATES.filter(function (q) { return q[0] === x.mood; })[0] || RATES[1];
       var d = new Date(x.at);
       var date = ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -1902,13 +1963,18 @@
   }
 
   function pickReview(r, s) {
-    var pool = [];
+    var pool = [], miss = [], m = mistMap();
     REAL.forEach(function (rr) {
       rr.steps.forEach(function (ss) {
         if ((rr === r && ss === s) || !stepDone(rr.id, ss.id)) return;
-        ss.tasks.forEach(function (t) { if (t.review) pool.push(t); });
+        ss.tasks.forEach(function (t, k) {
+          var x = { t: t, k: k, r: rr, s: ss };
+          if (t.review) pool.push(x);
+          if (m[rr.id + ':' + ss.id + ':' + k] && !NO_ANSWER[t.type]) miss.push(x);
+        });
       });
     });
+    if (miss.length && Math.random() < 0.6) return pick(miss);
     return pool.length ? pick(pool) : null;
   }
 
@@ -1928,26 +1994,72 @@
     var s = r.steps[i];
     var queue = full ? s.tasks.map(function (t, k) { return { t: t, k: k }; }) : trimTasks(s.tasks);
     var rv = pickReview(r, s);
-    if (rv) queue.push({ t: rv, k: 'rv', review: true });
+    if (rv) queue.push({ t: rv.t, k: rv.k, from: rv, review: true });
     R = { r: r, i: i, s: s, queue: queue, pos: 0, errors: 0, pct: 0 };
     renderTask();
+  }
+
+  /* уровень-повторение: до 4 заданий с ошибками, остальные — поровну из каждого секрета, всего 9 */
+  function reviewQueue(rv) {
+    var pool = rvPool(rv);
+    var miss = shuffled(pool.filter(function (x) { return x.n > 0; })).sort(function (a, b) { return b.n - a.n; }).slice(0, 4);
+    var rest = shuffled(pool.filter(function (x) { return miss.indexOf(x) < 0; }));
+    var by = rvRules(rv).map(function (r) { return rest.filter(function (x) { return x.r === r; }); });
+    var out = miss.slice(), j = 0, guard = 0;
+    while (out.length < 9 && guard++ < 200) {
+      var list = by[j++ % by.length];
+      if (list.length) out.push(list.shift());
+      if (by.every(function (l) { return !l.length; })) break;
+    }
+    return shuffled(out).map(function (x) { return { t: x.t, k: x.k, from: x, fix: x.n > 0 }; });
+  }
+  function startReview(rv) {
+    if (!inLevel) { try { history.pushState({ lv: 1 }, ''); } catch (e) { /* без истории */ } }
+    inLevel = true;
+    reviewIntro(rv, function () { runReview(rv); }, 'Поехали');
+  }
+  function reviewIntro(rv, onGo, goLabel) {
+    var miss = rvMistakes(rv);
+    var el = show(
+      '<div class="lv-top" style="grid-template-columns:44px 1fr"><button class="round-btn" id="x" aria-label="Закрыть">' + icon('close') + '</button><span></span></div>' +
+      '<div class="intro-photo"><img src="' + IMG.try + '" alt=""></div>' +
+      '<div class="intro-body"><h1>Повторение</h1><p class="case-line">' + trackName(rv.track) + ' · ' + rvRange(rv) + '</p>' +
+      '<p>Задания из прошлых секретов вперемешку: ' + esc(rvRules(rv).map(function (r) { return '«' + r.title + '»'; }).join(', ')) + '.</p>' +
+      (miss ? '<p class="rv-miss">' + yarnIco() + 'Сначала ' + miss + ' ' + mistakesWord(miss) + ', где раньше была ошибка. Ответь верно — и ошибка исчезнет.</p>' : '') +
+      '</div>' +
+      '<div class="lv-foot"><button class="btn btn-primary" id="go">' + goLabel + '</button></div>', 'level');
+    $('#x', el).onclick = function () { Sfx.tap(); renderHome(); };
+    $('#go', el).onclick = function () { Sfx.tap(); onGo(); };
+  }
+  function runReview(rv) {
+    var queue = reviewQueue(rv);
+    var f = queue[0] ? queue[0].from : { r: rvRules(rv)[0], s: rvRules(rv)[0].steps[0] };
+    R = { rv: rv, r: f.r, s: f.s, i: 0, queue: queue, pos: 0, errors: 0, pct: 0, cleared: 0 };
+    renderTask();
+  }
+  /* ошибка запоминается за конкретным заданием; верный ответ в другой раз — и она стирается */
+  function itemKey(item) {
+    if (typeof item.k !== 'number') return null;
+    var o = item.from || R;
+    return o.r.id + ':' + o.s.id + ':' + item.k;
   }
 
   function renderTask() {
     if (R.pos >= R.queue.length) { finishLevel(); return; }
     var item = R.queue[R.pos];
+    if (R.rv && item.from) { R.r = item.from.r; R.s = item.from.s; }
     var st = C.steps[R.s.id];
     var pct = Math.round(R.pos / R.queue.length * 100);
     R.maxPos = Math.max(R.maxPos || 0, R.pos);
     var revisit = R.pos < R.maxPos;
     /* «Секрет» — карточка правила поверх задания; в шаге «Заметь» появляется, когда секрет уже найден */
-    var canRule = R.s.id !== 'clues' || S.cards.indexOf(R.r.id) > -1;
+    var canRule = (R.s.id !== 'clues' && !R.rv) || S.cards.indexOf(R.r.id) > -1;
     var el = show(
       '<div class="lv-top"><button class="round-btn" id="x" aria-label="Выйти из уровня">' + icon('close') + '</button>' +
       '<button class="round-btn" id="prev" aria-label="Назад, к прошлому заданию">' + icon('back') + '</button>' +
       '<div class="progress" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + R.pct + '%"></i></div>' +
       (canRule ? '<button class="rule-btn" id="rulebtn" aria-label="Посмотреть секрет">' + icon('key') + '<span>Секрет</span></button>'
-        : '<span class="role-chip">' + (st.short || st.title) + '</span>') + '</div>' +
+        : '<span class="role-chip">' + (R.rv ? 'Повторение' : st.short || st.title) + '</span>') + '</div>' +
       '<div class="lv-body enter" id="body"></div><div class="lv-foot" id="foot"></div>', 'level', false);
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('.progress > i', el).style.width = pct + '%'; }); });
     R.pct = pct;
@@ -1958,6 +2070,7 @@
     $('#prev', el).onclick = function () {
       Sfx.tap();
       if (R.pos > 0) { R.pos--; renderTask(); }
+      else if (R.rv) reviewIntro(R.rv, function () { renderTask(); }, 'Дальше');
       else stepIntro(R.r, R.i, function () { renderTask(); }, 'Дальше');
     };
     if (canRule) $('#rulebtn', el).onclick = function () { Sfx.tap(); openRuleSheet(); };
@@ -1971,7 +2084,8 @@
     var hostName = kidStep ? kidName() : catName();
     body.insertAdjacentHTML('beforeend', '<div class="host big' + (kidStep ? ' kid' : '') + '"><img id="hostimg" src="' + R.host + '" alt="Котёнок ' + esc(hostName) + '">' +
       '<div class="host-bubble"><div class="who">' + esc(hostName) + '</div><div id="hostsay"></div></div></div>');
-    if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Повторение</span>');
+    if (R.rv) body.insertAdjacentHTML('beforeend', '<span class="review-tag' + (item.fix ? ' fix' : '') + '"><img src="' + IMG.yarn + '" alt="">' + (item.again ? 'Ещё разок' : item.fix ? 'Работа над ошибкой' : esc(R.r.title)) + '</span>');
+    else if (item.review) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Повторение</span>');
     else if (item.again) body.insertAdjacentHTML('beforeend', '<span class="review-tag"><img src="' + IMG.yarn + '" alt="">Ещё разок</span>');
     var api = makeApi(item, foot, revisit);
     TASKS[item.t.type](item.t, body, api);
@@ -2027,6 +2141,9 @@
     var requeued = false;
     return {
       ok: function (info) {
+        var mk = itemKey(item), mm = mistMap();
+        /* повтор сразу после ошибки («Ещё разок») ошибку не стирает — только верный ответ в другой раз */
+        if (mk && mm[mk] && !revisit && !item.again) { delete mm[mk]; R.cleared = (R.cleared || 0) + 1; save(); }
         Sfx.ok();
         buzz(18);
         if (info && info.say) setTimeout(function () { Voice.speak(info.say); }, 220);
@@ -2035,11 +2152,13 @@
       },
       fail: function (info) {
         if (!revisit) R.errors++;
+        var fk = itemKey(item);
+        if (fk && !revisit) { mistMap()[fk] = 1; save(); }
         Sfx.bad();
         buzz([12, 50, 12]);
         if (!requeued && !item.again && !revisit) {
           requeued = true;
-          R.queue.push({ t: item.t, k: item.k, again: true, review: item.review });
+          R.queue.push({ t: item.t, k: item.k, from: item.from, fix: item.fix, again: true, review: item.review });
         }
         openSheet('bad', Object.assign({}, info, { kid: isKidStep() }));
       },
@@ -2629,7 +2748,8 @@
 
   function finishLevel() {
     var stars = R.errors === 0 ? 3 : R.errors <= 2 ? 2 : 1;
-    var k = stepKey(R.r, R.s);
+    var rvL = R.rv || null;
+    var k = rvL ? rvKey(rvL) : stepKey(R.r, R.s);
     var openBefore = REAL.map(ruleOpen);
     var wordsBefore = wordsRead();
     var itemsBefore = allUnlocked().map(function (x) { return x.id; });
@@ -2654,13 +2774,19 @@
     perks.push('<li class="perk">' + icon('book') + '<span>Ты уже читаешь <b>' + wordsNow + ' ' + wordsWord(wordsNow) + '</b>' +
       (wordsNow > wordsBefore ? ' · +' + (wordsNow - wordsBefore) + ' ' + (wordsNow - wordsBefore === 1 ? 'новое' : 'новых') : '') + '</span></li>');
     if (newDay) perks.push('<li class="perk">' + icon('check') + '<span>Ещё один день с котёнком: <b>' + S.days.length + '</b></span></li>');
+    if (!rvL && R.cleared) perks.push('<li class="perk">' + yarnIco() + '<span>Исправлена старая ошибка из повторения</span></li>');
+    if (rvL) {
+      var left = rvMistakes(rvL);
+      perks.unshift('<li class="perk gold">' + yarnIco() + '<span>' + (R.cleared ? 'Исправлено ошибок: <b>' + R.cleared + '</b>' : 'Повторение пройдено') +
+        (left ? ' · ещё ждут: ' + left : ' · все ошибки здесь исправлены') + '</span></li>');
+    }
     var newRule = REAL.filter(function (r, i) { return !openBefore[i] && ruleOpen(r); })[0];
     Sfx.win();
     buzz([20, 60, 20]);
     var titles = { 3: 'Чисто сработано!', 2: 'Хорошо получилось!', 1: 'Уже получается!' };
     /* сначала предлагаем следующий шаг этого же секрета */
     var nx = null;
-    for (var si = 0; si < R.r.steps.length; si++) {
+    for (var si = 0; !rvL && si < R.r.steps.length; si++) {
       if (!stepDone(R.r.id, R.r.steps[si].id) && stepOpen(R.r, si)) { nx = { r: R.r, i: si }; break; }
     }
     var sameRule = !!nx;
@@ -2695,7 +2821,7 @@
     var r = R.r, i = R.i;
     $('#home', el).onclick = function () { Sfx.tap(); renderHome(); };
     if ($('#next', el)) $('#next', el).onclick = function () { Sfx.tap(); startStep(nx.r, nx.i); };
-    if ($('#again', el)) $('#again', el).onclick = function () { Sfx.tap(); runLevel(r, i); };
+    if ($('#again', el)) $('#again', el).onclick = function () { Sfx.tap(); if (rvL) runReview(rvL); else runLevel(r, i); };
   }
 
   /* кнопка «назад» на андроиде возвращает к делам, а не закрывает игру */
@@ -2706,6 +2832,9 @@
   /* режим проверки для взрослых: адрес с #debug позволяет открыть любое задание */
   if (location.hash.indexOf('debug') > -1) {
     window.kot = {
+      review: function (id) { startReview(rvById(id)); },
+      state: function () { return { R: R, mist: mistMap() }; },
+      go: function (i) { R.pos = i; renderTask(); },
       task: function (rid, stepIdx, taskIdx) {
         var r = ruleById(rid);
         inLevel = true;

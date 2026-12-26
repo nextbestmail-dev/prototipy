@@ -21,6 +21,16 @@ window.CONTENT = {
     num: 'сколько'
   },
 
+  /* остановки «Повторение» между секретами: открываются, когда все секреты остановки пройдены целиком.
+     В списке стоят сразу после последнего своего секрета. room: 'kitchen' — звёзды идут в счёт кухни. */
+  reviews: [
+    { id: 'read1', track: 'read', rules: ['e', 'cons', 'silent'] },
+    { id: 'read2', track: 'read', rules: ['vowels', 'r', 'chameleons'] },
+    { id: 'read3', track: 'read', rules: ['twovoices', 'tails', 'rebels'] },
+    { id: 'gram1', track: 'gram', rules: ['order', 'be'] },
+    { id: 'gram2', track: 'gram', rules: ['s', 'do', 'plural'], room: 'kitchen' }
+  ],
+
   steps: {
     clues: { title: 'Заметь', img: 'notice' },
     workshop: { title: 'Попробуй', img: 'try' },
