@@ -48,7 +48,7 @@
 
   function fresh() {
     return { v: 1, onboarded: false, catName: '', steps: {}, cards: [], ratings: [], mute: false,
-      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false, roomHide: [] };
+      days: [], room: {}, roomSeen: [], lifeDone: 0, kidName: '', kidGirl: false, slow: false, lampOff: false, roomHide: [], roomPos: {} };
   }
   function load() {
     try {
@@ -95,6 +95,7 @@
 
   var ICONS = {
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    move: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
     speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -323,7 +324,7 @@
     return '<span class="blk ' + role + (extra ? ' ' + extra : '') + '" lang="en">' + esc(w) +
       (label ? '<small>' + label + '</small>' : '') + '</span>';
   }
-  function sentenceText(blocks) { return blocks.map(function (b) { return b[0]; }).join(' ') + '.'; }
+  function sentenceText(blocks) { var x = blocks.map(function (b) { return b[0]; }).join(' '); return /[.?!]$/.test(x) ? x : x + '.'; }
   function sentenceRow(blocks, anim) {
     return '<div class="en-line"><div class="sentence">' +
       blocks.map(function (b) { return blkHTML(b[0], b[1], anim ? 'in' : ''); }).join('') +
@@ -608,21 +609,136 @@
   /* уголок живой: нажми на вещь — котёнок скажет слово по-английски, вещь шевельнётся; лампа включается и выключается; котёнка можно погладить */
   var ROOM_ACT = { bowls: 'hop', clock: 'tilt', basket: 'squish', scratcher: 'sway', aquarium: 'squish', toymouse: 'hop', yarn: 'roll', plant: 'sway', garland: 'swing', picture: 'tilt', kitten: 'purr', lamp: 'blink', nightlight: 'blink', mug: 'hop', books: 'hop', pillow: 'squish', bed: 'squish', blanket: 'squish', rug: 'squish', shelf: 'tilt' };
   var KITTEN_SAYS = ['Мур!', 'Мур-р-р!', 'Ещё!', 'Мяу!'];
+  /* какая вещь под пальцем: сначала по непрозрачной части картинки, верхние слои первыми */
+  function pieceAt(room, cx, cy, skip) {
+    var pieces = $$('.rpiece', room).filter(function (p) { return $('img', p) && !(skip && skip(p)); });
+    pieces.sort(function (a, b) { return (+b.style.zIndex || 0) - (+a.style.zIndex || 0) || (pieces.indexOf(b) - pieces.indexOf(a)); });
+    for (var i = 0; i < pieces.length; i++) { if (opaqueAt($('img', pieces[i]), cx, cy)) return pieces[i]; }
+    /* попали между огоньками гирлянды или полками: берём самую маленькую вещь под пальцем */
+    var under = pieces.filter(function (p) { var r = $('img', p).getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom; });
+    under.sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.width * ra.height - rb.width * rb.height; });
+    return under[0] || null;
+  }
+
+  /* режим «Переставить»: вещи тянут пальцем или мышкой.
+     Вещи на полу ездят по полу, на стене — по стене. У края комната сама листается. */
+  var roomEdit = false;
+  var FLOOR_TOP = 0.32, WALL_BOTTOM = 0.62;
+  function editBarHTML() {
+    if (!roomEdit) return '<button class="btn btn-soft room-edit-btn" id="redit">' + icon('move') + 'Переставить вещи</button>';
+    return '<p class="room-hint edit">Тяни вещь пальцем. Вещи на полу ездят по полу, картины и полки — по стене.</p>' +
+      '<div class="room-edit-row"><button class="btn btn-soft" id="rreset">Как было</button><button class="btn btn-primary" id="rdone">Готово</button></div>';
+  }
+  function bindRoomEdit(wrap, bar) {
+    if (!wrap || !bar) return;
+    var draw = function () {
+      bar.innerHTML = editBarHTML();
+      wrap.classList.toggle('editing', roomEdit);
+      var h = $('.room-hint.play', bar.parentNode);
+      if (h) h.hidden = roomEdit;
+    };
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      Sfx.tap();
+      if (b.id === 'redit') { roomEdit = true; draw(); }
+      else if (b.id === 'rdone') { roomEdit = false; draw(); toast('Вещи стоят на новых местах'); }
+      else if (b.id === 'rreset') {
+        S.roomPos = {}; save();
+        setScene(wrap, true);
+        toast('Все вещи вернулись на свои места');
+      }
+    });
+    var d = null, raf = 0;
+    var place = function () {
+      if (!d) return;
+      var rr = d.room.getBoundingClientRect();
+      var x = d.cx - rr.left, y = d.cy - rr.top;
+      var W = rr.width, H = rr.height;
+      var nl = Math.max(0, Math.min(W - d.w, d.left0 + x - d.x0));
+      var nt = d.top0 + y - d.y0;
+      if (d.floor) nt = Math.max(H * (1 - FLOOR_TOP) - d.h, Math.min(H - d.h, nt));
+      else nt = Math.max(0, Math.min(Math.max(0, H * WALL_BOTTOM - d.h), nt));
+      d.dx = nl - d.left0; d.dy = nt - d.top0; d.W = W; d.H = H;
+      if (Math.abs(d.dx) + Math.abs(d.dy) > 4) d.moved = true;
+      d.els.forEach(function (el) { el.style.transform = 'translate(' + d.dx + 'px,' + d.dy + 'px)'; });
+    };
+    var tick = function () {
+      raf = 0;
+      if (!d) return;
+      var sr = d.sc.getBoundingClientRect(), edge = 44, v = 0;
+      if (d.cx < sr.left + edge) v = -Math.ceil((sr.left + edge - d.cx) / 4);
+      else if (d.cx > sr.right - edge) v = Math.ceil((d.cx - (sr.right - edge)) / 4);
+      if (v) { d.sc.scrollLeft += v; place(); raf = requestAnimationFrame(tick); }
+    };
+    var move = function (e) {
+      if (!d) return;
+      e.preventDefault();
+      d.cx = e.clientX; d.cy = e.clientY;
+      place();
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    var up = function () {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (!d) return;
+      var x = d; d = null;
+      x.els.forEach(function (el) { el.classList.remove('held'); });
+      if (!x.moved) { x.els.forEach(function (el) { el.style.transform = ''; }); return; }
+      var it = ROOM.items.concat(ROOM.bonus).filter(function (i) { return i.id === x.id; })[0];
+      if (!it) return;
+      var sl = placedSlot(it, variantOf(it));
+      var sp = ROOM.span || 1;
+      var r1 = function (n) { return Math.round(n * 10) / 10; };
+      var m = { l: r1(sl.l + x.dx / x.W * sp * 100) };
+      if (sl.b != null) m.b = r1(sl.b - x.dy / x.H * 100); else m.t = r1(sl.t + x.dy / x.H * 100);
+      roomPosMap()[x.id] = m;
+      save();
+      Sfx.note(660, 0, 0.06, 'sine', 0.04);
+      buzz(8);
+      setScene(wrap, true);
+      var p = $('.rpiece[data-id="' + x.id + '"]', wrap);
+      if (p) p.classList.add('pop');
+    };
+    wrap.addEventListener('pointerdown', function (e) {
+      if (!roomEdit || d || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.target.closest('.room-mode, .room-pan')) return;
+      var room = $('.room', wrap);
+      var hit = pieceAt(room, e.clientX, e.clientY, function (p) { return p.classList.contains('rkitten'); });
+      if (!hit) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var id = hit.dataset.id;
+      var main = $('.rpiece[data-id="' + id + '"]:not(.rbed-front)', room) || hit;
+      var els = [main];
+      if (id === 'bed') {
+        var fr = $('.rbed-front', room); if (fr) els.push(fr);
+        var kt = $('.rkitten', room); if (kt && roomZone === 'bed') els.push(kt);
+      }
+      var rr = room.getBoundingClientRect(), mr = main.getBoundingClientRect();
+      d = {
+        id: id, els: els, room: room, sc: $('.room-scroll', wrap), floor: main.style.bottom !== '',
+        left0: mr.left - rr.left, top0: mr.top - rr.top, w: mr.width, h: mr.height,
+        x0: e.clientX - rr.left, y0: e.clientY - rr.top, cx: e.clientX, cy: e.clientY, dx: 0, dy: 0, moved: false
+      };
+      els.forEach(function (el) { el.classList.add('held'); });
+      Sfx.tap();
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    }, true);
+    draw();
+  }
+
   function bindRoomPlay(wrap) {
     if (!wrap) return;
     wrap.addEventListener('click', function (e) {
       if (e.target.closest('.room-mode, .room-pan')) return;
+      if (wrap.classList.contains('editing')) return;
       var room = $('.room', wrap);
-      var pieces = $$('.rpiece', room).filter(function (p) { return $('img', p); });
-      pieces.sort(function (a, b) { return (+b.style.zIndex || 0) - (+a.style.zIndex || 0) || (pieces.indexOf(b) - pieces.indexOf(a)); });
-      var hit = null;
-      for (var i = 0; i < pieces.length; i++) { if (opaqueAt($('img', pieces[i]), e.clientX, e.clientY)) { hit = pieces[i]; break; } }
-      if (!hit) {
-        /* попали между огоньками гирлянды или полками: берём самую маленькую вещь под пальцем */
-        var under = pieces.filter(function (p) { var r = $('img', p).getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
-        under.sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.width * ra.height - rb.width * rb.height; });
-        hit = under[0];
-      }
+      var hit = pieceAt(room, e.clientX, e.clientY);
       if (!hit) return;
       var id = hit.dataset.id;
       var it = id === 'kitten' ? null : ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
@@ -759,6 +875,21 @@
   }
 
   function roomHidden() { return Array.isArray(S.roomHide) ? S.roomHide : []; }
+  /* вещи можно переставить: S.roomPos[id] = { l, b } (на полу) или { l, t } (на стене).
+     Переставленная вещь на полу: чем ниже стоит, тем ближе к нам — выше слой. */
+  function roomPosMap() { return S.roomPos && typeof S.roomPos === 'object' ? S.roomPos : (S.roomPos = {}); }
+  function moveZ(b) { return Math.max(2, Math.min(8, Math.round(9 - b / 3))); }
+  function placedSlot(it, v) {
+    var sl = Object.assign({}, it.slot, (v && v.slot) || {});
+    var m = roomPosMap()[it.id];
+    if (m) {
+      sl.l = m.l;
+      if (sl.b != null && m.b != null) sl.b = m.b;
+      if (sl.t != null && m.t != null) sl.t = m.t;
+      if (sl.b != null && it.id !== 'rug') sl.z = moveZ(sl.b);
+    }
+    return sl;
+  }
   function roomSceneHTML(mini) {
     var hid = roomHidden();
     var items = unlockedItems().filter(function (it) { return hid.indexOf(it.id) < 0; });
@@ -769,8 +900,15 @@
     var bedV = bed && variantOf(bed);
     var front = '';
     if (bedV && bedV.front) {
-      k = Object.assign({}, k, bedV.kitten || {}, { anchor: Object.assign({}, bed.slot, bedV.slot || {}).b });
-      var bs = Object.assign({}, bed.slot, bedV.slot || {}, { z: k.z });
+      var bed0 = Object.assign({}, bed.slot, bedV.slot || {});
+      var bed1 = placedSlot(bed, bedV);
+      k = Object.assign({}, k, bedV.kitten || {});
+      /* лежанку передвинули — котёнок едет вместе с ней */
+      k.l += bed1.l - bed0.l;
+      if (k.b != null) k.b += bed1.b - bed0.b;
+      k.anchor = bed1.b;
+      if (bed1.z !== bed0.z) k.z = bed1.z + 1;
+      var bs = Object.assign({}, bed1, { z: k.z });
       front = bedV.front;
     }
     var sp = ROOM.span || 1;
@@ -796,8 +934,8 @@
         var v = variantOf(it);
         var L = lightOf(it, v);
         var lit = L && (it.id !== 'lamp' || lampOn);
-        var sh = Object.assign({}, it.slot, v.slot || {}).shadow;
-        return '<div class="rpiece' + (sh ? ' shadow' : '') + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(it.slot, v.slot) + '">' + pieceHTML(it, v) +
+        var psl = placedSlot(it, v);
+        return '<div class="rpiece' + (psl.shadow ? ' shadow' : '') + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(psl) + '">' + pieceHTML(it, v) +
           (lit && L.glow ? '<i class="rglow" style="top:' + L.y + '%;--gw:' + L.size + '"></i>' : '') + '</div>';
       }).join('') +
       '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (kitSleep ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
@@ -1159,7 +1297,7 @@
 
   function renderRoom() {
     inLevel = false;
-    if (roomKeepX === null) roomZone = 'bed';
+    if (roomKeepX === null) { roomZone = 'bed'; roomEdit = false; }
     var open = unlockedItems();
     var openIds = open.map(function (it) { return it.id; });
     var newIds = openIds.filter(function (id) { return seenIds().indexOf(id) < 0; });
@@ -1192,7 +1330,8 @@
       '<p class="page-lead">' + lead + '</p>' +
       '<div class="room-wrap play" id="scene">' + roomSceneHTML() + modeBtnHTML() + '</div>' +
       '<div class="preload-poses" aria-hidden="true">' + Object.keys(ROOM.poses || {}).map(function (n) { return '<img src="' + ROOM.poses[n].img + '" alt="">'; }).join('') + '</div>' +
-      (open.length ? '<p class="room-hint">' + (ROOM.span > 1 ? 'Листай комнату стрелками или пальцем. ' : '') + 'Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
+      (open.length ? '<div class="room-edit" id="redbar"></div>' : '') +
+      (open.length ? '<p class="room-hint play">' + (ROOM.span > 1 ? 'Листай комнату стрелками или пальцем. ' : '') + 'Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
       '<p class="room-next">' + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
       '<div class="section-head"><h2>Вещи</h2><span class="meta">' + open.length + ' из ' + (ROOM.items.length + ROOM.bonus.length) + '</span></div>' +
       '<ul class="ritems">' + ROOM.items.map(function (it) { return row(it, false); }).join('') + '</ul>' +
@@ -1238,6 +1377,7 @@
     if (roomKeepX !== null) { sc1.scrollLeft = roomKeepX; roomKeepX = null; } else centerRoom(sc1);
     bindRoomPlay($('#scene', el));
     bindRoomMode($('#scene', el));
+    bindRoomEdit($('#scene', el), $('#redbar', el));
     bindRoomPan($('#scene', el));
     bindTabs(el);
   }
@@ -1824,7 +1964,7 @@
       };
       btn.onclick = function () {
         var words = chosen.map(function (i) { return t.blocks[i][0]; });
-        var sentence = t.answer.join(' ') + '.';
+        var sentence = t.answer.join(' ') + (t.end || '.');
         if (words.join('|') === t.answer.join('|')) {
           btn.disabled = true;
           tray.style.pointerEvents = 'none';
@@ -1945,6 +2085,8 @@
       } else if (t.word) {
         hint = (/e$/.test(t.word) ? 'На конце слова есть e, значит гласная звучит «по имени».' : 'На конце слова нет e, значит гласная звучит коротко.') +
           ' Послушай ещё раз, как я читаю.';
+      } else if (R.r.hint) {
+        hint = R.r.hint;
       } else if (R.r.id === 'be') {
         hint = 'Проверь мостик: кто здесь — I, один или много?';
       } else {
@@ -2012,6 +2154,46 @@
       };
     },
 
+    /* инструмент чинит предложение: «?», «не» или смена героя.
+       before — как было, after — как стало (broken — номер сломанного блока), options — чем починить */
+    fix: function (t, body, api) {
+      var tool = t.tool || {};
+      var key = tool.label
+        ? '<span class="key" lang="en">' + esc(tool.label) + '</span>' + esc(tool.text || '')
+        : '<span class="key" lang="en">' + esc(t.before[0][0]) + '</span>' + icon('arrow') + '<span class="key" lang="en">' + esc(t.after[0][0]) + '</span>';
+      body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt || 'Нажми на инструмент и почини предложение.') + '</p>' +
+        '<div id="st">' + sentenceRow(t.before) + '</div>' +
+        '<div class="center"><button class="tool" id="tl">' + key + '</button></div><div id="q"></div>');
+      api.foot('');
+      var end = t.end || '.';
+      var words = function (fixed) {
+        return t.after.map(function (b, i) { return i === t.broken ? (fixed ? t.answer : '') : b[0]; });
+      };
+      var row = function (fixed) {
+        return '<div class="en-line"><div class="sentence">' + t.after.map(function (b, i) {
+          if (i !== t.broken) return blkHTML(b[0], b[1], 'in');
+          return fixed ? blkHTML(t.answer, b[1], 'fixed') : '<span class="blk broken" id="br">?<small>' + (C.roles[b[1]] || '') + '</small></span>';
+        }).join('') + '<span class="end-mark">' + esc(end === '.' ? '' : end) + '</span></div></div>';
+      };
+      $('#tl', body).onclick = function () {
+        Sfx.tap();
+        this.disabled = true;
+        $('#st', body).innerHTML = row(false);
+        var q = $('#q', body);
+        q.innerHTML = '<p class="prompt" style="margin-bottom:12px">' + esc(t.question || 'Что-то сломалось. Как теперь правильно?') + '</p>' +
+          optsHTML(t.options.map(function (x) { return { text: x }; }), true);
+        var opts = t.options.map(function (x) {
+          return x === t.answer ? { ok: true, why: t.why } : { why: t.hint || R.r.hint || 'Попробуй другой вариант.' };
+        });
+        bindOptions(q, opts, api, function (o) {
+          $('#st', body).innerHTML = row(true);
+          var sentence = capFirst(words(true).join(' ').replace(/\s+/g, ' ').trim()) + end;
+          return { answer: sentence, text: o.why, say: sentence };
+        });
+        q.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    },
+
     taperr: function (t, body, api) {
       body.insertAdjacentHTML('beforeend',
         kittenHTML('<div class="toks" lang="en">' + t.tokens.map(function (w, i) {
@@ -2032,7 +2214,7 @@
             var q = $('#q', body);
             q.innerHTML = optsHTML(t.options.map(function (x) { return { text: x }; }), true);
             var opts = t.options.map(function (x) {
-              return x === t.fix ? { ok: true, why: t.why } : { why: 'Не то. Подумай: кто здесь — I, один или много?' };
+              return x === t.fix ? { ok: true, why: t.why } : { why: t.hint || R.r.hint || 'Не то. Подумай: кто здесь — I, один или много?' };
             });
             bindOptions(q, opts, api, function (o) {
               tok.textContent = t.fix;
@@ -2062,7 +2244,7 @@
       body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt) + '</p><div class="groups">' +
         t.groups.map(function (g) {
           return '<div class="group">' + g.map(function (s) {
-            var html = esc(s).replace(/\b(am|is|are)\b/, '<span class="hl">$1</span>');
+            var html = esc(s).replace(new RegExp(t.hl || '\\b(am|is|are)\\b'), '<span class="hl">$1</span>');
             return sayBtn(s, html, 'small');
           }).join('') + '</div>';
         }).join('') + '</div>');

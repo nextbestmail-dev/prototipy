@@ -24,6 +24,7 @@
   --obj-bg: #E1EBDC;   --obj-ink: #38563A;
   --where-bg: #D8EAE8; --where-ink: #23585A;
   --when-bg: #E7E1F2;  --when-ink: #4B3F70;
+  --help-bg: #F2E6C8;  --help-ink: #6A5320;
 
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -801,6 +802,7 @@ p { margin: 0; text-wrap: pretty; }
 }
 .blk.who   { background: var(--who-bg);   color: var(--who-ink); }
 .blk.verb, .blk.bridge { background: var(--verb-bg); color: var(--verb-ink); }
+.blk.help  { background: var(--help-bg);  color: var(--help-ink); }
 .blk.obj, .blk.what { background: var(--obj-bg); color: var(--obj-ink); }
 .blk.where { background: var(--where-bg); color: var(--where-ink); }
 .blk.when  { background: var(--when-bg);  color: var(--when-ink); }
@@ -1821,3 +1823,22 @@ body::-webkit-scrollbar-track { background: transparent; }
 .rkitten.leave { opacity: 0; transform: scale(.85) translateY(6%); }
 .rkitten.arrive { animation: kit-arrive .55s var(--ease-out); }
 @keyframes kit-arrive { 0% { opacity: 0; transform: translateY(-18%) scale(.9); } 55% { opacity: 1; transform: translateY(2%) scale(1.04, .96); } 100% { transform: none; } }
+
+/* знак в конце предложения после починки (вопрос) */
+.sentence .end-mark { align-self: center; font-size: 22px; font-weight: 700; color: var(--ink); margin-left: -2px; }
+.sentence .end-mark:empty { display: none; }
+
+/* режим «Переставить» */
+.room-edit { margin: 12px 20px 0; }
+.room-edit-btn { min-height: 48px; font-size: 16px; }
+.room-edit-btn .icon { width: 20px; height: 20px; }
+.room-edit-row { display: flex; gap: 10px; }
+.room-edit-row .btn { min-height: 48px; font-size: 16px; }
+.room-hint.edit { margin: 0 0 10px; }
+.room-wrap.editing .rpiece:not(.rkitten) { cursor: grab; touch-action: none; }
+.room-wrap.editing .rpiece:not(.rkitten):not(.rbed-front):not([data-id="rug"]) > img { animation: wiggle 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.room-wrap.editing .rpiece:nth-child(2n) > img { animation-delay: -1.2s; }
+.room-wrap.editing .rpiece.held { cursor: grabbing; filter: drop-shadow(0 10px 14px rgba(60, 40, 20, .28)); }
+.room-wrap.editing .rpiece.held > img { animation: none; }
+.room-wrap.editing::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--verb-bg); pointer-events: none; z-index: 30; }
+@keyframes wiggle { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }

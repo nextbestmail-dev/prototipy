@@ -16,7 +16,8 @@ window.CONTENT = {
     obj: 'кого / что',
     what: 'какой',
     where: 'где',
-    when: 'когда'
+    when: 'когда',
+    help: 'помощник'
   },
 
   steps: {
@@ -1465,11 +1466,379 @@ window.CONTENT = {
       ]
     },
 
-    /* ---------- Скоро ---------- */
-    { id: 'do', track: 'gram', title: 'Помощник do', sub: 'Do you like cats?', soon: true },
-    { id: 'now', track: 'gram', title: 'Прямо сейчас', sub: 'I am playing', soon: true },
+    /* ---------- Предложения. Кухня: хвостик -s ---------- */
+    {
+      id: 's',
+      track: 'gram',
+      room: 'kitchen',
+      title: 'Хвостик -s',
+      sub: 'She likes milk',
+      unlock: { rule: 'be', step: 'clues' },
+      hint: 'Посмотри, кто стоит первым: он, она, кто-то один — или много (и I, you)?',
+      card: {
+        title: 'Хвостик -s',
+        text: 'Когда «кто» — это он, она или кто-то один (мама, кот), к действию прирастает хвостик -s. С I, you, we, they хвостика нет.',
+        formula: [['he / she / it', 'who'], ['действие + s', 'verb'], ['что', 'obj']],
+        bridges: [
+          ['I, you, we, they', 'like'],
+          ['he, she, it — один кто-то', 'likes']
+        ],
+        examples: ['I like milk.', 'She likes milk.', 'The cat eats fish.']
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'На кухне котёнок подслушал, кто что любит. В некоторых фразах у действия вырос хвостик. Найдём, откуда он берётся.',
+          tasks: [
+            {
+              type: 'compare',
+              prompt: 'Сравни. Нажимай на английские фразы, чтобы послушать.',
+              rows: [
+                { ru: 'Я люблю молоко', en: [['I', 'who'], ['like', 'verb'], ['milk', 'obj']] },
+                { ru: 'Она любит молоко', en: [['She', 'who'], ['likes', 'verb'], ['milk', 'obj']] },
+                { ru: 'Кот ест рыбу', en: [['The cat', 'who'], ['eats', 'verb'], ['fish', 'obj']] }
+              ],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Чем like отличается от likes?',
+              options: [
+                { text: 'У likes на конце s', ok: true, why: 'Да! Это хвостик. Осталось понять, когда он вырастает.' },
+                { text: 'Ничем, это одно и то же', why: 'Послушай ещё раз: в likes слышно s на конце.' },
+                { text: 'likes — это «любил»', why: 'Нет, оба слова про сейчас: «люблю» и «любит».' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Посмотри, у кого вырастает хвостик.',
+              hl: '\\b(likes)\\b',
+              groups: [
+                ['I like milk.', 'You like milk.', 'We like milk.', 'They like milk.'],
+                ['He likes milk.', 'She likes milk.', 'It likes milk.']
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'У кого хвостик -s?',
+              row: true,
+              options: [
+                { text: 'he, she, it', ok: true, why: 'Верно: когда кто-то один и это не I и не you.' },
+                { text: 'I, you, we, they', why: 'Посмотри ещё раз на группы: у них like без хвостика.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Какое действие нужно?',
+              sentence: 'She ___ fish.',
+              row: true,
+              options: [
+                { text: 'eat', why: 'she — одна. Вспомни про хвостик.' },
+                { text: 'eats', ok: true, why: 'she — одна, значит eats.' }
+              ]
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Какое действие нужно?',
+              sentence: 'The cat ___ milk.',
+              row: true,
+              options: [
+                { text: 'drink', why: 'Кот один — нужен хвостик.' },
+                { text: 'drinks', ok: true, why: 'Кот один, как it, значит drinks.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'А тут?',
+              sentence: 'We ___ soup.',
+              row: true,
+              options: [
+                { text: 'cook', ok: true, why: 'we — это много, хвостик не нужен.' },
+                { text: 'cooks', why: 'we — это много. Хвостик только у he, she, it.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Мама — это he, she или they?',
+              sentence: 'My mom ___ coffee.',
+              row: true,
+              options: [
+                { text: 'like', why: 'Мама одна, как she. Нужен хвостик.' },
+                { text: 'likes', ok: true, why: 'Мама — это she, значит likes.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твой инструмент — смена героя. Меняешь «кто», и действие ломается. Почини его.',
+          tasks: [
+            { type: 'fix', before: [['I', 'who'], ['like', 'verb'], ['milk', 'obj']], after: [['She', 'who'], ['like', 'verb'], ['milk', 'obj']], broken: 1, options: ['like', 'likes'], answer: 'likes', why: 'she — одна, значит хвостик: likes.', review: true },
+            { type: 'fix', before: [['She', 'who'], ['eats', 'verb'], ['fish', 'obj']], after: [['We', 'who'], ['eats', 'verb'], ['fish', 'obj']], broken: 1, options: ['eat', 'eats'], answer: 'eat', why: 'we — это много, хвостик отваливается: eat.', review: true },
+            { type: 'fix', before: [['The cat', 'who'], ['drinks', 'verb'], ['milk', 'obj']], after: [['The cats', 'who'], ['drinks', 'verb'], ['milk', 'obj']], broken: 1, options: ['drink', 'drinks'], answer: 'drink', why: 'cats — много котов. Хвостик s теперь у котов, а у действия его нет.', review: true },
+            { type: 'fix', before: [['We', 'who'], ['cook', 'verb'], ['soup', 'obj']], after: [['Mom', 'who'], ['cook', 'verb'], ['soup', 'obj']], broken: 1, options: ['cook', 'cooks'], answer: 'cooks', why: 'Мама одна, как she: cooks.', review: true },
+            { type: 'fix', before: [['You', 'who'], ['make', 'verb'], ['tea', 'obj']], after: [['He', 'who'], ['make', 'verb'], ['tea', 'obj']], broken: 1, options: ['make', 'makes'], answer: 'makes', why: 'he — один, значит makes.', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Кот любит сыр',
+              blocks: [['like', 'verb'], ['cheese', 'obj'], ['The cat', 'who'], ['likes', 'verb']],
+              answer: ['The cat', 'likes', 'cheese'],
+              why: 'Кот один — хвостик на месте.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Мы едим хлеб',
+              blocks: [['eats', 'verb'], ['bread', 'obj'], ['We', 'who'], ['eat', 'verb']],
+              answer: ['We', 'eat', 'bread'],
+              why: 'we — много, хвостик не нужен.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Мама пьёт чай на кухне',
+              blocks: [['in the kitchen', 'where'], ['drink', 'verb'], ['Mom', 'who'], ['tea', 'obj'], ['drinks', 'verb']],
+              answer: ['Mom', 'drinks', 'tea', 'in the kitchen'],
+              why: 'Хвостик у действия, а «где» — после «что».',
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} то забывает хвостик, то цепляет его не туда. Найди {его|её} ошибки.',
+          tasks: [
+            { type: 'taperr', ru: 'Она любит молоко', tokens: ['She', 'like', 'milk.'], bad: 1, fix: 'likes', options: ['like', 'likes'], why: 'she — одна, значит хвостик: likes.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'My cat eat fish.', ru: 'Мой кот ест рыбу' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'My cat eats fish.', ok: true, why: 'Я {забыл|забыла} хвостик. Кот один — значит eats.' },
+                { text: 'My cat eats fishs.', why: 'Хвостик нужен действию, а не рыбе.' },
+                { text: 'My cat is eat fish.', why: 'Мостик is тут не нужен: есть действие eat.' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Мы готовим суп', tokens: ['We', 'cooks', 'soup.'], bad: 1, fix: 'cook', options: ['cook', 'cooks'], why: 'we — это много, хвостик не нужен: cook.', review: true },
+            { type: 'judge', ru: 'Папа пьёт кофе', wrote: 'Dad drinks coffee.', ok: true, why: 'Всё верно: папа один, хвостик на месте.' },
+            { type: 'judge', ru: 'Я люблю сыр', wrote: 'I likes cheese.', ok: false, why: 'С I хвостика нет: I like cheese.', review: true },
+            { type: 'taperr', ru: 'Котёнок пьёт молоко', tokens: ['The', 'kitten', 'drink', 'milk.'], bad: 2, fix: 'drinks', options: ['drink', 'drinks'], why: 'Котёнок один, как it: drinks.', review: true },
+            {
+              type: 'choice',
+              kitten: { wrote: 'She is like tea.', ru: 'Она любит чай' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'She likes tea.', ok: true, why: 'Мостик is здесь лишний: есть действие like, ему нужен только хвостик.' },
+                { text: 'She like tea.', why: 'Мостик убрали, а хвостик забыли.' },
+                { text: 'She is likes tea.', why: 'Мостик is здесь не нужен: действие уже есть.' }
+              ],
+              review: true
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Предложения. Кухня: помощник do ---------- */
+    {
+      id: 'do',
+      track: 'gram',
+      room: 'kitchen',
+      title: 'Помощник do',
+      sub: 'Do you like fish?',
+      unlock: { rule: 's', step: 'clues' },
+      hint: 'Вспомни: с I, you, we, they — do. С he, she, it — does, и тогда у действия хвостика нет.',
+      card: {
+        title: 'Помощник do',
+        text: 'Чтобы спросить или сказать «не», английскому нужен помощник do. В вопросе он встаёт в самое начало, в «не» — перед действием. С he, she, it помощник забирает хвостик -s себе: does. А действие остаётся без хвостика.',
+        formula: [['Do / Does', 'help'], ['кто', 'who'], ['действие', 'verb'], ['что ?', 'obj']],
+        bridges: [
+          ['I, you, we, they', "do / don't"],
+          ['he, she, it', "does / doesn't"]
+        ],
+        examples: ['Do you like milk?', 'Does she eat fish?', "I don't like soup.", "She doesn't eat cheese."]
+      },
+      steps: [
+        {
+          id: 'clues',
+          intro: 'Котёнок хочет спросить, кто что любит. По-русски вопрос — это просто интонация. А в английском?',
+          tasks: [
+            {
+              type: 'compare',
+              prompt: 'Сравни. Нажимай на английские фразы, чтобы послушать.',
+              rows: [
+                { ru: 'Ты любишь молоко', en: [['You', 'who'], ['like', 'verb'], ['milk', 'obj']] },
+                { ru: 'Ты любишь молоко?', en: [['Do', 'help'], ['you', 'who'], ['like', 'verb'], ['milk?', 'obj']] },
+                { ru: 'Я не люблю суп', en: [['I', 'who'], ["don't", 'help'], ['like', 'verb'], ['soup', 'obj']] }
+              ],
+              need: 2
+            },
+            {
+              type: 'choice',
+              prompt: 'Какое слово появилось в вопросе и в «не»?',
+              options: [
+                { text: 'do', ok: true, why: 'Да! Это помощник. Сам он ничего не значит, просто помогает спросить или сказать «не». don\'t — это do + not.' },
+                { text: 'like', why: 'like было и в обычной фразе.' },
+                { text: 'you', why: 'you было и в обычной фразе. Ищи новое слово.' }
+              ]
+            },
+            {
+              type: 'groups',
+              prompt: 'Посмотри: с he, she, it помощник другой.',
+              hl: "\\b(Do|Does)\\b",
+              groups: [
+                ['Do you like milk?', 'Do they like milk?'],
+                ['Does he like milk?', 'Does she like milk?', 'Does it like milk?']
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Сравни две фразы. Куда делся хвостик -s у likes?',
+              words: ['She likes milk.', 'Does she like milk?'],
+              options: [
+                { text: 'Переехал в does', ok: true, why: 'Да! do + s = does. Хвостик один, и его забирает помощник.' },
+                { text: 'Пропал совсем', why: 'Посмотри на does внимательно: d-o-e-s. Вот он!' },
+                { text: 'Хвостика и не было', why: 'Был: She likes milk. Послушай первую фразу.' }
+              ]
+            },
+            {
+              type: 'choice',
+              prompt: 'Какой помощник нужен?',
+              sentence: '___ you like fish?',
+              row: true,
+              options: [
+                { text: 'Do', ok: true, why: 'you — без хвостика, значит Do.' },
+                { text: 'Does', why: 'Does — только для he, she, it.' }
+              ]
+            },
+            { type: 'rule' },
+            {
+              type: 'choice',
+              prompt: 'Какой помощник нужен?',
+              sentence: '___ the cat like fish?',
+              row: true,
+              options: [
+                { text: 'Do', why: 'Кот один, как it. Помощнику нужен хвостик.' },
+                { text: 'Does', ok: true, why: 'Кот один, значит Does.' }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Как сказать «не»?',
+              sentence: 'She ___ eat soup.',
+              row: true,
+              options: [
+                { text: "don't", why: 'she — одна. Помощнику нужен хвостик.' },
+                { text: "doesn't", ok: true, why: "she — одна: doesn't." }
+              ],
+              review: true
+            },
+            {
+              type: 'choice',
+              prompt: 'Нужен ли хвостик действию?',
+              sentence: 'Does he ___ tea?',
+              row: true,
+              options: [
+                { text: 'like', ok: true, why: 'Хвостик уже у does. Двух хвостиков в одной фразе не бывает.' },
+                { text: 'likes', why: 'Хвостик уже забрал помощник does.' }
+              ],
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'workshop',
+          intro: 'Твои инструменты — «?» и «не». Нажми, и предложение перестроится. Почини, что сломалось.',
+          tasks: [
+            { type: 'fix', before: [['You', 'who'], ['like', 'verb'], ['milk', 'obj']], tool: { label: '?', text: 'Сделать вопрос' }, after: [['', 'help'], ['you', 'who'], ['like', 'verb'], ['milk', 'obj']], broken: 0, end: '?', options: ['Do', 'Does'], answer: 'Do', why: 'you — без хвостика, помощник Do.', review: true },
+            { type: 'fix', before: [['She', 'who'], ['likes', 'verb'], ['fish', 'obj']], tool: { label: '?', text: 'Сделать вопрос' }, after: [['', 'help'], ['she', 'who'], ['like', 'verb'], ['fish', 'obj']], broken: 0, end: '?', options: ['Do', 'Does'], answer: 'Does', why: 'she — одна, помощник Does. Смотри: хвостик ушёл из likes в does.', review: true },
+            { type: 'fix', before: [['I', 'who'], ['eat', 'verb'], ['cheese', 'obj']], tool: { label: 'не', text: 'Сказать «не»' }, after: [['I', 'who'], ['', 'help'], ['eat', 'verb'], ['cheese', 'obj']], broken: 1, options: ["don't", "doesn't"], answer: "don't", why: "С I помощник без хвостика: don't.", review: true },
+            { type: 'fix', before: [['The cat', 'who'], ['drinks', 'verb'], ['coffee', 'obj']], tool: { label: 'не', text: 'Сказать «не»' }, after: [['The cat', 'who'], ["doesn't", 'help'], ['', 'verb'], ['coffee', 'obj']], broken: 2, options: ['drink', 'drinks'], answer: 'drink', question: 'Помощник встал. А какое теперь действие?', why: "Хвостик уже у doesn't, действию он не нужен. Кот не пьёт кофе — и правильно!", review: true },
+            { type: 'fix', before: [['Mom', 'who'], ['cooks', 'verb'], ['soup', 'obj']], tool: { label: '?', text: 'Сделать вопрос' }, after: [['Does', 'help'], ['mom', 'who'], ['', 'verb'], ['soup', 'obj']], broken: 2, end: '?', options: ['cook', 'cooks'], answer: 'cook', question: 'Помощник встал. А какое теперь действие?', why: 'Хвостик забрал does, cook остаётся без него.', review: true },
+            {
+              type: 'build',
+              prompt: 'Собери вопрос. Одно слово лишнее',
+              ru: 'Ты любишь сыр?',
+              blocks: [['like', 'verb'], ['Do', 'help'], ['cheese', 'obj'], ['you', 'who'], ['Does', 'help']],
+              answer: ['Do', 'you', 'like', 'cheese'],
+              end: '?',
+              why: 'Помощник в начале, дальше обычный порядок.',
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери. Одно слово лишнее',
+              ru: 'Она не ест рыбу',
+              blocks: [["doesn't", 'help'], ['She', 'who'], ['fish', 'obj'], ['eats', 'verb'], ['eat', 'verb']],
+              answer: ['She', "doesn't", 'eat', 'fish'],
+              why: "Хвостик у doesn't, а eat без него.",
+              review: true
+            },
+            {
+              type: 'build',
+              prompt: 'Собери вопрос. Одно слово лишнее',
+              ru: 'Котёнок любит молоко?',
+              blocks: [['the kitten', 'who'], ['likes', 'verb'], ['Does', 'help'], ['milk', 'obj'], ['like', 'verb']],
+              answer: ['Does', 'the kitten', 'like', 'milk'],
+              end: '?',
+              why: 'Котёнок один: Does, а like без хвостика.',
+              review: true
+            }
+          ]
+        },
+        {
+          id: 'student',
+          intro: '{K} спрашивает по-русски, просто голосом. И путает do и does. Помоги {ему|ей}.',
+          tasks: [
+            {
+              type: 'choice',
+              kitten: { wrote: 'You like fish?', ru: 'Ты любишь рыбу?' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: 'Do you like fish?', ok: true, why: 'Я {забыл|забыла} помощника. По-русски вопрос — это интонация, а в английском нужен Do.' },
+                { text: 'Does you like fish?', why: 'you — без хвостика, значит Do.' },
+                { text: 'You do like fish?', why: 'В вопросе помощник встаёт в самое начало.' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Она любит чай?', tokens: ['Do', 'she', 'like', 'tea?'], bad: 0, fix: 'Does', options: ['Do', 'Does'], why: 'she — одна, помощник Does.', review: true },
+            { type: 'taperr', ru: 'Я не люблю суп', tokens: ['I', "doesn't", 'like', 'soup.'], bad: 1, fix: "don't", options: ["don't", "doesn't"], why: "С I помощник без хвостика: don't.", review: true },
+            { type: 'judge', ru: 'Кот не пьёт кофе', wrote: "The cat doesn't drink coffee.", ok: true, why: "Всё верно: хвостик у doesn't, а drink без него." },
+            {
+              type: 'choice',
+              kitten: { wrote: "She don't eat cheese.", ru: 'Она не ест сыр' },
+              prompt: 'Как правильно?',
+              options: [
+                { text: "She doesn't eat cheese.", ok: true, why: "she — одна, помощнику нужен хвостик: doesn't." },
+                { text: "She doesn't eats cheese.", why: "Два хвостика — это слишком. Хватит одного в doesn't." },
+                { text: 'She not eat cheese.', why: 'Без помощника «не» не работает.' }
+              ],
+              review: true
+            },
+            { type: 'taperr', ru: 'Мама готовит суп?', tokens: ['Does', 'mom', 'cooks', 'soup?'], bad: 2, fix: 'cook', options: ['cook', 'cooks'], why: 'Хвостик уже у does, cook остаётся без него.', review: true },
+            { type: 'judge', ru: 'Ты любишь молоко?', wrote: 'Are you like milk?', ok: false, why: 'Частая ошибка! are тут не нужен: есть действие like, значит помощник Do. Do you like milk?', review: true },
+            { type: 'judge', ru: 'Ты любишь котов?', wrote: 'Do you like cats?', ok: true, why: 'Всё верно: помощник Do в начале, like без хвостика.' }
+          ]
+        }
+      ]
+    },
+
+    /* ---------- Скоро. Кухня ---------- */
+    { id: 'plural', track: 'gram', room: 'kitchen', title: 'Один и много', sub: 'cup → cups', soon: true },
+    { id: 'there', track: 'gram', room: 'kitchen', title: 'Есть ли там…', sub: 'There is milk', soon: true },
+    { id: 'now', track: 'gram', room: 'kitchen', title: 'Прямо сейчас', sub: 'The kettle is boiling', soon: true },
+    { id: 'articles', track: 'gram', room: 'kitchen', title: 'a и the', sub: 'a cup, the cup', soon: true },
+    /* ---------- Скоро. Следующая комната ---------- */
     { id: 'past', track: 'gram', title: 'Вчера', sub: 'I played', soon: true },
-    { id: 'future', track: 'gram', title: 'Завтра', sub: 'I will play', soon: true },
-    { id: 'articles', track: 'gram', title: 'a и the', sub: 'a cat, the cat', soon: true }
+    { id: 'future', track: 'gram', title: 'Завтра', sub: 'I will play', soon: true }
   ]
 };
