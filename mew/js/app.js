@@ -495,15 +495,43 @@
 
   /* ---------- уголок котёнка: вещи за звёзды и подарки за задания из жизни ---------- */
 
-  var ROOM = window.ROOM || { items: [], bonus: [], life: [] };
-  function totalStars() { return REAL.reduce(function (n, r) { return n + ruleStars(r); }, 0); }
+  /* дом котёнка: комната и кухня. ROOM — та, что сейчас на экране (все функции уголка работают с ней).
+     У кухни свой счёт звёзд (только кухонные секреты) и свои подарки — после шести подарков комнаты. */
+  var HOUSE = { room: window.ROOM || { items: [], bonus: [], life: [] }, kitchen: window.KITCHEN || null };
+  var ROOM = HOUSE.room;
+  var LIFE = HOUSE.room.life || [];
+  var GIFTS = HOUSE.room.bonus.concat(HOUSE.kitchen ? HOUSE.kitchen.bonus : []);
+  function houseOf(n) { return (n && HOUSE[n]) || HOUSE.room; }
+  function houseName(R0) { return R0 === HOUSE.kitchen ? 'kitchen' : 'room'; }
+  function withRoom(n, fn) { var keep = ROOM; ROOM = houseOf(n); try { return fn(); } finally { ROOM = keep; } }
+  function kitchenRule() { return REAL.filter(function (r) { return r.room === 'kitchen'; })[0] || null; }
+  function kitchenOpen() {
+    if (!HOUSE.kitchen) return false;
+    var n = HOUSE.room.bonus.length;
+    return REAL.some(function (r) { return r.room === 'kitchen' && ruleOpen(r); }) || S.lifeDone > n || (S.lifeDone === n && !!S.lifeWait);
+  }
+  function useRoom(n) {
+    if (n === 'kitchen' && !kitchenOpen()) n = 'room';
+    var R0 = houseOf(n);
+    if (R0 !== ROOM) { ROOM = R0; roomZone = 'bed'; roomKit = roomKitBed = null; roomKeepX = null; roomEdit = false; }
+    S.house = houseName(R0);
+  }
+  function houses() { return kitchenOpen() ? ['room', 'kitchen'] : ['room']; }
+  function bonusStart() { return ROOM === HOUSE.room ? 0 : HOUSE.room.bonus.length; }
+  function totalStars() { return REAL.filter(function (r) { return !ROOM.only || r.room === ROOM.only; }).reduce(function (n, r) { return n + ruleStars(r); }, 0); }
   function ruleComplete(r) { return r.steps.every(function (s) { return stepDone(r.id, s.id); }); }
-  function lifeGiven() { return Math.min(REAL.filter(ruleComplete).length, ROOM.life.length); }
+  function lifeGiven() { return Math.min(REAL.filter(ruleComplete).length, LIFE.length); }
   function lifePending() { return S.lifeDone < lifeGiven(); }
   function unlockedItems() {
     var st = totalStars();
     return ROOM.items.filter(function (it) { return st >= it.need; })
-      .concat(ROOM.bonus.slice(0, Math.min(S.lifeDone, ROOM.bonus.length)));
+      .concat(ROOM.bonus.slice(0, Math.max(0, Math.min(S.lifeDone - bonusStart(), ROOM.bonus.length))));
+  }
+  /* все открытые вещи дома: { id, it, house } */
+  function allUnlocked() {
+    var out = [];
+    houses().forEach(function (n) { withRoom(n, function () { unlockedItems().forEach(function (it) { out.push({ id: it.id, it: it, house: n }); }); }); });
+    return out;
   }
   function nextItem() {
     var st = totalStars();
@@ -512,6 +540,7 @@
   function variantOf(it) { return it.variants[S.room[it.id] || 0] || it.variants[0]; }
   function seenIds() { return Array.isArray(S.roomSeen) ? S.roomSeen : []; }
   function roomHasNew() { var seen = seenIds(); return unlockedItems().some(function (it) { return seen.indexOf(it.id) < 0; }); }
+  function houseNew() { return houses().filter(function (n) { return withRoom(n, roomHasNew); })[0] || null; }
 
   /* временные рисунки вещей, пока нет настоящих картинок: [viewBox, рисунок(цвет1, цвет2)] */
   var ART = {
@@ -549,6 +578,8 @@
     var n = roomIsNight();
     var sp = ROOM.spots && ROOM.spots[zone];
     if (!sp) return n ? 'sleep' : null;
+    /* поза нужна вещь (тянется к холодильнику), а её ещё нет или убрали — просто сидит */
+    if (!n && sp.needs && !unlockedItems().some(function (it) { return it.id === sp.needs && roomHidden().indexOf(it.id) < 0; })) return sp.alt || null;
     return n ? sp.night : sp.day;
   }
   function zoneOf(sc) {
@@ -647,7 +678,9 @@
     return c.d[(Math.min(c.h - 1, y) * c.w + Math.min(c.w - 1, x)) * 4 + 3] > 40;
   }
   /* уголок живой: нажми на вещь — котёнок скажет слово по-английски, вещь шевельнётся; лампа включается и выключается; котёнка можно погладить */
-  var ROOM_ACT = { bowls: 'hop', clock: 'tilt', basket: 'squish', scratcher: 'sway', aquarium: 'squish', toymouse: 'hop', yarn: 'roll', plant: 'sway', garland: 'swing', picture: 'tilt', kitten: 'purr', lamp: 'blink', nightlight: 'blink', mug: 'hop', books: 'hop', pillow: 'squish', bed: 'squish', blanket: 'squish', rug: 'squish', shelf: 'tilt' };
+  var ROOM_ACT = { bowls: 'hop', clock: 'tilt', basket: 'squish', scratcher: 'sway', aquarium: 'squish', toymouse: 'hop', yarn: 'roll', plant: 'sway', garland: 'swing', picture: 'tilt', kitten: 'purr', lamp: 'blink', nightlight: 'blink', mug: 'hop', books: 'hop', pillow: 'squish', bed: 'squish', blanket: 'squish', rug: 'squish', shelf: 'tilt',
+    table: 'squish', chairs: 'squish', fish: 'hop', kettle: 'tilt', cups: 'tilt', fridge: 'squish', plates: 'tilt', cheese: 'hop', spoons: 'swing', knives: 'tilt', cookies: 'hop',
+    milk: 'hop', toaster: 'hop', apples: 'hop', apron: 'swing', mitt: 'swing', magnets: 'tilt' };
   var KITTEN_SAYS = ['Мур!', 'Мур-р-р!', 'Ещё!', 'Мяу!'];
   /* какая вещь под пальцем: сначала по непрозрачной части картинки, верхние слои первыми */
   function pieceAt(room, cx, cy, skip) {
@@ -666,7 +699,7 @@
   var FLOOR_TOP = 0.32, WALL_BOTTOM = 0.62;
   function editBarHTML() {
     if (!roomEdit) return '<button class="btn btn-soft room-edit-btn" id="redit">' + icon('move') + 'Переставить вещи</button>';
-    return '<p class="room-hint edit">Тяни вещь пальцем. Вещи на полу ездят по полу, картины и полки — по стене.</p>' +
+    return '<p class="room-hint edit">Тяни вещь пальцем. Вещи на полу ездят по полу, картины и полки — по стене' + (ROOM === HOUSE.kitchen ? ', а то, что стоит на столешнице, — вдоль неё' : '') + '.</p>' +
       '<div class="room-edit-row"><button class="btn btn-soft" id="rreset">Как было</button><button class="btn btn-primary" id="rdone">Готово</button></div>';
   }
   function bindRoomEdit(wrap, bar) {
@@ -684,7 +717,9 @@
       if (b.id === 'redit') { roomEdit = true; draw(); }
       else if (b.id === 'rdone') { roomEdit = false; draw(); toast('Вещи стоят на новых местах'); }
       else if (b.id === 'rreset') {
-        S.roomPos = {}; save();
+        var pm = roomPosMap();
+        ROOM.items.concat(ROOM.bonus).forEach(function (it) { delete pm[it.id]; });
+        save();
         setScene(wrap, true);
         toast('Все вещи вернулись на свои места');
       }
@@ -697,7 +732,8 @@
       var W = rr.width, H = rr.height;
       var nl = Math.max(0, Math.min(W - d.w, d.left0 + x - d.x0));
       var nt = d.top0 + y - d.y0;
-      if (d.floor) nt = Math.max(H * (1 - FLOOR_TOP) - d.h, Math.min(H - d.h, nt));
+      if (d.flat) nt = d.top0;
+      else if (d.floor) nt = Math.max(H * (1 - FLOOR_TOP) - d.h, Math.min(H - d.h, nt));
       else nt = Math.max(0, Math.min(Math.max(0, H * WALL_BOTTOM - d.h), nt));
       d.dx = nl - d.left0; d.dy = nt - d.top0; d.W = W; d.H = H;
       if (Math.abs(d.dx) + Math.abs(d.dy) > 4) d.moved = true;
@@ -759,7 +795,7 @@
       }
       var rr = room.getBoundingClientRect(), mr = main.getBoundingClientRect();
       d = {
-        id: id, els: els, room: room, sc: $('.room-scroll', wrap), floor: main.style.bottom !== '',
+        id: id, els: els, room: room, sc: $('.room-scroll', wrap), floor: main.style.bottom !== '' && !main.dataset.wall, flat: !!main.dataset.wall,
         left0: mr.left - rr.left, top0: mr.top - rr.top, w: mr.width, h: mr.height,
         x0: e.clientX - rr.left, y0: e.clientY - rr.top, cx: e.clientX, cy: e.clientY, dx: 0, dy: 0, moved: false
       };
@@ -790,6 +826,8 @@
       }
       var it = id === 'kitten' ? null : ROOM.items.concat(ROOM.bonus).filter(function (x) { return x.id === id; })[0];
       var word = it ? (it.en || '') : (ROOM.kittenEn || 'kitten');
+      /* фраза по выученному правилу: говорит, когда секрет из talk.after пройден целиком */
+      var talk = it && (it.talk || []).filter(function (t) { var r = ruleById(t.after); return r && !r.soon && ruleComplete(r); }).pop();
       var ru = it ? it.title.toLowerCase() : catName();
       var act = ROOM_ACT[id] || 'squish';
       hit.classList.remove('act-' + act); void hit.offsetWidth; hit.classList.add('act-' + act);
@@ -804,18 +842,35 @@
         room = $('.room', wrap);
         Sfx.note(S.lampOff ? 520 : 880, 0, 0.08, 'sine', 0.05);
       }
+      if (id === 'fridge') {
+        S.fridgeOpen = !S.fridgeOpen; save();
+        var keepN = roomNightPick;
+        setScene(wrap, true);
+        roomNightPick = keepN;
+        room = $('.room', wrap);
+        Sfx.note(S.fridgeOpen ? 700 : 440, 0, 0.08, 'sine', 0.05);
+        var fp = $('.rpiece[data-id="fridge"]', room);
+        if (fp) fp.classList.add('pop');
+      }
+      if (id === 'kettle') roomSteam(room, hit);
       if ((id === 'yarn' || id === 'toymouse') && !roomIsNight()) setPose(room, 'play', 1800);
       if (id === 'kitten') {
         var sleepy = roomIsNight();
-        setPose(room, sleepy ? 'loaf' : 'happy', sleepy ? 2600 : 2200);
+        var spk = ROOM.spots && ROOM.spots[roomZone];
+        if (!(spk && spk.stay && !sleepy)) setPose(room, sleepy ? 'loaf' : 'happy', sleepy ? 2600 : 2200);
         Sfx.purr(); buzz([8, 30, 8]);
         for (var h = 0; h < 4; h++) (function (h) { setTimeout(function () { roomHeart(room, x + Math.random() * 40 - 20, y - 6); }, h * 110); })(h);
         word && Voice.tap(word);
         roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(sleepy ? pick(['Мур… я сплю', 'Мр-р… спокойной ночи', 'Зевает… мур']) : pick(KITTEN_SAYS)));
         return;
       }
+      if (talk) {
+        Voice.tap(talk.en);
+        roomSay(room, x, y, '<b lang="en">' + esc(talk.en) + '</b> ' + esc(talk.ru));
+        return;
+      }
       if (word) Voice.tap(word);
-      roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(ru) + (id === 'lamp' ? (S.lampOff ? ' · выключена' : ' · включена') : ''));
+      roomSay(room, x, y, '<b lang="en">' + esc(word) + '</b> ' + esc(ru) + (it && it.read ? ' · ' + esc(it.read) : '') + (id === 'lamp' ? (S.lampOff ? ' · выключена' : ' · включена') : ''));
     });
   }
   /* большая комната: перерисовать, не сбивая, куда пролистали; в первый раз — показать котёнка по центру */
@@ -907,8 +962,23 @@
     var sc = room.parentNode, x0 = sc.scrollLeft || 0, w = sc.clientWidth || room.clientWidth;
     s.style.left = Math.max(x0 + 8, Math.min(x0 + w - s.offsetWidth - 8, x - s.offsetWidth / 2)) + 'px';
     s.style.top = Math.max(8, y - s.offsetHeight - 22) + 'px';
-    setTimeout(function () { s.classList.add('out'); }, 1600);
-    setTimeout(function () { s.remove(); }, 2000);
+    var ms = Math.min(3600, 1600 + Math.max(0, s.textContent.length - 28) * 45);
+    setTimeout(function () { s.classList.add('out'); }, ms);
+    setTimeout(function () { s.remove(); }, ms + 400);
+  }
+  /* пар над чайником */
+  function roomSteam(room, piece) {
+    var r = piece.getBoundingClientRect(), b = room.getBoundingClientRect();
+    for (var i = 0; i < 3; i++) (function (i) {
+      setTimeout(function () {
+        var p = document.createElement('span');
+        p.className = 'room-steam';
+        p.style.left = (r.left - b.left + r.width * (0.18 + i * 0.06)) + 'px';
+        p.style.top = (r.top - b.top + r.height * 0.12) + 'px';
+        room.appendChild(p);
+        setTimeout(function () { p.remove(); }, 1700);
+      }, i * 220);
+    })(i);
   }
   function roomHeart(room, x, y) {
     var h = document.createElement('span');
@@ -923,7 +993,7 @@
 
   function roomHidden() { return Array.isArray(S.roomHide) ? S.roomHide : []; }
   /* подарок за задание из жизни стоит в коробке, пока мама не подтвердит */
-  function giftWaiting() { return !!S.lifeWait && lifePending() && S.lifeDone < ROOM.bonus.length; }
+  function giftWaiting() { var b0 = bonusStart(); return !!S.lifeWait && lifePending() && S.lifeDone >= b0 && S.lifeDone < b0 + ROOM.bonus.length; }
   var GIFT_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">' +
     '<path d="M50 30c-8-16-28-18-26-6 1 7 14 8 26 6zM50 30c8-16 28-18 26-6-1 7-14 8-26 6z" fill="#E7AFA3" stroke="#C98C80" stroke-width="2"/>' +
     '<rect x="14" y="44" width="72" height="48" rx="6" fill="#F3E7D6" stroke="#D9C4A8" stroke-width="2"/>' +
@@ -941,14 +1011,18 @@
       sl.l = m.l;
       if (sl.b != null && m.b != null) sl.b = m.b;
       if (sl.t != null && m.t != null) sl.t = m.t;
-      if (sl.b != null && it.id !== 'rug') sl.z = moveZ(sl.b);
+      if (sl.b != null && it.id !== 'rug' && !sl.wall) sl.z = moveZ(sl.b);
     }
     return sl;
   }
   function roomSceneHTML(mini) {
     var hid = roomHidden();
     var items = unlockedItems().filter(function (it) { return hid.indexOf(it.id) < 0; });
-    var desc = items.length ? 'В уголке: ' + items.map(function (it) { return it.title.toLowerCase(); }).join(', ') : 'Уголок пока пустой';
+    /* холодильник открыт — магнитики на дверце не видно */
+    var fridgeOpen = !!S.fridgeOpen && items.some(function (it) { return it.id === 'fridge'; });
+    if (fridgeOpen) items = items.filter(function (it) { return it.id !== 'magnets'; });
+    var where = ROOM.where || 'в уголке';
+    var desc = items.length ? where.charAt(0).toUpperCase() + where.slice(1) + ': ' + items.map(function (it) { return it.title.toLowerCase(); }).join(', ') : (ROOM.title || 'Уголок') + ' пока пустой';
     var k = ROOM.kittenSlot || { l: 34, t: 50, w: 32, z: 6 };
     /* котёнок сидит в лежанке: опускаем его и закрываем низ передним бортиком */
     var bed = items.filter(function (it) { return it.id === 'bed'; })[0];
@@ -990,12 +1064,13 @@
         var L = lightOf(it, v);
         var lit = L && (it.id !== 'lamp' || lampOn);
         var psl = placedSlot(it, v);
-        return '<div class="rpiece' + (psl.shadow ? ' shadow' : '') + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '" style="' + pos(psl) + '">' + pieceHTML(it, v) +
+        if (fridgeOpen && it.id === 'fridge' && v.open) { psl = Object.assign({}, psl, { w: psl.w * (v.openK || 1.5) }); v = { img: v.open }; }
+        return '<div class="rpiece' + (psl.shadow ? ' shadow' : '') + (lit ? ' lit lit-' + L.kind : '') + '" data-id="' + it.id + '"' + (psl.wall ? ' data-wall="1"' : '') + ' style="' + pos(psl) + '">' + pieceHTML(it, v) +
           (lit && L.glow ? '<i class="rglow" style="top:' + L.y + '%;--gw:' + L.size + '"></i>' : '') + '</div>';
       }).join('') +
       '<div class="rpiece rkitten' + (ROOM.kitten ? '' : ' temp') + (kitSleep ? ' asleep' : '') + '" data-id="kitten" style="' + kitPos + '"><img src="' + kitImg + '" alt=""></div>' +
       (front ? '<div class="rpiece rbed-front" data-id="bed" style="' + pos(bs) + '"><img src="' + bedV.front + '" alt=""></div>' : '') +
-      (giftWaiting() ? '<div class="rpiece rgift shadow" data-id="gift" style="' + pos({ l: 136, b: 3, w: 12, z: 9 }) + '"><img src="' + GIFT_IMG + '" alt="Подарок ждёт маму"></div>' : '') +
+      (giftWaiting() ? '<div class="rpiece rgift shadow" data-id="gift" style="' + pos(ROOM.gift || { l: 136, b: 3, w: 12, z: 9 }) + '"><img src="' + GIFT_IMG + '" alt="Подарок ждёт маму"></div>' : '') +
       '<div class="room-dark" aria-hidden="true"></div>' +
       '</div></div>';
   }
@@ -1013,8 +1088,8 @@
   function tabbar(active) {
     return '<nav class="tabbar" aria-label="Разделы">' +
       '<button class="tab" data-tab="home"' + (active === 'home' ? ' aria-current="page"' : '') + '>' + icon('key') + 'Секреты</button>' +
-      '<button class="tab" data-tab="room"' + (active === 'room' ? ' aria-current="page"' : '') + '>' + icon('house') + 'Уголок' +
-      (roomHasNew() && active !== 'room' ? '<span class="tab-dot" aria-label="Есть новая вещь"></span>' : '') + '</button>' +
+      '<button class="tab" data-tab="room"' + (active === 'room' ? ' aria-current="page"' : '') + '>' + icon('house') + 'Дом' +
+      (houseNew() && active !== 'room' ? '<span class="tab-dot" aria-label="Есть новая вещь"></span>' : '') + '</button>' +
       '<button class="tab" data-tab="book"' + (active === 'book' ? ' aria-current="page"' : '') + '>' + icon('book') + 'Тетрадь секретов</button></nav>';
   }
   function bindTabs(root) {
@@ -1285,7 +1360,7 @@
     $$('.step-pill[data-r]', el).forEach(function (b) {
       b.onclick = function () { Sfx.tap(); startStep(ruleById(b.dataset.r), +b.dataset.i); };
     });
-    if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); renderRoom(); };
+    if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); S.house = bannerHouse; renderRoom(); };
     bindLife(el);
     bindTabs(el);
   }
@@ -1307,7 +1382,14 @@
   }
 
   /* уголок на главном экране, сразу под кнопкой «Играть»: живая картинка уголка и полоска до новой вещи */
+  var bannerHouse = 'room';
   function roomBannerHTML() {
+    var hn = houseNew() || (kitchenOpen() ? 'kitchen' : 'room');
+    bannerHouse = hn;
+    return withRoom(hn, roomBannerInner);
+  }
+  function roomBannerInner() {
+    var kitchen = ROOM === HOUSE.kitchen;
     var st = totalStars();
     var nxIt = nextItem();
     var isNew = roomHasNew();
@@ -1315,12 +1397,12 @@
     var pct = nxIt ? Math.round(Math.max(0, Math.min(1, (st - prev) / Math.max(1, nxIt.need - prev))) * 100) : 100;
     var left = nxIt ? nxIt.need - st : 0;
     var line = isNew ? 'Новая вещь уже ждёт! Загляни и поставь её.'
-      : nxIt ? 'Ещё ' + left + ' ' + starsWord(left) + ' — и появится «' + esc(nxIt.title.toLowerCase()) + '»'
+      : nxIt ? 'Ещё ' + left + ' ' + starsWord(left) + (kitchen ? ' за кухонные секреты' : '') + ' — и появится «' + esc(nxIt.title.toLowerCase()) + '»'
       : 'Все вещи за звёзды открыты!';
-    return '<button class="room-banner glass' + (isNew ? ' has-new' : '') + '" id="toroom" aria-label="Открыть уголок котёнка">' +
+    return '<button class="room-banner glass' + (isNew ? ' has-new' : '') + '" id="toroom" aria-label="' + (kitchen ? 'Открыть кухню котёнка' : 'Открыть уголок котёнка') + '">' +
       '<img class="rb-peek" src="' + IMG.peek + '" alt="">' +
       '<div class="room-mini">' + roomSceneHTML(true) + '</div>' +
-      '<div class="rb-text"><b>Уголок котёнка' + (isNew ? ' <span class="new-tag">новое</span>' : '') + '</b>' +
+      '<div class="rb-text"><b>' + (kitchen ? 'Кухня котёнка' : 'Уголок котёнка') + (isNew ? ' <span class="new-tag">новое</span>' : '') + '</b>' +
       '<span class="rb-line">' + line + '</span>' +
       (nxIt ? '<span class="rb-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
         '<span class="rb-stars">' + star(true) + ' ' + st + ' из ' + nxIt.need + '</span>' : '') +
@@ -1329,16 +1411,17 @@
 
   /* задание из жизни: дочка нажимает «Сделала!» (где надо — сначала фотографирует находку),
      а подарок открывается только после маминого кода */
-  function lifeItem(i) { var x = ROOM.life[i]; return typeof x === 'string' ? { text: x } : (x || { text: '' }); }
+  function lifeItem(i) { var x = LIFE[i]; return typeof x === 'string' ? { text: x } : (x || { text: '' }); }
   function lifeCardHTML() {
     if (!lifePending()) return '';
     var L = lifeItem(S.lifeDone);
-    var gift = S.lifeDone < ROOM.bonus.length;
+    var gift = S.lifeDone < GIFTS.length;
+    var giftWhere = S.lifeDone < HOUSE.room.bonus.length ? 'в уголке' : 'на кухне';
     var photo = S.lifePhoto ? '<img class="life-photo" src="' + S.lifePhoto + '" alt="Фото находки">' : '';
     if (S.lifeWait) {
       return '<div class="life-card wait"><div class="life-head">' + icon('gift') + '<span>Задание из жизни</span></div>' +
         '<p>' + esc(L.text) + '</p>' + photo +
-        '<div class="life-wait"><b>Покажи маме!</b> ' + (gift ? 'Подарок уже ждёт в уголке, в коробке с бантиком.' : 'Мама подтвердит, что задание сделано.') + '</div>' +
+        '<div class="life-wait"><b>Покажи маме!</b> ' + (gift ? 'Подарок уже ждёт ' + giftWhere + ', в коробке с бантиком.' : 'Мама подтвердит, что задание сделано.') + '</div>' +
         '<button class="btn btn-primary" id="lifeMom">Мама: подтвердить</button>' +
         '<button class="btn btn-text" id="lifeBack">Ещё не сделала</button>' +
         '<p class="note">Если мамы нет рядом, она подтвердит позже в настройках, в разделе «Для мамы».</p></div>';
@@ -1350,7 +1433,7 @@
         '<button class="btn btn-soft" id="lifeShot">' + icon('camera') + (S.lifePhoto ? 'Переснять' : 'Сфотографировать') + '</button>' +
         '<input type="file" id="lifeFile" accept="image/*" capture="environment" hidden>' : '') +
       '<button class="btn btn-primary" id="lifeDone"' + (needPhoto ? ' disabled' : '') + '>' + (needPhoto ? 'Сначала сфотографируй' : 'Сделала!') + '</button>' +
-      (gift ? '<p class="note">Когда мама подтвердит, ' + esc(catName()) + ' получит подарок в уголок.</p>' : '') + '</div>';
+      (gift ? '<p class="note">Когда мама подтвердит, ' + esc(catName()) + ' получит подарок ' + (giftWhere === 'на кухне' ? 'на кухню' : 'в уголок') + '.</p>' : '') + '</div>';
   }
   function bindLife(el) {
     var re = function () { var y = window.scrollY; renderHome(); window.scrollTo(0, y); };
@@ -1451,7 +1534,8 @@
   }
 
   function doneLife() {
-    var gift = S.lifeDone < ROOM.bonus.length ? ROOM.bonus[S.lifeDone] : null;
+    var gift = GIFTS[S.lifeDone] || null;
+    if (gift) S.house = S.lifeDone < HOUSE.room.bonus.length ? 'room' : 'kitchen';
     var album = Array.isArray(S.lifeAlbum) ? S.lifeAlbum : [];
     album.unshift({ text: lifeItem(S.lifeDone).text, photo: S.lifePhoto || '', at: Date.now() });
     S.lifeAlbum = album.slice(0, 24);
@@ -1472,15 +1556,28 @@
 
   function renderRoom() {
     inLevel = false;
+    useRoom(S.house);
     if (roomKeepX === null) { roomZone = 'bed'; roomEdit = false; }
+    var kitchen = ROOM === HOUSE.kitchen;
+    var where = ROOM.where || 'в уголке';
     var open = unlockedItems();
     var openIds = open.map(function (it) { return it.id; });
     var newIds = openIds.filter(function (id) { return seenIds().indexOf(id) < 0; });
     var st = totalStars();
     var nxIt = nextItem();
-    var lead = open.length
+    var lead = kitchen
+      ? (open.length ? 'Вещи на кухне открываются за звёзды из кухонных секретов. Выбирай, какие поставить, — поменять можно в любой момент.'
+        : 'Кухня пока пустая. Первая вещь откроется за первую звезду в кухонном секрете.')
+      : open.length
       ? 'Здесь живёт ' + esc(catName()) + '. Выбирай, какие вещи поставить, — поменять можно в любой момент.'
       : 'Здесь будет жить ' + esc(catName()) + '. Первая вещь откроется за первую звезду.';
+    var kr = kitchenRule();
+    var houseTabs = HOUSE.kitchen ? '<div class="house-tabs" role="group" aria-label="Комната или кухня">' + [['room', 'Комната'], ['kitchen', 'Кухня']].map(function (x) {
+      var locked = x[0] === 'kitchen' && !kitchenOpen();
+      var dot = !locked && x[0] !== S.house && withRoom(x[0], roomHasNew);
+      return '<button class="house-tab' + (locked ? ' locked' : '') + '" data-house="' + x[0] + '" aria-pressed="' + (S.house === x[0]) + '">' + (locked ? icon('lock') : '') + x[1] +
+        (dot ? '<span class="tab-dot" aria-label="Есть новая вещь"></span>' : '') + '</button>';
+    }).join('') + '</div>' : '';
     var row = function (it, bonus) {
       var isOpen = openIds.indexOf(it.id) > -1;
       var v = variantOf(it);
@@ -1490,32 +1587,42 @@
           ? '<div class="chips small" role="group" aria-label="' + esc(it.title) + ': вариант">' + it.variants.map(function (x, i) {
             return '<button class="chip" data-item="' + it.id + '" data-v="' + i + '" aria-pressed="' + ((S.room[it.id] || 0) === i) + '">' + esc(x.name) + '</button>';
           }).join('') + '</div>'
-          : '<p class="note">' + (bonus ? 'Подарок за задание из жизни' : 'Уже в уголке') + '</p>';
+          : '<p class="note">' + (bonus ? 'Подарок за задание из жизни' : 'Уже ' + where) + '</p>';
       } else {
-        var waitHere = bonus && giftWaiting() && ROOM.bonus.indexOf(it) === S.lifeDone;
-        body = '<p class="note">' + icon(waitHere ? 'gift' : 'lock') + (waitHere ? 'Ждёт, когда мама подтвердит задание' : bonus ? 'Подарок за задание из жизни' : 'Откроется на ' + it.need + ' ' + starsWord(it.need) + ' · у тебя ' + st) + '</p>';
+        var waitHere = bonus && giftWaiting() && ROOM.bonus.indexOf(it) + bonusStart() === S.lifeDone;
+        body = '<p class="note">' + icon(waitHere ? 'gift' : 'lock') + (waitHere ? 'Ждёт, когда мама подтвердит задание' : bonus ? 'Подарок за задание из жизни' : 'Откроется на ' + it.need + ' ' + starsWord(it.need) + (kitchen ? ' за кухню' : '') + ' · у тебя ' + st) + '</p>';
       }
       var hidden = roomHidden().indexOf(it.id) > -1;
       var tog = isOpen ? '<button class="rtoggle" data-hide="' + it.id + '" aria-pressed="' + !hidden + '">' + (hidden ? 'Поставить' : 'Убрать') + '</button>' : '';
       return '<li class="ritem' + (isOpen ? '' : ' locked') + (hidden ? ' off' : '') + '"><div class="ritem-thumb">' + pieceHTML(it, v) + '</div>' +
         '<div class="ritem-body"><div class="ritem-head"><h3>' + esc(it.title) + (newIds.indexOf(it.id) > -1 ? ' <span class="new-tag">новое</span>' : '') + '</h3>' + tog + '</div>' +
-        (hidden ? '<p class="note">Сейчас не в уголке</p>' : body) + '</div></li>';
+        (hidden ? '<p class="note">Сейчас не ' + where + '</p>' : body) + '</div></li>';
     };
     var el = show(
-      '<div class="page-head"><h1>Уголок</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
+      '<div class="page-head"><h1>Дом</h1><button class="round-btn" id="set" aria-label="Настройки">' + icon('sliders') + '</button></div>' +
+      houseTabs +
       '<p class="page-lead">' + lead + '</p>' +
       '<div class="room-wrap play" id="scene">' + roomSceneHTML() + modeBtnHTML() + '</div>' +
       '<div class="preload-poses" aria-hidden="true">' + Object.keys(ROOM.poses || {}).map(function (n) { return '<img src="' + ROOM.poses[n].img + '" alt="">'; }).join('') + '</div>' +
       (open.length ? '<div class="room-edit" id="redbar"></div>' : '') +
       (open.length ? '<p class="room-hint play">' + (ROOM.span > 1 ? 'Листай комнату стрелками или пальцем. ' : '') + 'Нажми на вещь — ' + esc(catName()) + ' скажет, как она по-английски</p>' : '') +
-      '<p class="room-next">' + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
+      '<p class="room-next">' + (kitchen ? 'Звёзд за кухонные секреты: ' + st + '. ' : '') + (nxIt ? 'До новой вещи «' + esc(nxIt.title) + '»: ' + (nxIt.need - st) + ' ' + starsWord(nxIt.need - st) : 'Все вещи за звёзды открыты!') + '</p>' +
       '<div class="section-head"><h2>Вещи</h2><span class="meta">' + open.length + ' из ' + (ROOM.items.length + ROOM.bonus.length) + '</span></div>' +
       '<ul class="ritems">' + ROOM.items.map(function (it) { return row(it, false); }).join('') + '</ul>' +
       '<div class="section-head"><h2>Подарки</h2><span class="meta">за задания из жизни</span></div>' +
       '<ul class="ritems">' + ROOM.bonus.map(function (it) { return row(it, true); }).join('') + '</ul>' +
       sil(5, 'sil-end') + tabbar('room'), 'home');
-    S.roomSeen = openIds;
+    S.roomSeen = seenIds().concat(openIds.filter(function (id) { return seenIds().indexOf(id) < 0; }));
     save();
+    $$('.house-tab', el).forEach(function (b) {
+      b.onclick = function () {
+        Sfx.tap();
+        if (b.classList.contains('locked')) { toast('Кухня откроется вместе с секретом «' + (kr ? kr.title : 'кухни') + '»'); return; }
+        if (b.dataset.house === S.house) return;
+        S.house = b.dataset.house; save();
+        renderRoom();
+      };
+    });
     $$('.chip[data-item]', el).forEach(function (c) {
       c.onclick = function () {
         Sfx.tap();
@@ -2521,17 +2628,24 @@
     var k = stepKey(R.r, R.s);
     var openBefore = REAL.map(ruleOpen);
     var wordsBefore = wordsRead();
-    var itemsBefore = unlockedItems().map(function (x) { return x.id; });
+    var itemsBefore = allUnlocked().map(function (x) { return x.id; });
+    var kitchenBefore = kitchenOpen();
     var lifeBefore = lifeGiven();
     var prev = S.steps[k] || {};
     S.steps[k] = { done: true, stars: Math.max(prev.stars || 0, stars), at: Date.now() };
     var newDay = markToday();
     save();
     var wordsNow = wordsRead();
-    var newItems = unlockedItems().filter(function (x) { return itemsBefore.indexOf(x.id) < 0; });
+    var newItems = allUnlocked().filter(function (x) { return itemsBefore.indexOf(x.id) < 0; });
+    var newKitchen = !kitchenBefore && kitchenOpen();
     var newLife = lifeGiven() > lifeBefore;
     var perks = [];
-    if (newItems.length) perks.push('<li class="perk gold">' + icon('house') + '<span>Новая вещь для уголка: <b>' + esc(newItems.map(function (x) { return x.title.toLowerCase(); }).join(', ')) + '</b></span></li>');
+    if (newKitchen) perks.push('<li class="perk gold">' + icon('house') + '<span>Открылась <b>кухня</b>! Вещи на ней открываются за звёзды из кухонных секретов</span></li>');
+    ['room', 'kitchen'].forEach(function (n) {
+      var list = newItems.filter(function (x) { return x.house === n; });
+      if (list.length) perks.push('<li class="perk gold">' + icon('house') + '<span>' + (n === 'kitchen' ? 'Новая вещь для кухни: ' : 'Новая вещь для уголка: ') + '<b>' + esc(list.map(function (x) { return x.it.title.toLowerCase(); }).join(', ')) + '</b></span></li>');
+    });
+    var goHouse = newItems.length ? newItems[newItems.length - 1].house : newKitchen ? 'kitchen' : null;
     if (newLife) perks.push('<li class="perk">' + icon('gift') + '<span>Открылось задание из жизни. Оно ждёт на главном экране</span></li>');
     perks.push('<li class="perk">' + icon('book') + '<span>Ты уже читаешь <b>' + wordsNow + ' ' + wordsWord(wordsNow) + '</b>' +
       (wordsNow > wordsBefore ? ' · +' + (wordsNow - wordsBefore) + ' ' + (wordsNow - wordsBefore === 1 ? 'новое' : 'новых') : '') + '</span></li>');
@@ -2561,9 +2675,9 @@
       (sameRule
         ? '<button class="btn btn-primary" id="next"><span>Дальше</span><span class="sub">' + stepTitle(nx.r.steps[nx.i]) + '</span></button><button class="btn btn-text" id="home">К делам</button>'
         : '<button class="btn btn-primary" id="home">К делам</button><button class="btn btn-text" id="again">Пройти ещё раз</button>') +
-      (newItems.length ? '<button class="btn btn-soft" id="toroom">' + icon('house') + 'Поставить в уголок</button>' : '') +
+      (goHouse ? '<button class="btn btn-soft" id="toroom">' + icon('house') + (newItems.length ? (goHouse === 'kitchen' ? 'Поставить на кухню' : 'Поставить в уголок') : 'Заглянуть на кухню') + '</button>' : '') +
       '</div>', 'end');
-    if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); renderRoom(); };
+    if ($('#toroom', el)) $('#toroom', el).onclick = function () { Sfx.tap(); S.house = goHouse; renderRoom(); };
     var rated = null;
     $$('.rate-opt', el).forEach(function (b) {
       b.onclick = function () {
