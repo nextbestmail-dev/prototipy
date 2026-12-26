@@ -2372,7 +2372,7 @@
     /* найди немые буквы: нажимаешь на буквы, которые пишутся, но не звучат */
     tapletter: function (t, body, api) {
       var need = t.silent.length;
-      var found = 0;
+      var found = 0, got = {};
       var count = need === 1 ? 'Здесь одна немая буква.' : 'Здесь ' + (need === 2 ? 'две' : need === 3 ? 'три' : need) + ' немые буквы.';
       body.insertAdjacentHTML('beforeend', '<p class="prompt">' + esc(t.prompt || 'Нажми на букву, которую не слышно') + '</p>' +
         '<div class="center">' + sayBtn(t.word) + '</div>' +
@@ -2385,6 +2385,9 @@
         b.onclick = function () {
           var i = +b.dataset.i;
           if (t.silent.indexOf(i) > -1) {
+            /* одна и та же буква засчитывается один раз, даже если нажать дважды */
+            if (got[i]) return;
+            got[i] = 1;
             Sfx.tap();
             b.classList.add('found');
             b.disabled = true;

@@ -696,7 +696,7 @@ window.CONTENT = {
                 { text: 'По-разному', why: 'Послушай ещё раз: и там и там «ноу».' }
               ]
             },
-            { type: 'tapletter', word: 'knife', silent: [0], why: 'В kn буква k молчит: knife — «найф».', hint: 'Эту букву слышно. Послушай начало слова: «кнайф» или «найф»?', review: true },
+            { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'knife', silent: [0, 4], why: 'В kn буква k молчит, а e на конце — волшебная: её не слышно, она делает i «ай». knife — «найф».', hint: 'Эту букву слышно. Послушай начало слова: «кнайф» или «найф»? И вспомни про e на конце.', review: true },
             { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'write', silent: [0, 4], why: 'w в wr молчит, а e на конце — наша волшебная: она молчит и делает i «ай».', review: true },
             { type: 'tapletter', word: 'lamb', silent: [3], why: 'b после m на конце молчит: lamb — «лэм».', hint: 'Послушай конец слова. Что там не слышно?', review: true },
             { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'night', silent: [2, 3], why: 'gh молчит, а i звучит «ай»: night — «найт».', hint: 'Подсказка: немые буквы стоят рядом, в середине слова.', review: true },
@@ -715,7 +715,7 @@ window.CONTENT = {
             { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'light', silent: [2, 3], why: 'igh — это «ай», gh молчит: light.', review: true },
             { type: 'tapletter', word: 'hour', silent: [0], why: 'В hour h молчит, слово звучит как our.', hint: 'Послушай: в начале есть «х»?', review: true },
             { type: 'tapletter', word: 'listen', silent: [3], why: 'В listen t молчит: «лисн».', review: true },
-            { type: 'tapletter', prompt: 'Нажми на все буквы, которые не слышно', word: 'knock', silent: [0], why: 'k в начале молчит, а ck на конце — один звук «к». Так что здесь немая только первая k.', hint: 'Подсказка: ck на конце — это команда, она звучит «к».' },
+            { type: 'tapletter', prompt: 'Нажми на букву, которую не слышно', word: 'knock', silent: [0], why: 'k в начале молчит, а ck на конце — один звук «к». Так что здесь немая только первая k.', hint: 'Подсказка: ck на конце — это команда, она звучит «к».' },
             { type: 'listen', ru: 'свет', prompt: 'Это слово значит «свет». Как оно пишется по-настоящему?', say: 'light', options: ['lite', 'light'], answer: 'light', why: 'Звук «ай» перед t часто пишут igh: light, night, right.', review: true },
             { type: 'listen', ru: 'стучать', prompt: 'Это слово значит «стучать». Как оно пишется по-настоящему?', say: 'knock', options: ['nock', 'knock'], answer: 'knock', why: 'knock: немая k в начале и команда ck на конце.', review: true }
           ]
